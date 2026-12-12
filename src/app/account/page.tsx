@@ -27,11 +27,13 @@ export default async function Account({
     <Access>
       <small>MY ACCOUNT</small>
 
-      <h3>
-        Welcome{typeof name === "string" ? ", " + name : ""}.
-      </h3>
+      <h3>Welcome{typeof name === "string" ? ", " + name : ""}.</h3>
 
       <p>{user.email}</p>
+
+      <a className="btn accent" href="/discover">
+        Customer mode →
+      </a>
 
       <Businesses status={(await searchParams).shop} />
 
@@ -42,15 +44,11 @@ export default async function Account({
       <Credentials change />
 
       {(await searchParams).error === "logout" && (
-        <p role="alert">
-          Couldn’t sign out. Try again.
-        </p>
+        <p role="alert">Couldn’t sign out. Try again.</p>
       )}
 
       <form action={logout}>
-        <button className="help">
-          Sign out
-        </button>
+        <button className="help">Sign out</button>
       </form>
     </Access>
   );

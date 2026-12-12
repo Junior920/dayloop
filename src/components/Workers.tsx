@@ -16,6 +16,7 @@ type Worker = {
   name: string;
   job_title: string;
   active: boolean;
+  listed: boolean;
 
   worker_services: {
     service_id: string;
@@ -51,6 +52,7 @@ async function save(shop: string, branch: string, id: string, form: FormData) {
     name,
     job_title,
     active: form.has("active"),
+    listed: form.has("listed"),
   };
 
   const table = db.from("workers");
@@ -109,6 +111,7 @@ export default async function Workers({
       name,
       job_title,
       active,
+      listed,
       worker_services(
         service_id
       )
@@ -247,6 +250,15 @@ export default async function Workers({
                       defaultChecked={worker?.active ?? true}
                     />
                     Active worker
+                  </label>
+
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name="listed"
+                      defaultChecked={worker?.listed ?? false}
+                    />
+                    Show name, job title and status on public services
                   </label>
 
                   <button className="btn accent">Save worker</button>

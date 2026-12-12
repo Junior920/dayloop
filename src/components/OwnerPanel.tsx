@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "@/components/Theme";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -65,7 +66,7 @@ export default function OwnerPanel({
   children,
 }: Props) {
   const [mini, collapse] = useState(false);
-  const [dark, theme] = useState(false);
+  const [dark, theme] = useTheme();
 
   const router = useRouter();
 
@@ -186,6 +187,17 @@ export default function OwnerPanel({
         "
       >
         {/* TOP BAR */}
+
+        <Link
+          href="/discover"
+          className="
+            mt-4 inline-block
+            text-sm font-bold
+            text-[var(--accent)]
+          "
+        >
+          Customer mode →
+        </Link>
 
         <div className="flex gap-3 items-center justify-between py-5">
           <b className="text-xl tracking-tight">

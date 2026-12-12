@@ -1,3 +1,4 @@
+import Publish from "@/components/Publish";
 import Workers from "@/components/Workers";
 import OwnerPanel from "@/components/OwnerPanel";
 import Profile from "@/components/Profile";
@@ -10,6 +11,8 @@ import { MapPin, Plus } from "lucide-react";
 import { client, currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+
+// ADD A NEW BRANCH
 
 async function addBranch(form: FormData) {
   "use server";
@@ -42,6 +45,8 @@ async function addBranch(form: FormData) {
   redirect(path + (error ? "&result=failed" : "&result=saved"));
 }
 
+// BUSINESS OWNER DASHBOARD
+
 export default async function Dashboard({
   searchParams,
 }: {
@@ -51,6 +56,7 @@ export default async function Dashboard({
     service?: string;
     profile?: string;
     worker?: string;
+    listing?: string;
     view?: string;
   }>;
 }) {
@@ -66,10 +72,13 @@ export default async function Dashboard({
     service,
     profile,
     worker,
+    listing,
     view: tab,
   } = await searchParams;
 
   const db = await client();
+
+  // LOAD BUSINESSES OWNED BY THE SIGNED-IN USER
 
   const { data, error } = await db
     .from("businesses")
@@ -108,11 +117,15 @@ export default async function Dashboard({
     redirect("/account");
   }
 
-  const active = shop ? data.find((b) => b.id === shop) : data[0];
+  // SELECT CURRENT BUSINESS
+
+  const active = shop ? data.find((business) => business.id === shop) : data[0];
 
   if (!active) {
     redirect("/dashboard");
   }
+
+  // BRANCH STATUS MESSAGES
 
   const messages = new Map([
     ["saved", "Branch saved."],
@@ -120,6 +133,8 @@ export default async function Dashboard({
     ["invalid", "Enter 2–80 characters."],
     ["failed", "Couldn’t save this branch. Please try again."],
   ]);
+
+  // DASHBOARD NAVIGATION
 
   const view = profile
     ? "profile"
@@ -134,6 +149,8 @@ export default async function Dashboard({
           ? tab
           : "overview";
 
+  // BUSINESS LOGO AND COVER PHOTO
+
   const media = db.storage.from("shop-images");
 
   const photo = async (kind: string) =>
@@ -144,6 +161,7 @@ export default async function Dashboard({
     view === "overview"
       ? await Promise.all([photo("cover"), photo("logo")])
       : [];
+
   return (
     <OwnerPanel
       cover={cover}
@@ -155,32 +173,59 @@ export default async function Dashboard({
       }))}
       view={view}
     >
+      {/* PUBLIC PROFILE MANAGEMENT */}
+
+      {view === "profile" && <Publish id={active.id} status={listing} />}
+
+      {/* BUSINESS PROFILE */}
+
       {view === "profile" && <Profile shop={active} status={profile} />}
+
+      {/* BRANCH MANAGEMENT */}
 
       {view === "branches" && (
         <div
           id="branches"
-          className="rounded-3xl border border-[#e9dfcf] bg-[#fffcf7] p-6"
+          className="
+            rounded-3xl
+            border border-[#e9dfcf]
+            bg-[#fffcf7] p-6
+          "
         >
           <strong className="text-xl">Branch directory</strong>
 
-          {active.branches.map((b) => (
+          {active.branches.map((branch) => (
             <div
-              key={b.id}
-              className="flex items-center gap-3 border-b border-[#e9dfcf] py-5 break-words"
+              key={branch.id}
+              className="
+                flex items-center gap-3
+                border-b border-[#e9dfcf]
+                py-5 break-words
+              "
             >
-              <MapPin className="shrink-0 text-[#a83d13]" />
+              <MapPin
+                className="
+                  shrink-0 text-[#a83d13]
+                "
+              />
 
-              <span className="min-w-0 wrap-anywhere">{b.name}</span>
+              <span className="min-w-0 wrap-anywhere">{branch.name}</span>
             </div>
           ))}
+
+          {/* ADD BRANCH FORM */}
 
           <form key={active.id} action={addBranch} className="mt-7">
             <input type="hidden" name="shop" value={active.id} />
 
             <label htmlFor="branch">New branch name</label>
 
-            <div className="mt-2 flex flex-col lg:flex-row gap-3">
+            <div
+              className="
+                mt-2 flex flex-col
+                lg:flex-row gap-3
+              "
+            >
               <input
                 id="branch"
                 name="name"
@@ -188,7 +233,11 @@ export default async function Dashboard({
                 minLength={2}
                 maxLength={80}
                 placeholder="East Legon, Accra"
-                className="min-w-0 flex-1 rounded-xl border border-stone-400 p-3"
+                className="
+                  min-w-0 flex-1
+                  rounded-xl border
+                  border-stone-400 p-3
+                "
               />
 
               <button className="btn accent">
@@ -204,6 +253,8 @@ export default async function Dashboard({
         </div>
       )}
 
+      {/* SERVICES AND PRICING */}
+
       {view === "services" && (
         <Services
           shop={active.id}
@@ -211,6 +262,9 @@ export default async function Dashboard({
           status={service}
         />
       )}
+
+      {/* WORKER MANAGEMENT */}
+
       {view === "workers" && (
         <Workers shop={active.id} branches={active.branches} status={worker} />
       )}

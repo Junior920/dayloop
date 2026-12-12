@@ -55,6 +55,7 @@ body:has(dialog[open]) {
   color: var(--fg);
   min-height: 100vh;
 }
+.dayloop-dark #home,
 #home.dark {
   --bg: #1c1c19;
   --fg: var(--cream);
@@ -544,7 +545,7 @@ article svg {
 #pricing article h3 {
   margin-top: 0;
 }
-article strong {
+#pricing article strong {
   font-size: 36px;
   letter-spacing: -0.04em;
 }
@@ -814,4 +815,23 @@ progress {
 
 .owner.dark input::file-selector-button {
   color: #121210;
+}
+
+/* ========================================
+   DAYLOOP GLOBAL DARK MODE
+======================================== */
+
+.dayloop-dark #home.discover article,
+.dayloop-dark #home.access section {
+  background: #262622;
+  border-color: #514e47;
+}
+
+.dayloop-dark #home:is(.discover, .access) input {
+  background: #1c1c19;
+  color: var(--fg);
+}
+
+.dayloop-dark #home.access :is(.help, [role="alert"], [role="status"]) {
+  color: var(--accent);
 }

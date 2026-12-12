@@ -1,4 +1,5 @@
 "use client";
+import { useTheme } from "@/components/Theme";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -71,7 +72,7 @@ function Logo() {
 }
 export default function Home() {
   const [open, setOpen] = useState(false);
-  const [dark, theme] = useState(false);
+  const [dark, theme] = useTheme();
   const [demo, setDemo] = useState<{ mode: Mode; shopIndex: number } | null>(
     null,
   );
