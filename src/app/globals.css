@@ -467,7 +467,7 @@ p {
 .sand {
   background: var(--soft);
 }
-.block {
+.wrap.block {
   padding: 80px 0;
 }
 h2 {
@@ -704,7 +704,7 @@ progress {
     width: min(100%, 530px);
     margin: auto;
   }
-  .block {
+  .wrap.block {
     padding: 52px 0;
   }
   .nav {
@@ -777,4 +777,41 @@ progress {
   .pass i {
     display: none;
   }
+}
+
+/* ======================================
+   DAYLOOP OWNER DASHBOARD
+====================================== */
+
+.owner-view {
+  animation: appear 0.25s ease-out;
+}
+
+.owner-view p {
+  max-width: 72ch;
+}
+
+/* Dark mode surfaces */
+
+.owner.dark .owner-view > section,
+.owner.dark #branches {
+  background: #292823;
+  border-color: #514e47;
+}
+
+/* Dark mode form controls */
+
+.owner.dark :is(input, textarea, select) {
+  background: #1c1c19;
+  color: #f8f3e9;
+}
+
+/* Service prices and supporting text */
+
+.owner.dark .owner-view summary span {
+  color: #f0b889;
+}
+
+.owner.dark input::file-selector-button {
+  color: #121210;
 }

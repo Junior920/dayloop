@@ -1,0 +1,274 @@
+import LiveTeam, { type Member } from "./LiveTeam";
+import { redirect } from "next/navigation";
+import { client } from "@/lib/auth";
+
+import WorkerExtras, { type ServiceOption } from "./WorkerExtras";
+
+type Branch = {
+  id: string;
+  name: string;
+  services: ServiceOption[];
+};
+
+type Worker = {
+  id: string;
+  branch_id: string;
+  name: string;
+  job_title: string;
+  active: boolean;
+
+  worker_services: {
+    service_id: string;
+  }[];
+};
+
+async function save(shop: string, branch: string, id: string, form: FormData) {
+  "use server";
+
+  const db = await client(true);
+
+  if (!(await db.auth.getUser()).data.user) {
+    redirect("/sign-in");
+  }
+
+  const name = String(form.get("name") ?? "").trim();
+
+  const job_title = String(form.get("job_title") ?? "").trim();
+
+  const back =
+    "/dashboard?shop=" + encodeURIComponent(shop) + "&view=workers&worker=";
+
+  if (
+    name.length < 2 ||
+    name.length > 80 ||
+    job_title.length < 2 ||
+    job_title.length > 60
+  ) {
+    redirect(back + "invalid");
+  }
+
+  const values = {
+    name,
+    job_title,
+    active: form.has("active"),
+  };
+
+  const table = db.from("workers");
+
+  const query = id
+    ? table.update(values).eq("id", id).eq("branch_id", branch)
+    : table.insert({
+        ...values,
+        branch_id: branch,
+      });
+
+  const { error } = await query.select("id").single();
+
+  redirect(back + (error ? "failed" : "saved"));
+}
+
+async function syncTeam(
+  shop: string,
+  id?: string,
+  mode?: string,
+): Promise<Member[] | null> {
+  "use server";
+
+  const db = await client();
+
+  const { data, error } = await db.rpc("team_today", {
+    p_shop: shop,
+    p_worker: id ?? null,
+    p_mode: mode ?? null,
+  });
+
+  return error ? null : data;
+}
+
+export default async function Workers({
+  shop,
+  branches,
+  status,
+}: {
+  shop: string;
+  branches: Branch[];
+  status?: string;
+}) {
+  if (!branches.length) {
+    return <p>Add a branch first.</p>;
+  }
+
+  const db = await client();
+
+  const { data, error } = await db
+    .from("workers")
+    .select(
+      `
+      id,
+      branch_id,
+      name,
+      job_title,
+      active,
+      worker_services(
+        service_id
+      )
+    `,
+    )
+    .in(
+      "branch_id",
+      branches.map((branch) => branch.id),
+    )
+    .order("name");
+
+  if (error) {
+    return <p role="alert">Couldn’t load workers. Please refresh.</p>;
+  }
+
+  const input = "mt-1 w-full rounded-xl border border-stone-400 p-3";
+
+  return (
+    <>
+      {/* STATUS MESSAGES */}
+
+      <LiveTeam key={shop} sync={syncTeam.bind(null, shop)} />
+
+      <div role="status">
+        {status === "saved" && "Worker saved."}
+
+        {status === "assigned" && "Services saved."}
+
+        {status === "assignmentFailed" &&
+          "Couldn’t save services. Refresh and try again."}
+
+        {status === "invalid" && "Check the name and job title."}
+
+        {status === "failed" && "Couldn’t save this worker. Please try again."}
+      </div>
+
+      {/* BRANCHES */}
+
+      {branches.map((branch) => {
+        const team: Worker[] = data.filter(
+          (worker) => worker.branch_id === branch.id,
+        );
+
+        return (
+          <section
+            key={branch.id}
+            className="
+              mb-5 rounded-2xl
+              border border-[#e9dfcf]
+              bg-[#fffcf7] p-5
+            "
+          >
+            <h2 className="text-xl font-bold wrap-anywhere">{branch.name}</h2>
+
+            <p className="my-3 text-sm">
+              {team.length
+                ? team.filter((worker) => worker.active).length + " active"
+                : "No workers yet."}
+            </p>
+
+            {/* WORKERS */}
+
+            {[...team, null].map((worker) => (
+              <details
+                key={worker?.id ?? "new"}
+                className="
+                  border-t
+                  border-stone-400/30
+                  py-4
+                "
+              >
+                <summary
+                  className="
+                    flex cursor-pointer
+                    flex-wrap items-center
+                    justify-between gap-2
+                  "
+                >
+                  <strong className="wrap-anywhere">
+                    {worker?.name ?? "+ Add worker"}
+                  </strong>
+
+                  {worker && (
+                    <span
+                      className="
+                        text-sm
+                        text-[var(--accent)]
+                        wrap-anywhere
+                      "
+                    >
+                      {worker.job_title}
+                      {" · "}
+                      {worker.active ? "Active" : "Paused"}
+                      {" · Edit"}
+                    </span>
+                  )}
+                </summary>
+
+                {/* WORKER INFORMATION */}
+
+                <form
+                  action={save.bind(null, shop, branch.id, worker?.id ?? "")}
+                  className="
+                    mt-4 grid gap-4
+                    lg:grid-cols-2
+                  "
+                >
+                  <label>
+                    Display name
+                    <input
+                      className={input}
+                      name="name"
+                      required
+                      minLength={2}
+                      maxLength={80}
+                      defaultValue={worker?.name}
+                    />
+                  </label>
+
+                  <label>
+                    Job title
+                    <input
+                      className={input}
+                      name="job_title"
+                      required
+                      minLength={2}
+                      maxLength={60}
+                      defaultValue={worker?.job_title}
+                    />
+                  </label>
+
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name="active"
+                      defaultChecked={worker?.active ?? true}
+                    />
+                    Active worker
+                  </label>
+
+                  <button className="btn accent">Save worker</button>
+                </form>
+
+                {/* PHOTOGRAPH AND SERVICES */}
+
+                {worker && (
+                  <WorkerExtras
+                    shop={shop}
+                    id={worker.id}
+                    services={branch.services}
+                    selected={worker.worker_services.map(
+                      (row) => row.service_id,
+                    )}
+                  />
+                )}
+              </details>
+            ))}
+          </section>
+        );
+      })}
+    </>
+  );
+}

@@ -1,0 +1,198 @@
+import { redirect } from "next/navigation";
+import { client } from "@/lib/auth";
+
+type Service = {
+  id: string;
+  name: string;
+  price_pesewas: number;
+  minutes: number;
+  active: boolean;
+};
+
+type Branch = {
+  id: string;
+  name: string;
+  services: Service[];
+};
+
+async function save(shop: string, branch: string, id: string, form: FormData) {
+  "use server";
+
+  const db = await client(true);
+
+  if (!(await db.auth.getUser()).data.user) {
+    redirect("/sign-in");
+  }
+
+  const back = "/dashboard?shop=" + encodeURIComponent(shop) + "&service=";
+
+  const name = String(form.get("name") ?? "").trim();
+
+  const price = String(form.get("price") ?? "");
+
+  const minutes = Number(form.get("minutes"));
+
+  const price_pesewas = Math.round(Number(price) * 100);
+
+  if (
+    name.length < 2 ||
+    name.length > 80 ||
+    !/^\d+(\.\d{1,2})?$/.test(price) ||
+    price_pesewas > 2147483647 ||
+    !Number.isInteger(minutes) ||
+    minutes < 1 ||
+    minutes > 1440
+  ) {
+    redirect(back + "invalid#services");
+  }
+
+  const values = {
+    name,
+    price_pesewas,
+    minutes,
+    active: form.has("active"),
+  };
+
+  const table = db.from("services");
+
+  const query = id
+    ? table.update(values).eq("id", id).eq("branch_id", branch)
+    : table.insert({
+        ...values,
+        branch_id: branch,
+      });
+
+  const { error } = await query.select("id").single();
+
+  const result =
+    error?.code === "23505" ? "duplicate" : error ? "failed" : "saved";
+
+  redirect(back + result + "#services");
+}
+
+function Editor({
+  shop,
+  branch,
+  item,
+}: {
+  shop: string;
+  branch: string;
+  item?: Service;
+}) {
+  const input = "mt-1 w-full rounded-xl border border-stone-400 bg-white p-3";
+
+  return (
+    <details className="py-4">
+      <summary className="flex flex-wrap items-center justify-between gap-2">
+        <span className="wrap-anywhere">{item?.name ?? "+ Add a service"}</span>
+
+        {item && (
+          <span className="text-sm text-[#a83d13]">
+            GH₵
+            {(item.price_pesewas / 100).toFixed(2)}
+            {" · "}
+            {item.minutes} min
+            {" · "}
+            {item.active ? "Edit" : "Paused / Edit"}
+          </span>
+        )}
+      </summary>
+
+      <form
+        action={save.bind(null, shop, branch, item?.id ?? "")}
+        className="mt-4 grid gap-4 lg:grid-cols-2"
+      >
+        <label className="lg:col-span-2">
+          Service name
+          <input
+            className={input}
+            name="name"
+            defaultValue={item?.name}
+            placeholder="Haircut and beard trim"
+            minLength={2}
+            maxLength={80}
+            required
+          />
+        </label>
+
+        <label>
+          Price (GH₵)
+          <input
+            className={input}
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            defaultValue={item ? item.price_pesewas / 100 : ""}
+            required
+          />
+        </label>
+
+        <label>
+          Duration (minutes)
+          <input
+            className={input}
+            name="minutes"
+            type="number"
+            min="1"
+            max="1440"
+            defaultValue={item?.minutes}
+            required
+          />
+        </label>
+
+        <label className="flex items-center gap-2">
+          <input
+            name="active"
+            type="checkbox"
+            defaultChecked={item?.active ?? true}
+          />
+          Active service
+        </label>
+
+        <button className="btn accent">Save service</button>
+      </form>
+    </details>
+  );
+}
+
+export default function Services({
+  shop,
+  branches,
+  status,
+}: {
+  shop: string;
+  branches: Branch[];
+  status?: string;
+}) {
+  return (
+    <section
+      id="services"
+      className="mt-6 rounded-3xl border border-[#e9dfcf] bg-[#fffcf7] p-6"
+    >
+      <strong className="text-xl">Services &amp; pricing</strong>
+
+      <div role="status" className="text-[#a83d13]">
+        {status === "saved" && "Service saved."}
+
+        {status === "duplicate" && "This branch already offers that service."}
+
+        {status === "invalid" && "Check the name, price and duration."}
+
+        {status === "failed" && "Couldn’t save this service."}
+      </div>
+
+      {branches.map((b) => (
+        <div key={b.id} className="mt-6">
+          <div className="mb-3 font-bold wrap-anywhere">{b.name}</div>
+
+          {b.services.map((s) => (
+            <Editor key={s.id} shop={shop} branch={b.id} item={s} />
+          ))}
+
+          <Editor shop={shop} branch={b.id} />
+        </div>
+      ))}
+    </section>
+  );
+}

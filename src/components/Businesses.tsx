@@ -26,11 +26,7 @@ async function register(form: FormData) {
   redirect("/account?shop=saved");
 }
 
-export default async function Businesses({
-  status,
-}: {
-  status?: string;
-}) {
+export default async function Businesses({ status }: { status?: string }) {
   const db = await client();
 
   const { data, error } = await db
@@ -39,16 +35,18 @@ export default async function Businesses({
     .order("created_at");
 
   if (error) {
-    return (
-      <p role="alert">
-        Couldn’t load your businesses.
-      </p>
-    );
+    return <p role="alert">Couldn’t load your businesses.</p>;
   }
 
   return (
     <div>
       <h3>My businesses</h3>
+
+      {data.length > 0 && (
+        <a className="btn solid" href="/dashboard">
+          Open dashboard →
+        </a>
+      )}
 
       {data.map((shop) => (
         <p key={shop.id}>
@@ -59,21 +57,15 @@ export default async function Businesses({
       ))}
 
       {status === "saved" && (
-        <p role="status">
-          Business and first branch saved.
-        </p>
+        <p role="status">Business and first branch saved.</p>
       )}
 
       {status === "duplicate" && (
-        <p role="alert">
-          You already registered that name.
-        </p>
+        <p role="alert">You already registered that name.</p>
       )}
 
       {status === "failed" && (
-        <p role="alert">
-          Check both names and try again.
-        </p>
+        <p role="alert">Check both names and try again.</p>
       )}
 
       <details open={!data.length || status === "failed"}>
@@ -82,7 +74,6 @@ export default async function Businesses({
         <form action={register}>
           <label>
             Business name
-
             <input
               name="shop"
               placeholder="Sunday Barbers"
@@ -94,7 +85,6 @@ export default async function Businesses({
 
           <label>
             First branch
-
             <input
               name="branch"
               placeholder="Osu, Accra"
@@ -104,9 +94,7 @@ export default async function Businesses({
             />
           </label>
 
-          <button className="btn accent">
-            Save business
-          </button>
+          <button className="btn accent">Save business</button>
         </form>
       </details>
     </div>
