@@ -166,7 +166,7 @@ export default async function BranchMenu({ slug, branch, service }: Props) {
           <WorkerChoice team={team.data} />
         ))}
 
-      <p className="text-sm">Bookings are closed. No ticket has been issued.</p>
+      <p className="text-sm">Selecting a time does not reserve it.</p>
     </section>
   );
 }

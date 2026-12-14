@@ -307,10 +307,17 @@ export default function OwnerPanel({
                       text-sm
                     "
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-orange-300" />
-                      Bookings closed
-                    </span>
+                    <a
+                      href="/bookings?owner=1"
+                      className="
+                        flex items-center gap-2
+                        rounded-full bg-white/15
+                        px-4 py-2
+                        hover:bg-white/25
+  "
+                    >
+                      Manage bookings
+                    </a>
 
                     <Link
                       href={url("profile")}

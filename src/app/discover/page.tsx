@@ -82,6 +82,8 @@ export default async function Discover({
           >
             <ThemeButton />
 
+            <a href="/bookings">My bookings</a>
+
             <a href={user ? "/account" : "/sign-in"}>
               {user ? "My account" : "Sign in"}
             </a>

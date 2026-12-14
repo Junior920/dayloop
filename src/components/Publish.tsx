@@ -65,7 +65,8 @@ export default async function Publish({
 
       <p className="my-3 text-sm">
         Anyone can see your name, category, description, cover, branch names and
-        active service names, prices and durations. Bookings stay closed.
+        active service names, prices and durations. Manage appointment access in
+        Business appointments.
       </p>
 
       <form

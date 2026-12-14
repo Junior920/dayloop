@@ -102,7 +102,7 @@ export default async function Profile({
         )}
 
         <span className="absolute left-5 top-5 rounded-full bg-black/80 text-white px-4 py-2 text-xs">
-          Bookings closed
+          Business profile
         </span>
 
         <div className="absolute left-6 -bottom-8 size-20 rounded-2xl border-4 border-[#fffcf7] bg-[#a83d13] text-white grid place-items-center text-3xl overflow-hidden">

@@ -1,5 +1,6 @@
 "use client";
 
+import TimePicker from "./TimePicker";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -12,6 +13,8 @@ export type Candidate = {
 
 export default function WorkerChoice({ team }: { team: Candidate[] }) {
   const params = useSearchParams();
+
+  const service = params.get("service");
 
   const choice = params.get("worker");
 
@@ -33,6 +36,8 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
 
   return (
     <div className="grid gap-3">
+      {/* WORKER SELECTION */}
+
       <strong className="text-xl">Choose a worker</strong>
 
       <p className="text-sm">
@@ -72,6 +77,8 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
         );
       })}
 
+      {/* SELECTED WORKER */}
+
       <div role="status">
         {selected
           ? "Preference · " + selected.name
@@ -79,6 +86,17 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
             ? "Please choose again."
             : ""}
       </div>
+
+      {/* APPOINTMENT CALENDAR */}
+
+      {selected && service && (
+        <TimePicker
+          key={service + selected.worker_id}
+          service={service}
+          worker={selected.worker_id}
+          name={selected.name}
+        />
+      )}
     </div>
   );
 }
