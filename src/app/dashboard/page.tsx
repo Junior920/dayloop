@@ -1,3 +1,6 @@
+import OwnerQueue from "@/components/OwnerQueue";
+import QueueControl from "@/components/QueueControl";
+import { revalidatePath } from "next/cache";
 import Publish from "@/components/Publish";
 import Workers from "@/components/Workers";
 import OwnerPanel from "@/components/OwnerPanel";
@@ -13,6 +16,39 @@ import { client, currentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 // ADD A NEW BRANCH
+
+// LOAD TODAY'S BUSINESS QUEUE
+
+async function loadQueue(shop: string) {
+  "use server";
+
+  const db = await client(true);
+
+  const { data, error } = await db.rpc("owner_queue", {
+    p_shop: shop,
+  });
+
+  return error ? null : data;
+}
+
+async function setQueue(id: string, open: boolean) {
+  "use server";
+
+  const db = await client(true);
+
+  const { data, error } = await db.rpc("set_branch_queue", {
+    p_branch: id,
+    p_open: open,
+  });
+
+  if (error || data !== true) {
+    return false;
+  }
+
+  revalidatePath("/dashboard");
+
+  return true;
+}
 
 async function addBranch(form: FormData) {
   "use server";
@@ -92,6 +128,7 @@ export default async function Dashboard({
       branches(
         id,
         name,
+        queue_open_date,
         services(
           id,
           name,
@@ -145,7 +182,8 @@ export default async function Dashboard({
         : tab === "profile" ||
             tab === "branches" ||
             tab === "services" ||
-            tab === "workers"
+            tab === "workers" ||
+            tab === "queue"
           ? tab
           : "overview";
 
@@ -173,6 +211,19 @@ export default async function Dashboard({
       }))}
       view={view}
     >
+      {/* LIVE QUEUE MANAGEMENT */}
+
+      {view === "queue" && (
+        <OwnerQueue
+          key={active.id}
+          branches={active.branches.map(({ id, name }) => ({
+            id,
+            name,
+          }))}
+          loadAction={loadQueue.bind(null, active.id)}
+        />
+      )}
+
       {/* PUBLIC PROFILE MANAGEMENT */}
 
       {view === "profile" && <Publish id={active.id} status={listing} />}
@@ -209,7 +260,11 @@ export default async function Dashboard({
                 "
               />
 
-              <span className="min-w-0 wrap-anywhere">{branch.name}</span>
+              <QueueControl
+                branch={branch}
+                today={new Date().toISOString().slice(0, 10)}
+                saveAction={setQueue}
+              />
             </div>
           ))}
 

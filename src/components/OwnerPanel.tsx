@@ -1,5 +1,5 @@
 "use client";
-
+import { Ticket } from "lucide-react";
 import { useTheme } from "@/components/Theme";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,6 +27,7 @@ const tabs = [
   ["branches", "Branches", MapPin],
   ["services", "Services", Scissors],
   ["workers", "Workers", UsersRound],
+  ["queue", "Live queue", Ticket],
 ] as const;
 
 type Props = {
@@ -134,7 +135,7 @@ export default function OwnerPanel({
 
           {/* NAVIGATION */}
 
-          <div className="grid grid-cols-5 md:grid-cols-1 gap-1">
+          <div className="grid grid-cols-3 md:grid-cols-1 gap-1">
             {tabs.map(([key, label, Icon]) => (
               <Link
                 key={key}

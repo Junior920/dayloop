@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+
+export default function QueueControl({
+  branch,
+  today,
+  saveAction,
+}: {
+  branch: {
+    id: string;
+    name: string;
+    queue_open_date: string | null;
+  };
+  today: string;
+  saveAction: (id: string, open: boolean) => Promise<boolean>;
+}) {
+  const [day, setDay] = useState(today);
+  const [pending, start] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const open = branch.queue_open_date === day;
+
+  useEffect(() => {
+    const tick = () => setDay(new Date().toISOString().slice(0, 10));
+
+    tick();
+
+    const timer = setInterval(tick, 15000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  function toggle() {
+    setFailed(false);
+
+    start(async () => {
+      try {
+        setFailed(!(await saveAction(branch.id, !open)));
+      } catch {
+        setFailed(true);
+      }
+    });
+  }
+
+  return (
+    <div
+      className="
+        flex min-w-0 flex-1 flex-wrap
+        items-center justify-between gap-3
+      "
+    >
+      <div className="min-w-0 wrap-anywhere">
+        <strong>{branch.name}</strong>
+
+        <div role="status" className="mt-1 text-sm">
+          {open ? "Queue open · Until midnight" : "Queue closed"}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className={open ? "btn outline" : "btn accent"}
+        disabled={pending}
+        onClick={toggle}
+        aria-label={
+          (open ? "Close queue for " : "Open queue for ") + branch.name
+        }
+      >
+        {pending ? "Saving…" : open ? "Close queue" : "Open queue"}
+      </button>
+
+      {failed && (
+        <p role="alert">Couldn’t confirm the change. Refresh to check.</p>
+      )}
+    </div>
+  );
+}
