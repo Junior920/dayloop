@@ -1,3 +1,4 @@
+import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
@@ -13,6 +14,8 @@ export default async function Account({
   searchParams: Promise<{
     error?: string;
     shop?: string;
+    staff?: string;
+    invite?: string;
   }>;
 }) {
   const user = await currentUser();
@@ -23,27 +26,44 @@ export default async function Account({
 
   const name = user.user_metadata.display_name;
 
+  const params = await searchParams;
+
   return (
     <Access>
       <small>MY ACCOUNT</small>
 
-      <h3>Welcome{typeof name === "string" ? ", " + name : ""}.</h3>
+      <h3>
+        Welcome
+        {typeof name === "string" ? ", " + name : ""}.
+      </h3>
 
       <p>{user.email}</p>
+
+      {/* EMPLOYEE INVITATIONS */}
+
+      <InviteResult staff={params.staff} invite={params.invite} />
+
+      {/* CUSTOMER MODE */}
 
       <a className="btn accent" href="/discover">
         Customer mode →
       </a>
 
-      <Businesses status={(await searchParams).shop} />
+      {/* BUSINESS MANAGEMENT */}
+
+      <Businesses status={params.shop} />
 
       <hr />
+
+      {/* PASSWORD MANAGEMENT */}
 
       <h3>Set a new password</h3>
 
       <Credentials change />
 
-      {(await searchParams).error === "logout" && (
+      {/* SIGN OUT */}
+
+      {params.error === "logout" && (
         <p role="alert">Couldn’t sign out. Try again.</p>
       )}
 

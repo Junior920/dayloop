@@ -1,3 +1,4 @@
+import TicketRefresh from "@/components/TicketRefresh";
 import { redirect } from "next/navigation";
 import { client, currentUser } from "@/lib/auth";
 import { ThemeButton } from "@/components/Theme";
@@ -9,6 +10,18 @@ async function action(form: FormData) {
   if (!me) redirect("/sign-in");
   const get = (key: string) => String(form.get(key) ?? "");
   const back = get("owner") ? "/bookings?owner=1&" : "/bookings?";
+  if (get("step")) {
+    const { data, error } = await db.rpc("visit_step", {
+      p_id: get("visit"),
+      p_expected: get("expected"),
+      p_step: get("step"),
+    });
+
+    redirect(
+      back + "msg=" + (data && !error ? "visit" : "stale")
+    );
+  }
+
   if (get("shop")) {
     const { error } = await db
       .from("businesses")
@@ -87,7 +100,7 @@ export default async function Bookings({
   const query = db
     .from("appointments")
     .select(
-      "id,summary,starts_at,ends_at,price_pesewas,status,customer_name,customer_phone",
+      "id,checked_in_at,serving_at,ticket_no,summary,starts_at,ends_at,price_pesewas,status,customer_name,customer_phone",
     )
     .order("starts_at", { ascending: false });
   const visits = owner
@@ -126,11 +139,25 @@ export default async function Bookings({
     start > now &&
     end - start === offer.minutes * 60000;
 
+  const rows = visits.data ?? [];
+
+  const active = rows
+    .filter(
+      (v) =>
+        v.status === "confirmed" &&
+        (v.serving_at || Date.parse(v.ends_at) > now)
+    )
+    .reverse();
+
+  const activeIds = new Set(active.map((v) => v.id));
+
+  const past = rows.filter((v) => !activeIds.has(v.id));
+
   const moving =
     !owner &&
     visits.data?.find(
       (v) =>
-        v.id === p.move &&
+        v.id === p.move && !v.checked_in_at &&
         v.status === "confirmed" &&
         Date.parse(v.starts_at) > now,
     );
@@ -272,15 +299,61 @@ export default async function Bookings({
         ) : (
           !visits.data?.length && <p>No appointments yet.</p>
         )}
-        {visits.data?.map((v) => (
-          <section key={v.id} className={card}>
-            <strong>
-              {v.id === p.ref && v.status === "confirmed"
-                ? "Appointment confirmed"
-                : v.status === "no_show"
-                  ? "No-show"
-                  : v.status}
-            </strong>
+        {p.msg === "visit" && (
+          <p role="status">Appointment updated.</p>
+        )}
+
+        {!p.service && !p.move && <TicketRefresh />}
+
+        {[...active, ...past].map((v, index) => {
+          const mins = Math.ceil(
+            (Date.parse(v.starts_at) - now) / 60000
+          );
+
+          const live =
+            v.status === "confirmed" &&
+            Date.parse(v.ends_at) > now;
+
+          let label = v.status.replace(/_/g, " ");
+
+          if (live && v.id === p.ref) {
+            label = "Appointment confirmed";
+          }
+
+          if (v.status === "confirmed" && v.checked_in_at) {
+            label = "Checked in";
+          }
+
+          if (v.status === "confirmed" && v.serving_at) {
+            label = "Serving";
+          }
+
+          if (!live && v.status === "confirmed" && !v.serving_at) {
+            label = "Time ended - outcome pending";
+          }
+
+          return (
+            <div key={v.id}>
+
+              {index === 0 && active.length > 0 && (
+                <h2>Upcoming and active</h2>
+              )}
+
+              {index === active.length && (
+                <h2>Past and cancelled</h2>
+              )}
+
+              <section className={card}>
+
+                <strong className="capitalize">
+                  {label}
+                </strong>
+
+                {live && mins > 0 && (
+                  <p>
+                    Starts in {Math.floor(mins / 60)}h {mins % 60}m
+                  </p>
+                )}
             <div>{v.summary}</div>
             {v.customer_name ? (
               <div>
@@ -296,8 +369,96 @@ export default async function Bookings({
               {date.format(new Date(v.starts_at))} Ghana time ·{" "}
               {money(v.price_pesewas)}
             </div>
-            <div className="text-xs">Reference · {v.id}</div>
+            {/* DIGITAL APPOINTMENT TICKET */}
+
+            <div
+              className="
+                  flex flex-wrap items-center
+                  gap-3 border-t border-dashed
+                  border-current/25 pt-3
+                "
+            >
+              <span className="text-sm">Appointment ticket</span>
+
+              <span
+                className="
+                  rounded-xl bg-[#a83d13]
+                  px-4 py-2 text-xl
+                  font-bold tabular-nums
+                  text-white
+                "
+              >
+                B{String(v.ticket_no).padStart(3, "0")}
+              </span>
+            </div>
+            {v.status === "confirmed" && (
+              <form action={action}>
+
+                <input
+                  type="hidden"
+                  name="visit"
+                  value={v.id}
+                />
+
+                <input
+                  type="hidden"
+                  name="expected"
+                  value={v.starts_at}
+                />
+
+                {owner && (
+                  <input
+                    type="hidden"
+                    name="owner"
+                    value="1"
+                  />
+                )}
+
+                {live && !v.checked_in_at && mins > 15 && (
+                  <p className="text-sm">
+                    Check-in opens 15 minutes before your appointment.
+                  </p>
+                )}
+
+                {live && !v.checked_in_at && mins <= 15 && (
+                  <button
+                    name="step"
+                    value="arrive"
+                    className="btn accent"
+                  >
+                    {owner ? "Check in customer" : "I've arrived"}
+                  </button>
+                )}
+
+                {owner &&
+                  live &&
+                  v.checked_in_at &&
+                  !v.serving_at &&
+                  mins <= 0 && (
+                    <button
+                      name="step"
+                      value="start"
+                      className="btn accent"
+                    >
+                      Start service
+                    </button>
+                  )}
+
+                {owner && v.serving_at && (
+                  <button
+                    name="step"
+                    value="complete"
+                    className="btn accent"
+                  >
+                    Complete service
+                  </button>
+                )}
+
+              </form>
+            )}
+
             {!owner &&
+              !v.checked_in_at &&
               v.status === "confirmed" &&
               Date.parse(v.starts_at) > now &&
               (moving && moving.id === v.id ? (
@@ -383,8 +544,7 @@ export default async function Bookings({
                   Reschedule
                 </a>
               ))}
-            {owner &&
-              v.status === "confirmed" &&
+            {owner && !v.serving_at && v.status === "confirmed" &&
               Date.parse(v.ends_at) <= now && (
                 <details>
                   <summary>Record visit outcome</summary>
@@ -404,7 +564,7 @@ export default async function Bookings({
                           Choose an outcome
                         </option>
                         <option value="completed">Completed</option>
-                        <option value="no_show">No-show</option>
+                        {!v.checked_in_at && <option value="no_show">No-show</option>}
                       </select>
                     </label>
                     <p className="text-sm">
@@ -414,7 +574,7 @@ export default async function Bookings({
                   </form>
                 </details>
               )}
-            {v.status === "confirmed" && Date.parse(v.starts_at) > now && (
+            {!v.checked_in_at && v.status === "confirmed" && Date.parse(v.starts_at) > now && (
               <details>
                 <summary>Cancel appointment</summary>
                 <form action={action}>
@@ -427,7 +587,9 @@ export default async function Bookings({
               </details>
             )}
           </section>
-        ))}
+          </div>
+          );
+        })}
       </main>
     </div>
   );

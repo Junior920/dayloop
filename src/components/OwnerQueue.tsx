@@ -116,6 +116,19 @@ export default function OwnerQueue({
 
     const label = code + " · " + ticket.customer_name;
 
+    // CONFIRM TICKET CANCELLATION
+
+    if (next === "cancelled") {
+      const warning =
+        ticket.status === "serving" ? "Service is already in progress. " : "";
+
+      const prompt = warning + "Cancel " + label + "? This cannot be undone.";
+
+      if (!window.confirm(prompt)) {
+        return;
+      }
+    }
+
     // CONFIRM MISSED CUSTOMER
 
     if (next === "missed" && !window.confirm("Mark missed? " + label)) {
@@ -150,7 +163,7 @@ export default function OwnerQueue({
     };
 
     try {
-      const result = await advanceTicket(ticket.id, next);
+      const result = await advanceTicket(ticket.id, next, ticket.status);
 
       setMessage(feedback[result] ?? feedback.failed);
     } catch {
@@ -378,6 +391,21 @@ export default function OwnerQueue({
                   </button>
                 )}
               </div>
+              {/* INDEPENDENT TICKET CANCELLATION */}
+
+              <button
+                type="button"
+                disabled={busy}
+                className="
+                  justify-self-start
+                  py-2 text-sm font-semibold
+                  text-[var(--accent)]
+                  underline underline-offset-4
+                "
+                onClick={() => change(ticket, "cancelled")}
+              >
+                Cancel ticket
+              </button>
             </article>
           ))}
         </>

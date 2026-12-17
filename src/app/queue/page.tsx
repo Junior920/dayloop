@@ -1,7 +1,9 @@
+import FamilyNames from "@/components/FamilyNames";
+import TicketRefresh from "@/components/TicketRefresh";
+
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import TicketRefresh from "@/components/TicketRefresh";
 import { client, currentUser } from "@/lib/auth";
 
 // CUSTOMER STATUS MESSAGES
@@ -12,12 +14,13 @@ const labels = {
   serving: "Service in progress",
   completed: "Service completed. Thank you!",
   missed: "Your turn was missed.",
-  cancelled: "You left the queue.",
+  cancelled: "Ticket cancelled.",
 };
 
 // TYPES
 
 type Ticket = {
+  customer_name: string;
   id: string;
   ticket_no: number;
   status: keyof typeof labels;
@@ -42,7 +45,7 @@ type Offer = {
   price_pesewas: number;
 };
 
-// SHARED STYLES AND FORMATTING
+// SHARED FORMATTING
 
 const field =
   "mt-1 w-full rounded-xl border border-stone-400 bg-transparent p-3";
@@ -81,7 +84,7 @@ async function submit(form: FormData) {
 
   const worker = get("worker");
 
-  // LEAVE AN EXISTING QUEUE
+  // CANCEL AN INDIVIDUAL TICKET
 
   if (leave) {
     const result = await db.rpc("leave_queue", {
@@ -95,28 +98,40 @@ async function submit(form: FormData) {
     redirect("/queue");
   }
 
-  // JOIN A NEW QUEUE
+  // REGISTER ONE OR MORE CUSTOMERS
 
-  const { data, error } = await db.rpc("join_queue", {
+  const { data, error } = await db.rpc("join_family", {
     p_service: get("service"),
 
     p_worker: worker === "any" ? null : worker,
 
     p_price: Number(get("price")),
 
-    p_name: get("name").trim(),
+    p_names: form.getAll("name").map((value) => String(value).trim()),
 
     p_phone: get("phone"),
   });
 
-  if (error || !data) {
+  if (data === "duplicate") {
+    redirect("/queue?failed=duplicate");
+  }
+
+  if (data === "invalid") {
+    redirect("/queue?failed=invalid");
+  }
+
+  if (data === "closed") {
+    redirect("/queue?failed=closed");
+  }
+
+  if (error || data !== "ok") {
     redirect("/queue?failed=1");
   }
 
   redirect("/queue");
 }
 
-// DIGITAL TICKET COMPONENT
+// INDIVIDUAL DIGITAL TICKET
 
 function TicketCard({
   ticket,
@@ -127,10 +142,6 @@ function TicketCard({
 
   const elapsed = t.elapsed ?? 0;
 
-  const time = new Date(t.checked_at).toLocaleTimeString("en-GB", {
-    timeZone: "Africa/Accra",
-  });
-
   const statusStyle =
     t.status === "called"
       ? "rounded-xl bg-[#a83d13] p-4 text-white"
@@ -138,7 +149,7 @@ function TicketCard({
 
   return (
     <>
-      {/* TICKET NUMBER */}
+      {/* CUSTOMER NAME AND TICKET NUMBER */}
 
       <div
         className="
@@ -147,14 +158,7 @@ function TicketCard({
           py-5 text-center
         "
       >
-        <div
-          className="
-            text-xs uppercase
-            tracking-widest
-          "
-        >
-          Your ticket
-        </div>
+        <div className="text-lg font-bold">{t.customer_name}</div>
 
         <div
           className="
@@ -167,17 +171,19 @@ function TicketCard({
         </div>
       </div>
 
-      {/* LIVE STATUS */}
+      {/* CUSTOMER STATUS */}
 
       <output className={"text-center font-bold " + statusStyle}>
         {labels[t.status]}
       </output>
 
-      {/* SERVICE INFORMATION */}
+      {/* SERVICE DETAILS */}
 
       <p>
         {t.summary} · {money(t.price_pesewas)}
       </p>
+
+      {active(t) && <p className="text-sm">Updates every 15 seconds</p>}
 
       {/* WAITING CUSTOMER */}
 
@@ -238,31 +244,11 @@ function TicketCard({
         </div>
       )}
 
-      {/* AUTOMATIC REFRESH */}
-
-      {active(t) ? (
-        <div
-          className="
-            flex flex-wrap
-            justify-between
-            gap-2 text-sm
-          "
-        >
-          <span>Updated {time} · Every 15s</span>
-
-          <TicketRefresh />
-        </div>
-      ) : (
-        <Link className="btn accent" href="/discover">
-          Find a service
-        </Link>
-      )}
-
-      {/* LEAVE QUEUE */}
+      {/* INDIVIDUAL CANCELLATION */}
 
       {t.status === "waiting" && (
         <details>
-          <summary>Leave queue</summary>
+          <summary>Leave queue · {t.customer_name}</summary>
 
           <form action={submit}>
             <button className="btn outline mt-3" name="leave" value={t.id}>
@@ -275,7 +261,7 @@ function TicketCard({
   );
 }
 
-// CUSTOMER QUEUE REGISTRATION FORM
+// FAMILY REGISTRATION FORM
 
 function JoinForm({
   offer,
@@ -309,24 +295,14 @@ function JoinForm({
 
       <input type="hidden" name="price" value={offer.price_pesewas} />
 
-      {/* CUSTOMER NAME */}
+      {/* MULTIPLE CUSTOMER NAMES */}
+
+      <FamilyNames price={offer.price_pesewas} />
+
+      {/* SHARED PHONE NUMBER */}
 
       <label>
-        Full name
-        <input
-          className={field}
-          required
-          name="name"
-          minLength={2}
-          maxLength={80}
-          autoComplete="name"
-        />
-      </label>
-
-      {/* CUSTOMER PHONE NUMBER */}
-
-      <label>
-        Ghana phone number
+        Contact phone number for everyone (Ghana)
         <input
           className={field}
           required
@@ -340,15 +316,17 @@ function JoinForm({
       </label>
 
       <p className="text-sm">
-        These details are for the business to contact you about this visit.
+        Everyone gets a separate ticket for the same worker and service. Use a
+        different name for each person. The business can contact you on this
+        number.
       </p>
 
-      <button className="btn accent">Get my ticket</button>
+      <button className="btn accent">Confirm tickets</button>
     </form>
   );
 }
 
-// LOADING ERROR COMPONENT
+// ERROR COMPONENT
 
 function LoadError() {
   return (
@@ -358,40 +336,79 @@ function LoadError() {
   );
 }
 
+// DISPLAY ALL OF TODAY'S TICKETS
+
+function Today({
+  tickets,
+}: Readonly<{
+  tickets: Ticket[];
+}>) {
+  return (
+    <>
+      <div
+        className="
+          flex flex-wrap
+          justify-between gap-2
+        "
+      >
+        <Link href="/discover" className="font-bold underline">
+          Add another ticket
+        </Link>
+
+        {tickets.some(active) && <TicketRefresh />}
+      </div>
+
+      {!tickets.length && (
+        <p>No tickets today. Choose a service in Discover.</p>
+      )}
+
+      {tickets.map((ticket) => (
+        <article
+          key={ticket.id}
+          className="
+            grid gap-4
+            rounded-2xl border
+            border-stone-400/30 p-4
+          "
+        >
+          <TicketCard ticket={ticket} />
+        </article>
+      ))}
+    </>
+  );
+}
+
+// CUSTOMER ERROR MESSAGES
+
+const errors = new Map(
+  Object.entries({
+    duplicate:
+      "Repeated name or active ticket for that name. No new tickets added.",
+
+    invalid: "Check the names and Ghana phone number.",
+
+    closed: "Queue, worker or price changed. Please choose again.",
+  }),
+);
+
 // RETRIEVE QUEUE INFORMATION
 
 async function queueContent({ service, worker }: Readonly<Params>) {
   const db = await client();
 
-  const { data, error } = await db.rpc("my_queue_progress");
-
-  if (error) {
-    return <LoadError />;
-  }
-
-  const ticket: Ticket | null = data;
-
-  // PREVENT DUPLICATE ACTIVE TICKETS
-
-  if (ticket && service && active(ticket)) {
-    redirect("/queue");
-  }
-
-  // DISPLAY EXISTING TICKET
-
-  if (ticket && !service) {
-    return <TicketCard ticket={ticket} />;
-  }
-
-  // NO SERVICE SELECTED
+  // RETRIEVE ALL FAMILY TICKETS
 
   if (!service) {
-    return (
-      <p>No active ticket today. Choose a service and worker in Discover.</p>
-    );
-  }
+    const { data, error } = await db.rpc("family_progress");
 
-  // NO WORKER SELECTED
+    if (error) {
+      return <LoadError />;
+    }
+
+    const tickets: Ticket[] = data ?? [];
+
+    return <Today tickets={tickets} />;
+  }
 
   if (!worker) {
     return <p>Choose a worker in Discover.</p>;
@@ -419,12 +436,10 @@ async function queueContent({ service, worker }: Readonly<Params>) {
     return <p>Queue closed or worker unavailable.</p>;
   }
 
-  // DISPLAY REGISTRATION FORM
-
   return <JoinForm offer={result.data} service={service} worker={worker} />;
 }
 
-// MAIN CUSTOMER QUEUE PAGE
+// MAIN QUEUE PAGE
 
 export default async function Queue({
   searchParams,
@@ -463,7 +478,8 @@ export default async function Queue({
 
           {params.failed && (
             <p role="alert">
-              Change unconfirmed. Check your ticket before trying again.
+              {errors.get(params.failed) ??
+                "Change unconfirmed. Check your tickets before retrying."}
             </p>
           )}
 

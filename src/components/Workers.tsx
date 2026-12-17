@@ -1,3 +1,5 @@
+import WorkerInvite from "./WorkerInvite";
+import OwnerWork from "./OwnerWork";
 import LiveTeam, { type Member } from "./LiveTeam";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/auth";
@@ -131,6 +133,15 @@ export default async function Workers({
 
   return (
     <>
+      {/* OWNER WORKER ACCOUNT */}
+
+      <OwnerWork
+        shop={shop}
+        branches={branches}
+        workers={data}
+        status={status}
+      />
+
       {/* STATUS MESSAGES */}
 
       <LiveTeam key={shop} sync={syncTeam.bind(null, shop)} />
@@ -263,6 +274,10 @@ export default async function Workers({
 
                   <button className="btn accent">Save worker</button>
                 </form>
+
+                {/* EMPLOYEE ACCOUNT INVITATION */}
+
+                {worker && <WorkerInvite id={worker.id} />}
 
                 {/* PHOTOGRAPH AND SERVICES */}
 

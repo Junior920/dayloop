@@ -1,3 +1,4 @@
+import WalkIns from "@/components/WalkIns";
 import OwnerQueue from "@/components/OwnerQueue";
 import QueueControl from "@/components/QueueControl";
 import { revalidatePath } from "next/cache";
@@ -93,6 +94,7 @@ export default async function Dashboard({
     profile?: string;
     worker?: string;
     listing?: string;
+    issued?: string;
     view?: string;
   }>;
 }) {
@@ -109,6 +111,7 @@ export default async function Dashboard({
     profile,
     worker,
     listing,
+    issued,
     view: tab,
   } = await searchParams;
 
@@ -214,14 +217,22 @@ export default async function Dashboard({
       {/* LIVE QUEUE MANAGEMENT */}
 
       {view === "queue" && (
-        <OwnerQueue
-          key={active.id}
-          branches={active.branches.map(({ id, name }) => ({
-            id,
-            name,
-          }))}
-          loadAction={loadQueue.bind(null, active.id)}
-        />
+        <>
+          <WalkIns
+            shop={active.id}
+            branches={active.branches}
+            issued={issued}
+          />
+
+          <OwnerQueue
+            key={active.id + (issued ?? "")}
+            branches={active.branches.map(({ id, name }) => ({
+              id,
+              name,
+            }))}
+            loadAction={loadQueue.bind(null, active.id)}
+          />
+        </>
       )}
 
       {/* PUBLIC PROFILE MANAGEMENT */}
