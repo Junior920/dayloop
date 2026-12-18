@@ -1,0 +1,249 @@
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+
+import { client, currentUser } from "@/lib/auth";
+
+import TicketRefresh from "@/components/TicketRefresh";
+import StaffForm from "@/components/StaffForm";
+
+export const dynamic = "force-dynamic";
+
+// CUSTOMER INFORMATION
+
+type Item = {
+  id: string;
+  kind: "A" | "B";
+  num: number;
+  person: string | null;
+  worker: string;
+  service: string;
+  expected: string | null;
+  slot: string | null;
+  eligible: boolean;
+  state: string;
+};
+
+// BRANCH INFORMATION
+
+type Desk = {
+  id: string;
+  day: string;
+  shop: string;
+  place: string;
+  manager: boolean;
+  open: boolean;
+  items: Item[];
+};
+
+// STAFF ACTIONS
+
+async function update(
+  branch: string,
+  day: string,
+  action: string,
+  id: string | null,
+  expected: string | null,
+  _previous: string,
+  _form: FormData,
+) {
+  "use server";
+
+  const db = await client(true);
+
+  const { data, error } = await db.rpc("desk_update", {
+    p_branch: branch,
+    p_day: day,
+    p_action: action,
+    p_id: id,
+    p_expected: expected,
+  });
+
+  revalidatePath("/branch");
+
+  if (error) {
+    return "Update unconfirmed. Refresh to check.";
+  }
+
+  if (!data) {
+    return "Check your access, the time and the latest status.";
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/bookings");
+  revalidatePath("/account");
+
+  return "Saved.";
+}
+
+// INDIVIDUAL BRANCH PANEL
+
+function Panel({ desk }: { desk: Desk }) {
+  const action = desk.open ? "close" : "open";
+
+  return (
+    <section className="my-6 grid gap-4">
+      {/* BRANCH INFORMATION */}
+
+      <header>
+        <p>
+          {desk.shop}
+          {" · "}
+          {desk.manager ? "Manager" : "Receptionist"}
+        </p>
+
+        <h2>{desk.place}</h2>
+
+        <p>
+          {desk.day}
+          {" · Queue "}
+          {desk.open ? "open" : "closed"}
+        </p>
+      </header>
+
+      {/* MANAGER QUEUE CONTROLS */}
+
+      {desk.manager && (
+        <StaffForm
+          key={action}
+          save={update.bind(null, desk.id, desk.day, action, null, null)}
+        >
+          <button className="btn accent">
+            {desk.open ? "Close queue" : "Open queue"}
+          </button>
+        </StaffForm>
+      )}
+
+      {/* LIVE QUEUE AND APPOINTMENTS */}
+
+      {["A", "B"].map((kind) => {
+        const list = desk.items.filter((item) => item.kind === kind);
+
+        return (
+          <div key={kind}>
+            <h3>
+              {kind === "A" ? "Live queue" : "Appointments"}
+
+              {" ("}
+              {list.length}
+              {")"}
+            </h3>
+
+            {!list.length && <p>Nothing pending.</p>}
+
+            {list.map((item) => (
+              <article
+                key={item.id}
+                className="
+                  my-3 grid gap-2
+                  rounded-2xl
+                  bg-[var(--soft)]
+                "
+              >
+                {/* TICKET NUMBER */}
+
+                <div
+                  className="
+                    flex flex-wrap
+                    items-center gap-3
+                  "
+                >
+                  <strong
+                    className="
+                      rounded-lg
+                      bg-[#a83d13]
+                      p-2 text-white
+                    "
+                  >
+                    {kind}
+                    {String(item.num).padStart(3, "0")}
+                  </strong>
+
+                  <b>{item.person || "Customer"}</b>
+                </div>
+
+                {/* SERVICE AND WORKER */}
+
+                <p>
+                  {item.service}
+                  {" · "}
+                  {item.worker}
+                </p>
+
+                {/* CURRENT STATUS */}
+
+                <p className="capitalize">
+                  {item.slot} {item.state}
+                </p>
+
+                {/* APPOINTMENT CHECK-IN */}
+
+                {item.eligible && (
+                  <StaffForm
+                    save={update.bind(
+                      null,
+                      desk.id,
+                      desk.day,
+                      "arrive",
+                      item.id,
+                      item.expected,
+                    )}
+                  >
+                    <button className="btn accent">Check in customer</button>
+                  </StaffForm>
+                )}
+              </article>
+            ))}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+// MAIN BRANCH DESK PAGE
+
+export default async function BranchPage() {
+  if (!(await currentUser())) {
+    redirect("/sign-in");
+  }
+
+  const db = await client();
+
+  const { data, error } = await db.rpc("branch_desk");
+
+  const desks: Desk[] = data ?? [];
+
+  return (
+    <div id="home" className="workday">
+      <main className="mx-auto max-w-2xl p-5">
+        {/* NAVIGATION */}
+
+        <nav>
+          <a href="/account">← Back to account</a>
+
+          <TicketRefresh />
+        </nav>
+
+        <h1>Branch desk</h1>
+
+        <p>
+          Today in Ghana · Check-in opens 15 minutes before each appointment.
+        </p>
+
+        {/* ERROR HANDLING */}
+
+        {error && <p role="alert">Could not load the branch desk.</p>}
+
+        {!error && !desks.length && (
+          <p>No active manager or receptionist role.</p>
+        )}
+
+        {/* ASSIGNED BRANCHES */}
+
+        {desks.map((desk) => (
+          <Panel key={desk.id} desk={desk} />
+        ))}
+      </main>
+    </div>
+  );
+}

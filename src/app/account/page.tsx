@@ -1,3 +1,4 @@
+import BranchStaff from "@/components/BranchStaff";
 import Workday from "@/components/Workday";
 import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
@@ -85,7 +86,7 @@ export default async function Account({
       </a>
 
       {/* BUSINESS MODE */}
-
+      <BranchStaff />
       <Businesses status={params.shop} />
 
       <hr />

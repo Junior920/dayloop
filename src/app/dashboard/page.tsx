@@ -1,3 +1,4 @@
+import BranchStaff from "@/components/BranchStaff";
 import WalkIns from "@/components/WalkIns";
 import OwnerQueue from "@/components/OwnerQueue";
 import QueueControl from "@/components/QueueControl";
@@ -255,6 +256,12 @@ export default async function Dashboard({
           "
         >
           <strong className="text-xl">Branch directory</strong>
+
+          <BranchStaff
+            key={active.id}
+            shop={active.id}
+            branches={active.branches}
+          />
 
           {active.branches.map((branch) => (
             <div
