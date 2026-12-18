@@ -1,3 +1,4 @@
+import OwnerActivity from "@/components/OwnerActivity";
 import BranchStaff from "@/components/BranchStaff";
 import WalkIns from "@/components/WalkIns";
 import OwnerQueue from "@/components/OwnerQueue";
@@ -257,6 +258,17 @@ export default async function Dashboard({
         >
           <strong className="text-xl">Branch directory</strong>
 
+          {/* OWNER ACTIVITY HISTORY */}
+
+          <OwnerActivity
+            key={"history-" + active.id}
+            shop={active.id}
+            branches={active.branches.map(({ id, name }) => ({
+              id,
+              name,
+            }))}
+          />
+
           <BranchStaff
             key={active.id}
             shop={active.id}
@@ -288,7 +300,11 @@ export default async function Dashboard({
 
           {/* ADD BRANCH FORM */}
 
-          <form key={active.id} action={addBranch} className="mt-7">
+          <form
+            key={"add-branch-" + active.id}
+            action={addBranch}
+            className="mt-7"
+          >
             <input type="hidden" name="shop" value={active.id} />
 
             <label htmlFor="branch">New branch name</label>

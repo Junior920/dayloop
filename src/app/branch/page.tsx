@@ -1,3 +1,7 @@
+import ManagerTeam from "@/components/ManagerTeam";
+import TransferTicket, { type Move } from "@/components/TransferTicket";
+import DeskTicket from "@/components/DeskTicket";
+import DeskWalkIns from "@/components/DeskWalkIns";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -33,8 +37,9 @@ type Desk = {
   manager: boolean;
   open: boolean;
   items: Item[];
+  next_ids: string[];
+  moves: Record<string, Move>;
 };
-
 // STAFF ACTIONS
 
 async function update(
@@ -113,6 +118,14 @@ function Panel({ desk }: { desk: Desk }) {
         </StaffForm>
       )}
 
+      {/* MANAGER STAFF AVAILABILITY */}
+
+      {desk.manager && <ManagerTeam branch={desk.id} day={desk.day} />}
+
+      {/* WALK-IN AND FAMILY REGISTRATION */}
+
+      {desk.open && <DeskWalkIns branch={desk.id} day={desk.day} />}
+
       {/* LIVE QUEUE AND APPOINTMENTS */}
 
       {["A", "B"].map((kind) => {
@@ -175,6 +188,27 @@ function Panel({ desk }: { desk: Desk }) {
                   {item.slot} {item.state}
                 </p>
 
+                {/* LIVE QUEUE TICKET MANAGEMENT */}
+
+                {item.kind === "A" && (
+                  <DeskTicket
+                    branch={desk.id}
+                    item={item}
+                    next={desk.next_ids.includes(item.id)}
+                  />
+                )}
+
+                {/* CUSTOMER REASSIGNMENT */}
+
+                {item.kind === "A" && item.state === "waiting" && (
+                  <TransferTicket
+                    branch={desk.id}
+                    ticket={item.id}
+                    number={item.num}
+                    move={desk.moves[item.id]}
+                  />
+                )}
+
                 {/* APPOINTMENT CHECK-IN */}
 
                 {item.eligible && (
@@ -209,7 +243,7 @@ export default async function BranchPage() {
 
   const db = await client();
 
-  const { data, error } = await db.rpc("branch_desk");
+  const { data, error } = await db.rpc("transfer_board");
 
   const desks: Desk[] = data ?? [];
 
