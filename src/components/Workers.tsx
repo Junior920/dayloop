@@ -1,3 +1,4 @@
+import WorkerCapacity, { type Capacity } from "./WorkerCapacity";
 import WorkerInvite from "./WorkerInvite";
 import OwnerWork from "./OwnerWork";
 import LiveTeam, { type Member } from "./LiveTeam";
@@ -12,7 +13,7 @@ type Branch = {
   services: ServiceOption[];
 };
 
-type Worker = {
+type Worker = Capacity & {
   id: string;
   branch_id: string;
   name: string;
@@ -50,11 +51,32 @@ async function save(shop: string, branch: string, id: string, form: FormData) {
     redirect(back + "invalid");
   }
 
+  // VALIDATE WORKER CAPACITY
+
+  const limit = Number(form.get("max_customers"));
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 5) {
+    redirect(back + "failed");
+  }
+
+  // SAVE WORKER INFORMATION AND CAPACITY
+
   const values = {
     name,
+
     job_title,
+
     active: form.has("active"),
+
     listed: form.has("listed"),
+
+    max_customers: limit,
+
+    allow_batch_calls: limit > 1 && form.has("allow_batch_calls"),
+
+    allow_parallel: limit > 1 && form.has("allow_parallel"),
+
+    allow_processing: form.has("allow_processing"),
   };
 
   const table = db.from("workers");
@@ -108,15 +130,19 @@ export default async function Workers({
     .from("workers")
     .select(
       `
-      id,
-      branch_id,
-      name,
-      job_title,
-      active,
-      listed,
-      worker_services(
-        service_id
-      )
+    id,
+    branch_id,
+    name,
+    job_title,
+    active,
+    listed,
+    max_customers,
+    allow_batch_calls,
+    allow_parallel,
+    allow_processing,
+    worker_services(
+      service_id
+    )
     `,
     )
     .in(
@@ -271,6 +297,10 @@ export default async function Workers({
                     />
                     Show name, job title and status on public services
                   </label>
+
+                  {/* CUSTOMER CAPACITY SETTINGS */}
+
+                  <WorkerCapacity initial={worker} />
 
                   <button className="btn accent">Save worker</button>
                 </form>

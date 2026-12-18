@@ -835,3 +835,74 @@ progress {
 .dayloop-dark #home.access :is(.help, [role="alert"], [role="status"]) {
   color: var(--accent);
 }
+/* ==========================================
+   DAYLOOP WORKER DASHBOARD
+   ========================================== */
+
+#home.workday main {
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* Navigation */
+
+.workday nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+}
+
+/* Main heading */
+
+.workday h1 {
+  font-size: clamp(1.875rem, 5vw, 2.5rem);
+  letter-spacing: -0.045em;
+  margin: 1.25rem 0 0.4rem;
+}
+
+/* Worker information card */
+
+.workday header {
+  position: static;
+  background: #161513;
+  color: #fffaf1;
+  border: 1px solid #ffffff20;
+  border-radius: 1rem;
+  padding: 1.25rem;
+}
+
+/* Worker information text */
+
+.workday header p {
+  color: #e9dfcf;
+  max-width: none;
+}
+
+.workday header p:first-child {
+  color: #ffb781;
+}
+
+/* Worker name */
+
+.workday h2 {
+  font-size: 1.5rem;
+  margin: 0.6rem 0;
+  letter-spacing: -0.035em;
+}
+
+/* Queue and appointment headings */
+
+.workday h3 {
+  font-size: 1.125rem;
+  margin: 0.5rem 0;
+  letter-spacing: -0.025em;
+}
+
+/* Customer ticket cards */
+
+.workday article {
+  border: 0;
+  padding: 1rem;
+}

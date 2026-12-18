@@ -1,7 +1,8 @@
+import Workday from "@/components/Workday";
 import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { client, currentUser } from "@/lib/auth";
 import { logout } from "@/app/auth/actions";
 import Access from "@/components/Access";
 import Credentials from "@/components/Credentials";
@@ -16,6 +17,7 @@ export default async function Account({
     shop?: string;
     staff?: string;
     invite?: string;
+    work?: string;
   }>;
 }) {
   const user = await currentUser();
@@ -24,12 +26,35 @@ export default async function Account({
     redirect("/sign-in");
   }
 
-  const name = user.user_metadata.display_name;
-
   const params = await searchParams;
+
+  // OPEN PERSONAL WORKER DASHBOARD
+
+  if (params.work === "1") {
+    return (
+      <div id="home" className="workday">
+        <Workday />
+      </div>
+    );
+  }
+
+  const db = await client();
+
+  // CHECK EMPLOYEE ACCOUNT CONNECTIONS
+
+  const roles = await db
+    .from("branch_roles")
+    .select("worker_id")
+    .eq("user_id", user.id)
+    .eq("role", "worker")
+    .limit(1);
+
+  const name = user.user_metadata.display_name;
 
   return (
     <Access>
+      {/* ACCOUNT INFORMATION */}
+
       <small>MY ACCOUNT</small>
 
       <h3>
@@ -43,13 +68,23 @@ export default async function Account({
 
       <InviteResult staff={params.staff} invite={params.invite} />
 
+      {/* WORKER ACCESS */}
+
+      {roles.error && <p role="alert">Could not check worker access.</p>}
+
+      {!!roles.data?.length && (
+        <a className="btn solid" href="/account?work=1">
+          Worker mode →
+        </a>
+      )}
+
       {/* CUSTOMER MODE */}
 
       <a className="btn accent" href="/discover">
         Customer mode →
       </a>
 
-      {/* BUSINESS MANAGEMENT */}
+      {/* BUSINESS MODE */}
 
       <Businesses status={params.shop} />
 
