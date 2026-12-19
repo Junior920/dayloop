@@ -1,3 +1,4 @@
+import Notifications from "@/components/Notifications";
 import BranchStaff from "@/components/BranchStaff";
 import Workday from "@/components/Workday";
 import { InviteResult } from "@/components/WorkerInvite";
@@ -64,6 +65,10 @@ export default async function Account({
       </h3>
 
       <p>{user.email}</p>
+
+      {/* CUSTOMER NOTIFICATIONS */}
+
+      <Notifications key={user.id} />
 
       {/* EMPLOYEE INVITATIONS */}
 
