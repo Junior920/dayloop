@@ -5,7 +5,7 @@ import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
 import { redirect } from "next/navigation";
 import { client, currentUser } from "@/lib/auth";
-import { logout } from "@/app/auth/actions";
+import SignOut from "@/components/SignOut";
 import Access from "@/components/Access";
 import Credentials from "@/components/Credentials";
 
@@ -108,9 +108,7 @@ export default async function Account({
         <p role="alert">Couldn’t sign out. Try again.</p>
       )}
 
-      <form action={logout}>
-        <button className="help">Sign out</button>
-      </form>
+      <SignOut />
     </Access>
   );
 }

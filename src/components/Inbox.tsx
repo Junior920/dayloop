@@ -1,5 +1,7 @@
 "use client";
 
+import PushDevice from "./PushDevice";
+import NotificationTest from "./NotificationTest";
 import { Bell } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -111,6 +113,10 @@ export default function Inbox({ initial, load }: Props) {
           )}
         </span>
       </summary>
+
+      <PushDevice />
+
+      <NotificationTest />
 
       {/* REFRESH */}
 

@@ -1,8 +1,8 @@
 import Access from "@/components/Access";
 import Credentials from "@/components/Credentials";
+import SignOut from "@/components/SignOut";
 
 import { currentUser, url, key } from "@/lib/auth";
-import { logout } from "@/app/auth/actions";
 
 export default async function SignIn({
   searchParams,
@@ -36,21 +36,19 @@ export default async function SignIn({
           {/* EXISTING SESSION */}
 
           {user && (
-            <form action={logout} className="mb-5">
+            <div className="mb-5">
               <p>
-                You’re already signed in on this browser. You can sign in with
-                another account below.
+                You’re already signed in on this browser. Sign out before
+                switching accounts.
               </p>
 
-              <button type="submit" className="underline">
-                Sign out of this browser
-              </button>
-            </form>
+              <SignOut browser />
+            </div>
           )}
 
           {/* SIGN-IN AND REGISTRATION FORM */}
 
-          <Credentials />
+          {!user && <Credentials />}
         </>
       )}
     </Access>
