@@ -1,3 +1,4 @@
+import PaymentHistory from "@/components/PaymentHistory";
 import TestCheckout from "./TestCheckout";
 import { client } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -267,6 +268,9 @@ export default async function Subscription({
           ))}
         </ul>
       )}
+      {/* PAYMENT HISTORY */}
+
+      <PaymentHistory shop={shop} name={name} />
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { refresh } from "next/cache";
 import { client } from "@/lib/auth";
 import { settleTest } from "@/lib/testPayment";
 import RecordTest from "./RecordTest";
@@ -26,6 +27,8 @@ async function save(shop: string, ref: string) {
     if (!result) return failure;
 
     const { order, ends, repeat } = result;
+
+    refresh();
 
     const date = new Date(ends).toLocaleString("en-GB", {
       timeZone: "Africa/Accra",
