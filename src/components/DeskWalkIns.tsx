@@ -11,7 +11,7 @@ async function issue(branch: string, day: string, form: FormData) {
 
   const [service, worker, price] = String(form.get("choice")).split("|");
 
-  const { data, error } = await db.rpc("staff_walkins", {
+  const { data, error } = await db.rpc("issue_claim", {
     p_branch: branch,
 
     p_day: day,

@@ -1,3 +1,4 @@
+import ClaimWalkIn from "@/components/ClaimWalkIn";
 import Notifications from "@/components/Notifications";
 import BranchStaff from "@/components/BranchStaff";
 import Workday from "@/components/Workday";
@@ -69,6 +70,8 @@ export default async function Account({
       {/* CUSTOMER NOTIFICATIONS */}
 
       <Notifications key={user.id} />
+
+      <ClaimWalkIn error={(await searchParams).error} />
 
       {/* EMPLOYEE INVITATIONS */}
 
