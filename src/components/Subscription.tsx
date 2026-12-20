@@ -1,3 +1,4 @@
+import TestRecovery from "@/components/TestRecovery";
 import { cache } from "react";
 import PlanUsage from "@/components/PlanUsage";
 import TestSchedule from "@/components/TestSchedule";
@@ -318,6 +319,12 @@ export default async function Subscription({
         </ul>
       )}
       {/* PAYMENT HISTORY */}
+
+      {/* UPCOMING SUBSCRIPTION PERIODS */}
+
+      {/* PAYMENT RECOVERY */}
+
+      <TestRecovery shop={shop} />
 
       {/* UPCOMING SUBSCRIPTION PERIODS */}
 

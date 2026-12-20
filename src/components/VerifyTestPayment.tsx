@@ -1,6 +1,6 @@
 import { refresh } from "next/cache";
 import { client } from "@/lib/auth";
-import { settleTest } from "@/lib/testPayment";
+import { settleTest, TestPaymentStatus } from "@/lib/testPayment";
 import RecordTest from "./RecordTest";
 
 // AUTOMATIC PAYMENT RECORDING
@@ -47,7 +47,11 @@ async function save(shop: string, ref: string) {
       date +
       " Ghana time."
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof TestPaymentStatus) {
+      return error.message;
+    }
+
     return failure;
   }
 }

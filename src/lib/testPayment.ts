@@ -14,6 +14,7 @@ export function testKey() {
 }
 
 // VERIFY AND RECORD TEST PAYMENT
+export class TestPaymentStatus extends Error {}
 
 export async function settleTest(
   ref: string,
@@ -90,19 +91,56 @@ export async function settleTest(
 
   const tx = result?.data;
 
-  // VALIDATE PAYMENT DETAILS
+  // VERIFY TRANSACTION DETAILS
 
   if (
     !tx ||
     result.status !== true ||
-    tx.status !== "success" ||
     tx.domain !== "test" ||
     tx.reference !== order.reference ||
     tx.currency !== "GHS" ||
     order.currency !== "GHS" ||
     !Number.isSafeInteger(tx.amount) ||
     tx.amount <= 0 ||
-    tx.amount !== order.amount_pesewas ||
+    tx.amount !== order.amount_pesewas
+  ) {
+    throw Error("Unverified");
+  }
+
+  // IDENTIFY PAYMENT STATUS
+
+  switch (tx.status) {
+    case "abandoned":
+      throw new TestPaymentStatus(
+        "Checkout abandoned. Payment was not completed.",
+      );
+
+    case "failed":
+      throw new TestPaymentStatus("Test payment failed.");
+
+    case "ongoing":
+    case "pending":
+    case "processing":
+    case "queued":
+      throw new TestPaymentStatus(
+        "Payment in progress. Check again later without paying again.",
+      );
+
+    case "reversed":
+      throw new TestPaymentStatus(
+        "Paystack reports a reversal. Review this transaction.",
+      );
+
+    case "success":
+      break;
+
+    default:
+      throw Error("Unverified");
+  }
+
+  // VALIDATE SUCCESSFUL PAYMENT
+
+  if (
     !Number.isSafeInteger(tx.id) ||
     tx.id <= 0 ||
     typeof tx.paid_at !== "string" ||
