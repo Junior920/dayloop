@@ -1,4 +1,5 @@
 "use client";
+import { CreditCard } from "lucide-react";
 import { Ticket } from "lucide-react";
 import { useTheme } from "@/components/Theme";
 import Image from "next/image";
@@ -28,6 +29,7 @@ const tabs = [
   ["services", "Services", Scissors],
   ["workers", "Workers", UsersRound],
   ["queue", "Live queue", Ticket],
+  ["subscription", "Subscription", CreditCard],
 ] as const;
 
 type Props = {

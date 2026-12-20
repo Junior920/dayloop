@@ -1,3 +1,4 @@
+import Subscription from "@/components/Subscription";
 import VisitSummary from "@/components/VisitSummary";
 import OwnerActivity from "@/components/OwnerActivity";
 import BranchStaff from "@/components/BranchStaff";
@@ -91,6 +92,7 @@ export default async function Dashboard({
   searchParams,
 }: {
   searchParams: Promise<{
+    trial?: string;
     shop?: string;
     result?: string;
     service?: string;
@@ -115,6 +117,7 @@ export default async function Dashboard({
     worker,
     listing,
     issued,
+    trial,
     view: tab,
   } = await searchParams;
 
@@ -189,6 +192,7 @@ export default async function Dashboard({
             tab === "branches" ||
             tab === "services" ||
             tab === "workers" ||
+            tab === "subscription" ||
             tab === "queue"
           ? tab
           : "overview";
@@ -217,6 +221,12 @@ export default async function Dashboard({
       }))}
       view={view}
     >
+      {/* BUSINESS SUBSCRIPTION */}
+
+      {view === "subscription" && (
+        <Subscription shop={active.id} name={active.name} trial={trial} />
+      )}
+
       {/* BUSINESS ANALYTICS */}
 
       {view === "overview" && (
