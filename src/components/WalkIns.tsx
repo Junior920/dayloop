@@ -43,7 +43,12 @@ async function issue(shop: string, form: FormData) {
     p_old: get("old") || null,
   });
 
-  const result = error || !data ? "failed" : String(data);
+  const result =
+    error?.code === "DL003"
+      ? "paused"
+      : error || !data
+        ? "failed"
+        : String(data);
 
   redirect(
     "/dashboard?shop=" +
@@ -117,6 +122,10 @@ export default async function WalkIns({ shop, branches, issued }: Props) {
       </div>
 
       {/* ERROR MESSAGE */}
+
+      {issued === "paused" && (
+        <p role="alert">Check your subscription to resume new tickets.</p>
+      )}
 
       {issued === "failed" && (
         <p role="alert">

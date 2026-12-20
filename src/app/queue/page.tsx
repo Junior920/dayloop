@@ -112,6 +112,10 @@ async function submit(form: FormData) {
     p_phone: get("phone"),
   });
 
+  if (error?.code === "DL003") {
+    redirect("/queue?failed=paused");
+  }
+
   if (data === "duplicate") {
     redirect("/queue?failed=duplicate");
   }
@@ -383,6 +387,7 @@ function Today({
 
 const errors = new Map(
   Object.entries({
+    paused: "This business is temporarily unable to accept new queue entries.",
     duplicate:
       "Repeated name or active ticket for that name. No new tickets added.",
 

@@ -66,6 +66,11 @@ async function action(form: FormData) {
     p_price: Number(get("price")),
     p_request: get("request"),
   });
+
+  if (error?.code === "DL003") {
+    redirect("/bookings?msg=paused");
+  }
+
   if (error) redirect("/bookings?msg=failed");
   redirect(data ? "/bookings?ref=" + data : "/bookings?msg=unavailable");
 }
@@ -256,6 +261,11 @@ export default async function Bookings({
           <p>
             Bookings are closed or the time or price changed. Please choose
             again.
+          </p>
+        )}
+        {p.msg === "paused" && (
+          <p role="alert">
+            This business is temporarily unable to accept new appointments.
           </p>
         )}
         {p.msg === "failed" && (

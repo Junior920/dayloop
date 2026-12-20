@@ -31,6 +31,10 @@ async function issue(branch: string, day: string, form: FormData) {
 
   revalidatePath("/branch");
 
+  if (error?.code === "DL003") {
+    return "New tickets are paused. Contact the business owner.";
+  }
+
   if (error || typeof data !== "string") {
     return "Check the live queue before retrying.";
   }

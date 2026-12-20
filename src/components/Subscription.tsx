@@ -1,9 +1,14 @@
+import { cache } from "react";
 import PlanUsage from "@/components/PlanUsage";
 import TestSchedule from "@/components/TestSchedule";
 import PaymentHistory from "@/components/PaymentHistory";
 import TestCheckout from "./TestCheckout";
 import { client } from "@/lib/auth";
 import { redirect } from "next/navigation";
+
+// CURRENT SERVER REQUEST TIME
+
+const requestTime = cache(() => Date.now());
 
 // START FREE TRIAL
 
@@ -80,7 +85,9 @@ export default async function Subscription({
 
   const end = status === "grace" ? s.grace_ends_at : s.period_end;
 
-  const days = end ? Math.ceil((Date.parse(end) - Date.now()) / 86400000) : 0;
+  const days = end
+    ? Math.ceil((Date.parse(end) - requestTime()) / 86400000)
+    : 0;
 
   const period =
     status === "trialing"
