@@ -1,3 +1,4 @@
+import TestAccess from "@/components/TestAccess";
 import TestRecovery from "@/components/TestRecovery";
 import { cache } from "react";
 import PlanUsage from "@/components/PlanUsage";
@@ -10,6 +11,60 @@ import { redirect } from "next/navigation";
 // CURRENT SERVER REQUEST TIME
 
 const requestTime = cache(() => Date.now());
+
+// TEST SUBSCRIPTION ACCESS
+
+async function preview(shop: string, _previous: string, form: FormData) {
+  "use server";
+
+  if (
+    process.env.NODE_ENV !== "development" ||
+    process.env.PAYSTACK_MODE !== "test"
+  ) {
+    return "Simulator unavailable.";
+  }
+
+  const day = String(form.get("day") ?? "");
+
+  if (day && !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    return "Choose a valid date.";
+  }
+
+  const db = await client();
+
+  const { data, error } = await db
+    .rpc("preview_test_access", {
+      p_shop: shop,
+
+      ...(day ? { p_at: day + "T12:00:00Z" } : {}),
+    })
+    .single();
+
+  if (error || !data) {
+    return "Couldn’t load the preview.";
+  }
+
+  const row = data as {
+    state: string;
+    plan: string | null;
+    cycle: string | null;
+    visits_allowed: boolean;
+  };
+
+  const when = day || "Now";
+
+  if (row.state === "no_payment") {
+    return when + " · No test period has started.";
+  }
+
+  return [
+    when,
+    row.plan,
+    row.cycle,
+    row.state,
+    row.visits_allowed ? "New visits allowed" : "New visits restricted",
+  ].join(" · ");
+}
 
 // START FREE TRIAL
 
@@ -323,6 +378,13 @@ export default async function Subscription({
       {/* UPCOMING SUBSCRIPTION PERIODS */}
 
       {/* PAYMENT RECOVERY */}
+
+      {/* TEST SUBSCRIPTION SIMULATOR */}
+
+      {process.env.NODE_ENV === "development" &&
+        process.env.PAYSTACK_MODE === "test" && (
+          <TestAccess key={shop} previewAction={preview.bind(null, shop)} />
+        )}
 
       <TestRecovery shop={shop} />
 
