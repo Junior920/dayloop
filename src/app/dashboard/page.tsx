@@ -1,3 +1,4 @@
+import VisitSummary from "@/components/VisitSummary";
 import OwnerActivity from "@/components/OwnerActivity";
 import BranchStaff from "@/components/BranchStaff";
 import WalkIns from "@/components/WalkIns";
@@ -216,6 +217,11 @@ export default async function Dashboard({
       }))}
       view={view}
     >
+      {/* BUSINESS ANALYTICS */}
+
+      {view === "overview" && (
+        <VisitSummary shop={active.id} branches={active.branches} />
+      )}
       {/* LIVE QUEUE MANAGEMENT */}
 
       {view === "queue" && (
