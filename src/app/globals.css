@@ -906,3 +906,11 @@ progress {
   border: 0;
   padding: 1rem;
 }
+
+/* NOTIFICATION DESTINATION HIGHLIGHT */
+
+[id^="visit-"]:target {
+  scroll-margin-top: 7rem;
+  outline: 3px solid var(--accent, #a83d13);
+  outline-offset: 4px;
+}

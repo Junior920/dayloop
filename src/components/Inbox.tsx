@@ -1,5 +1,6 @@
 "use client";
 
+import AlertOptions from "./AlertOptions";
 import PushDevice from "./PushDevice";
 import NotificationTest from "./NotificationTest";
 import { Bell } from "lucide-react";
@@ -115,6 +116,8 @@ export default function Inbox({ initial, load }: Props) {
       </summary>
 
       <PushDevice />
+
+      <AlertOptions />
 
       <NotificationTest />
 

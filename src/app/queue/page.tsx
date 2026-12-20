@@ -364,6 +364,7 @@ function Today({
 
       {tickets.map((ticket) => (
         <article
+          id={"visit-" + ticket.id}
           key={ticket.id}
           className="
             grid gap-4

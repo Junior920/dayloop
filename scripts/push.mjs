@@ -28,15 +28,38 @@ webpush.setVapidDetails(
 const allowed =
   /^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com)\/[A-Za-z0-9_:/=-]+$/;
 
-// SEND NOTIFICATION
+// SEND PERSONALISED NOTIFICATION
 
-async function send({ device, url, notice }) {
+async function send({
+  device,
+  url,
+  notice,
+  p256dh,
+  auth_key,
+  heading,
+  code,
+  target,
+}) {
   if (!allowed.test(url)) return;
+
+  const subscription = {
+    endpoint: url,
+    keys: {
+      p256dh,
+      auth: auth_key,
+    },
+  };
+
+  const payload = JSON.stringify({
+    heading,
+    code,
+    target,
+  });
 
   let expired = false;
 
   try {
-    await webpush.sendNotification({ endpoint: url }, null, {
+    await webpush.sendNotification(subscription, payload, {
       TTL: 60,
       urgency: "high",
       timeout: 10000,
@@ -51,7 +74,7 @@ async function send({ device, url, notice }) {
     }
   }
 
-  // REMOVE EXPIRED DEVICES OR RECORD DELIVERY
+  // UPDATE DELIVERY RECORD
 
   const table = db.from("push_devices");
 
@@ -67,7 +90,7 @@ async function send({ device, url, notice }) {
     .lt("sent_through", notice);
 
   if (error) {
-    console.warn("Delivery update failed", error.code);
+    console.warn("Delivery update failed", error.code || error.message);
   } else {
     console.log(expired ? "Expired device removed" : "Push accepted");
   }
@@ -75,16 +98,18 @@ async function send({ device, url, notice }) {
 
 // BACKGROUND MONITOR
 
-console.log("Dayloop sender starting");
+console.log("Dayloop notification sender starting");
 
 let ready = false;
 
 while (true) {
+  let delay = 10000;
+
   try {
-    const { data, error } = await db.rpc("claim_push");
+    const { data, error } = await db.rpc("claim_push_links");
 
     if (error) {
-      console.warn("Database error", error.code);
+      console.warn("Database error", error.code || error.message);
     } else {
       if (!ready) {
         console.log("Connected. Waiting for new alerts.");
@@ -93,10 +118,16 @@ while (true) {
       ready = true;
 
       await Promise.all(data.map(send));
+
+      // CHECK FOR ADDITIONAL PENDING NOTIFICATIONS
+
+      if (data.length) {
+        delay = 1000;
+      }
     }
   } catch {
     console.warn("Sender interrupted. Retrying.");
   }
 
-  await sleep(10000);
+  await sleep(delay);
 }

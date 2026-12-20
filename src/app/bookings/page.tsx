@@ -17,9 +17,7 @@ async function action(form: FormData) {
       p_step: get("step"),
     });
 
-    redirect(
-      back + "msg=" + (data && !error ? "visit" : "stale")
-    );
+    redirect(back + "msg=" + (data && !error ? "visit" : "stale"));
   }
 
   if (get("shop")) {
@@ -145,7 +143,7 @@ export default async function Bookings({
     .filter(
       (v) =>
         v.status === "confirmed" &&
-        (v.serving_at || Date.parse(v.ends_at) > now)
+        (v.serving_at || Date.parse(v.ends_at) > now),
     )
     .reverse();
 
@@ -157,7 +155,8 @@ export default async function Bookings({
     !owner &&
     visits.data?.find(
       (v) =>
-        v.id === p.move && !v.checked_in_at &&
+        v.id === p.move &&
+        !v.checked_in_at &&
         v.status === "confirmed" &&
         Date.parse(v.starts_at) > now,
     );
@@ -299,20 +298,14 @@ export default async function Bookings({
         ) : (
           !visits.data?.length && <p>No appointments yet.</p>
         )}
-        {p.msg === "visit" && (
-          <p role="status">Appointment updated.</p>
-        )}
+        {p.msg === "visit" && <p role="status">Appointment updated.</p>}
 
         {!p.service && !p.move && <TicketRefresh />}
 
         {[...active, ...past].map((v, index) => {
-          const mins = Math.ceil(
-            (Date.parse(v.starts_at) - now) / 60000
-          );
+          const mins = Math.ceil((Date.parse(v.starts_at) - now) / 60000);
 
-          const live =
-            v.status === "confirmed" &&
-            Date.parse(v.ends_at) > now;
+          const live = v.status === "confirmed" && Date.parse(v.ends_at) > now;
 
           let label = v.status.replace(/_/g, " ");
 
@@ -333,261 +326,258 @@ export default async function Bookings({
           }
 
           return (
-            <div key={v.id}>
+            <div id={"visit-" + v.id} key={v.id}>
+              {index === 0 && active.length > 0 && <h2>Upcoming and active</h2>}
 
-              {index === 0 && active.length > 0 && (
-                <h2>Upcoming and active</h2>
-              )}
-
-              {index === active.length && (
-                <h2>Past and cancelled</h2>
-              )}
+              {index === active.length && <h2>Past and cancelled</h2>}
 
               <section className={card}>
-
-                <strong className="capitalize">
-                  {label}
-                </strong>
+                <strong className="capitalize">{label}</strong>
 
                 {live && mins > 0 && (
                   <p>
                     Starts in {Math.floor(mins / 60)}h {mins % 60}m
                   </p>
                 )}
-            <div>{v.summary}</div>
-            {v.customer_name ? (
-              <div>
-                {v.customer_name} ·{" "}
-                <a className="underline" href={"tel:" + v.customer_phone}>
-                  {v.customer_phone}
-                </a>
-              </div>
-            ) : (
-              owner && <p>Contact details unavailable</p>
-            )}
-            <div>
-              {date.format(new Date(v.starts_at))} Ghana time ·{" "}
-              {money(v.price_pesewas)}
-            </div>
-            {/* DIGITAL APPOINTMENT TICKET */}
+                <div>{v.summary}</div>
+                {v.customer_name ? (
+                  <div>
+                    {v.customer_name} ·{" "}
+                    <a className="underline" href={"tel:" + v.customer_phone}>
+                      {v.customer_phone}
+                    </a>
+                  </div>
+                ) : (
+                  owner && <p>Contact details unavailable</p>
+                )}
+                <div>
+                  {date.format(new Date(v.starts_at))} Ghana time ·{" "}
+                  {money(v.price_pesewas)}
+                </div>
+                {/* DIGITAL APPOINTMENT TICKET */}
 
-            <div
-              className="
+                <div
+                  className="
                   flex flex-wrap items-center
                   gap-3 border-t border-dashed
                   border-current/25 pt-3
                 "
-            >
-              <span className="text-sm">Appointment ticket</span>
+                >
+                  <span className="text-sm">Appointment ticket</span>
 
-              <span
-                className="
+                  <span
+                    className="
                   rounded-xl bg-[#a83d13]
                   px-4 py-2 text-xl
                   font-bold tabular-nums
                   text-white
                 "
-              >
-                B{String(v.ticket_no).padStart(3, "0")}
-              </span>
-            </div>
-            {v.status === "confirmed" && (
-              <form action={action}>
-
-                <input
-                  type="hidden"
-                  name="visit"
-                  value={v.id}
-                />
-
-                <input
-                  type="hidden"
-                  name="expected"
-                  value={v.starts_at}
-                />
-
-                {owner && (
-                  <input
-                    type="hidden"
-                    name="owner"
-                    value="1"
-                  />
-                )}
-
-                {live && !v.checked_in_at && mins > 15 && (
-                  <p className="text-sm">
-                    Check-in opens 15 minutes before your appointment.
-                  </p>
-                )}
-
-                {live && !v.checked_in_at && mins <= 15 && (
-                  <button
-                    name="step"
-                    value="arrive"
-                    className="btn accent"
                   >
-                    {owner ? "Check in customer" : "I've arrived"}
-                  </button>
-                )}
-
-                {owner &&
-                  live &&
-                  v.checked_in_at &&
-                  !v.serving_at &&
-                  mins <= 0 && (
-                    <button
-                      name="step"
-                      value="start"
-                      className="btn accent"
-                    >
-                      Start service
-                    </button>
-                  )}
-
-                {owner && v.serving_at && (
-                  <button
-                    name="step"
-                    value="complete"
-                    className="btn accent"
-                  >
-                    Complete service
-                  </button>
-                )}
-
-              </form>
-            )}
-
-            {!owner &&
-              !v.checked_in_at &&
-              v.status === "confirmed" &&
-              Date.parse(v.starts_at) > now &&
-              (moving && moving.id === v.id ? (
-                <div
-                  id="move"
-                  className="grid min-w-0 gap-4 border-t border-stone-400/40 pt-4"
-                >
-                  <strong>Reschedule with the same worker</strong>
-                  <p>
-                    Your price stays the same. Your current time is held until
-                    the change is confirmed.
-                  </p>
-                  <form
-                    action="/bookings#move"
-                    method="get"
-                    className="grid min-w-0 gap-3"
-                  >
-                    <input type="hidden" name="move" value={v.id} />
-                    <label className="min-w-0">
-                      New date
-                      <input
-                        key={day}
-                        type="date"
-                        className={field}
-                        name="day"
-                        required
-                        min={isoDay(now)}
-                        max={isoDay(now + 30 * 86400000)}
-                        defaultValue={day}
-                      />
-                    </label>
-                    <button className="btn outline">Show times</button>
-                  </form>
-                  {slots?.error ? (
-                    <p role="alert">Couldn’t load times.</p>
-                  ) : !slots?.data?.length ? (
-                    <p>
-                      No alternative times on this date. Try another day or
-                      contact the business.
-                    </p>
-                  ) : (
-                    <form
-                      action={action}
-                      key={day}
-                      className="grid min-w-0 gap-3"
-                    >
-                      <input type="hidden" name="move" value={v.id} />
-                      <input
-                        type="hidden"
-                        name="expected"
-                        value={v.starts_at}
-                      />
-                      <label className="min-w-0">
-                        New time in Ghana
-                        <select
-                          name="start"
-                          required
-                          defaultValue=""
-                          className={field}
-                        >
-                          <option value="" disabled>
-                            Choose a time
-                          </option>
-                          {slots.data.map((slot: { starts_at: string }) => (
-                            <option key={slot.starts_at} value={slot.starts_at}>
-                              {date.format(new Date(slot.starts_at))}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button className="btn accent">Confirm new time</button>
-                    </form>
-                  )}
-                  <a href="/bookings" className="underline">
-                    Keep current time
-                  </a>
+                    B{String(v.ticket_no).padStart(3, "0")}
+                  </span>
                 </div>
-              ) : (
-                <a
-                  className="btn outline"
-                  href={"/bookings?move=" + v.id + "#move"}
-                >
-                  Reschedule
-                </a>
-              ))}
-            {owner && !v.serving_at && v.status === "confirmed" &&
-              Date.parse(v.ends_at) <= now && (
-                <details>
-                  <summary>Record visit outcome</summary>
-                  <form action={action} className="mt-3 grid gap-3">
-                    <input type="hidden" name="owner" value="1" />
-                    <input type="hidden" name="finish" value={v.id} />
+                {v.status === "confirmed" && (
+                  <form action={action}>
+                    <input type="hidden" name="visit" value={v.id} />
+
                     <input type="hidden" name="expected" value={v.starts_at} />
-                    <label>
-                      Outcome
-                      <select
-                        className={field}
-                        name="outcome"
-                        required
-                        defaultValue=""
+
+                    {owner && <input type="hidden" name="owner" value="1" />}
+
+                    {live && !v.checked_in_at && mins > 15 && (
+                      <p className="text-sm">
+                        Check-in opens 15 minutes before your appointment.
+                      </p>
+                    )}
+
+                    {live && !v.checked_in_at && mins <= 15 && (
+                      <button name="step" value="arrive" className="btn accent">
+                        {owner ? "Check in customer" : "I've arrived"}
+                      </button>
+                    )}
+
+                    {owner &&
+                      live &&
+                      v.checked_in_at &&
+                      !v.serving_at &&
+                      mins <= 0 && (
+                        <button
+                          name="step"
+                          value="start"
+                          className="btn accent"
+                        >
+                          Start service
+                        </button>
+                      )}
+
+                    {owner && v.serving_at && (
+                      <button
+                        name="step"
+                        value="complete"
+                        className="btn accent"
                       >
-                        <option value="" disabled>
-                          Choose an outcome
-                        </option>
-                        <option value="completed">Completed</option>
-                        {!v.checked_in_at && <option value="no_show">No-show</option>}
-                      </select>
-                    </label>
-                    <p className="text-sm">
-                      Saving this outcome closes the visit.
-                    </p>
-                    <button className="btn accent">Save outcome</button>
+                        Complete service
+                      </button>
+                    )}
                   </form>
-                </details>
-              )}
-            {!v.checked_in_at && v.status === "confirmed" && Date.parse(v.starts_at) > now && (
-              <details>
-                <summary>Cancel appointment</summary>
-                <form action={action}>
-                  {owner && <input name="owner" type="hidden" value="1" />}
-                  <input type="hidden" name="expected" value={v.starts_at} />
-                  <button className="btn outline" name="cancel" value={v.id}>
-                    Yes, cancel this visit
-                  </button>
-                </form>
-              </details>
-            )}
-          </section>
-          </div>
+                )}
+
+                {!owner &&
+                  !v.checked_in_at &&
+                  v.status === "confirmed" &&
+                  Date.parse(v.starts_at) > now &&
+                  (moving && moving.id === v.id ? (
+                    <div
+                      id="move"
+                      className="grid min-w-0 gap-4 border-t border-stone-400/40 pt-4"
+                    >
+                      <strong>Reschedule with the same worker</strong>
+                      <p>
+                        Your price stays the same. Your current time is held
+                        until the change is confirmed.
+                      </p>
+                      <form
+                        action="/bookings#move"
+                        method="get"
+                        className="grid min-w-0 gap-3"
+                      >
+                        <input type="hidden" name="move" value={v.id} />
+                        <label className="min-w-0">
+                          New date
+                          <input
+                            key={day}
+                            type="date"
+                            className={field}
+                            name="day"
+                            required
+                            min={isoDay(now)}
+                            max={isoDay(now + 30 * 86400000)}
+                            defaultValue={day}
+                          />
+                        </label>
+                        <button className="btn outline">Show times</button>
+                      </form>
+                      {slots?.error ? (
+                        <p role="alert">Couldn’t load times.</p>
+                      ) : !slots?.data?.length ? (
+                        <p>
+                          No alternative times on this date. Try another day or
+                          contact the business.
+                        </p>
+                      ) : (
+                        <form
+                          action={action}
+                          key={day}
+                          className="grid min-w-0 gap-3"
+                        >
+                          <input type="hidden" name="move" value={v.id} />
+                          <input
+                            type="hidden"
+                            name="expected"
+                            value={v.starts_at}
+                          />
+                          <label className="min-w-0">
+                            New time in Ghana
+                            <select
+                              name="start"
+                              required
+                              defaultValue=""
+                              className={field}
+                            >
+                              <option value="" disabled>
+                                Choose a time
+                              </option>
+                              {slots.data.map((slot: { starts_at: string }) => (
+                                <option
+                                  key={slot.starts_at}
+                                  value={slot.starts_at}
+                                >
+                                  {date.format(new Date(slot.starts_at))}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <button className="btn accent">
+                            Confirm new time
+                          </button>
+                        </form>
+                      )}
+                      <a href="/bookings" className="underline">
+                        Keep current time
+                      </a>
+                    </div>
+                  ) : (
+                    <a
+                      className="btn outline"
+                      href={"/bookings?move=" + v.id + "#move"}
+                    >
+                      Reschedule
+                    </a>
+                  ))}
+                {owner &&
+                  !v.serving_at &&
+                  v.status === "confirmed" &&
+                  Date.parse(v.ends_at) <= now && (
+                    <details>
+                      <summary>Record visit outcome</summary>
+                      <form action={action} className="mt-3 grid gap-3">
+                        <input type="hidden" name="owner" value="1" />
+                        <input type="hidden" name="finish" value={v.id} />
+                        <input
+                          type="hidden"
+                          name="expected"
+                          value={v.starts_at}
+                        />
+                        <label>
+                          Outcome
+                          <select
+                            className={field}
+                            name="outcome"
+                            required
+                            defaultValue=""
+                          >
+                            <option value="" disabled>
+                              Choose an outcome
+                            </option>
+                            <option value="completed">Completed</option>
+                            {!v.checked_in_at && (
+                              <option value="no_show">No-show</option>
+                            )}
+                          </select>
+                        </label>
+                        <p className="text-sm">
+                          Saving this outcome closes the visit.
+                        </p>
+                        <button className="btn accent">Save outcome</button>
+                      </form>
+                    </details>
+                  )}
+                {!v.checked_in_at &&
+                  v.status === "confirmed" &&
+                  Date.parse(v.starts_at) > now && (
+                    <details>
+                      <summary>Cancel appointment</summary>
+                      <form action={action}>
+                        {owner && (
+                          <input name="owner" type="hidden" value="1" />
+                        )}
+                        <input
+                          type="hidden"
+                          name="expected"
+                          value={v.starts_at}
+                        />
+                        <button
+                          className="btn outline"
+                          name="cancel"
+                          value={v.id}
+                        >
+                          Yes, cancel this visit
+                        </button>
+                      </form>
+                    </details>
+                  )}
+              </section>
+            </div>
           );
         })}
       </main>
