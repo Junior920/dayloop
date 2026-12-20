@@ -1,3 +1,4 @@
+import TestCheckout from "./TestCheckout";
 import { client } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -37,10 +38,12 @@ export default async function Subscription({
   shop,
   name,
   trial,
+  checkout,
 }: {
   shop: string;
   name: string;
   trial?: string;
+  checkout?: string;
 }) {
   const db = await client();
 
@@ -150,6 +153,20 @@ export default async function Subscription({
         </dl>
       )}
 
+      {/* PAYSTACK CHECKOUT FEEDBACK */}
+
+      {checkout && (
+        <p role="status" className="my-4 font-semibold">
+          {checkout === "returned"
+            ? "Returned from Paystack. Payment unverified. Your subscription is unchanged."
+            : checkout === "busy"
+              ? "Wait 30 seconds before another test."
+              : checkout === "config"
+                ? "Check your Paystack test settings."
+                : "Couldn’t open checkout. Refresh and check the price before retrying."}
+        </p>
+      )}
+
       {/* AVAILABLE PLANS */}
 
       <h3
@@ -210,6 +227,17 @@ export default async function Subscription({
                 {p.branch_desk && " · Branch desk"}
                 {p.advanced_reports && " · Advanced reports"}
               </p>
+
+              {/* PAYSTACK TEST CHECKOUT */}
+
+              {!p.custom_quote && (
+                <TestCheckout
+                  shop={shop}
+                  plan={p.code}
+                  monthly={p.monthly_pesewas}
+                  annual={p.annual_pesewas}
+                />
+              )}
 
               {/* FREE TRIAL ELIGIBILITY */}
 

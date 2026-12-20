@@ -1,3 +1,4 @@
+import VerifyTestPayment from "@/components/VerifyTestPayment";
 import Subscription from "@/components/Subscription";
 import VisitSummary from "@/components/VisitSummary";
 import OwnerActivity from "@/components/OwnerActivity";
@@ -93,6 +94,8 @@ export default async function Dashboard({
 }: {
   searchParams: Promise<{
     trial?: string;
+    checkout?: string;
+    reference?: string;
     shop?: string;
     result?: string;
     service?: string;
@@ -118,6 +121,8 @@ export default async function Dashboard({
     listing,
     issued,
     trial,
+    checkout,
+    reference,
     view: tab,
   } = await searchParams;
 
@@ -224,7 +229,22 @@ export default async function Dashboard({
       {/* BUSINESS SUBSCRIPTION */}
 
       {view === "subscription" && (
-        <Subscription shop={active.id} name={active.name} trial={trial} />
+        <>
+          {/* VERIFY PAYSTACK PAYMENT */}
+
+          {checkout === "returned" && (
+            <VerifyTestPayment shop={active.id} reference={reference} />
+          )}
+
+          {/* SUBSCRIPTION DASHBOARD */}
+
+          <Subscription
+            shop={active.id}
+            name={active.name}
+            trial={trial}
+            checkout={checkout === "returned" ? undefined : checkout}
+          />
+        </>
       )}
 
       {/* BUSINESS ANALYTICS */}

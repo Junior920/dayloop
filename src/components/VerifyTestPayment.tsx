@@ -1,0 +1,83 @@
+import { client } from "@/lib/auth";
+import { settleTest } from "@/lib/testPayment";
+import RecordTest from "./RecordTest";
+
+// AUTOMATIC PAYMENT RECORDING
+
+async function save(shop: string, ref: string) {
+  "use server";
+
+  const failure = "Payment unconfirmed. Refresh to retry without paying again.";
+
+  try {
+    const db = await client();
+
+    const {
+      data: { user },
+    } = await db.auth.getUser();
+
+    if (!user) return failure;
+
+    const result = await settleTest(ref, {
+      shop,
+      owner: user.id,
+    });
+
+    if (!result) return failure;
+
+    const { order, ends, repeat } = result;
+
+    const date = new Date(ends).toLocaleString("en-GB", {
+      timeZone: "Africa/Accra",
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+
+    return (
+      (repeat ? "Already recorded. " : "Test payment recorded. ") +
+      order.plan_code +
+      " · " +
+      order.billing_cycle +
+      " · GH₵" +
+      (order.amount_pesewas / 100).toFixed(2) +
+      ". Test period ends " +
+      date +
+      " Ghana time."
+    );
+  } catch {
+    return failure;
+  }
+}
+
+// PAYMENT RESULT
+
+export default function VerifyTestPayment({
+  shop,
+  reference,
+}: {
+  shop: string;
+  reference?: string;
+}) {
+  if (typeof reference !== "string") {
+    return <p>Missing checkout reference.</p>;
+  }
+
+  return (
+    <section
+      className="
+        mb-5 rounded-2xl
+        border border-stone-400/30
+        p-5
+      "
+    >
+      <strong>Paystack test checkout</strong>
+
+      <RecordTest
+        key={shop + reference}
+        saveAction={save.bind(null, shop, reference)}
+      />
+
+      <p>Your actual subscription and trial stay unchanged.</p>
+    </section>
+  );
+}
