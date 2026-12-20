@@ -1,3 +1,4 @@
+import TestSchedule from "@/components/TestSchedule";
 import PaymentHistory from "@/components/PaymentHistory";
 import TestCheckout from "./TestCheckout";
 import { client } from "@/lib/auth";
@@ -268,6 +269,12 @@ export default async function Subscription({
           ))}
         </ul>
       )}
+      {/* PAYMENT HISTORY */}
+
+      {/* UPCOMING SUBSCRIPTION PERIODS */}
+
+      <TestSchedule shop={shop} />
+
       {/* PAYMENT HISTORY */}
 
       <PaymentHistory shop={shop} name={name} />
