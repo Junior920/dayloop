@@ -269,7 +269,10 @@ export default async function BranchPage() {
         {error && <p role="alert">Could not load the branch desk.</p>}
 
         {!error && !desks.length && (
-          <p>No active manager or receptionist role.</p>
+          <p>
+            No branch desk available. Check your staff role and the business
+            subscription.
+          </p>
         )}
 
         {/* ASSIGNED BRANCHES */}

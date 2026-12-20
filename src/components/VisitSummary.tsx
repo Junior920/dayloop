@@ -1,8 +1,6 @@
 import { client } from "@/lib/auth";
 import OwnerSummary from "./OwnerSummary";
 
-// LOAD BUSINESS ANALYTICS
-
 async function load(shop: string, branch: string, days: number) {
   "use server";
 
@@ -17,19 +15,27 @@ async function load(shop: string, branch: string, days: number) {
   return error ? null : data;
 }
 
-// BUSINESS REPORT
-
 export default async function VisitSummary({
   shop,
   branches,
 }: {
   shop: string;
-
   branches: {
     id: string;
     name: string;
   }[];
 }) {
+  const initial = await load(shop, "", 7);
+
+  if (!initial) {
+    return (
+      <p role="status">
+        Visit summary unavailable. Check your connection and subscription.
+        Advanced reports require Professional or Enterprise access.
+      </p>
+    );
+  }
+
   return (
     <OwnerSummary
       key={shop}
@@ -37,7 +43,7 @@ export default async function VisitSummary({
         id,
         name,
       }))}
-      initial={await load(shop, "", 7)}
+      initial={initial}
       loadAction={load.bind(null, shop)}
     />
   );

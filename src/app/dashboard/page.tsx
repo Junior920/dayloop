@@ -80,6 +80,14 @@ async function addBranch(form: FormData) {
     name,
   });
 
+  if (error?.code === "DL001") {
+    redirect(path + "&result=plan");
+  }
+
+  if (error?.code === "DL002") {
+    redirect(path + "&result=limit");
+  }
+
   if (error?.code === "23505") {
     redirect(path + "&result=duplicate");
   }
@@ -180,8 +188,15 @@ export default async function Dashboard({
 
   const messages = new Map([
     ["saved", "Branch saved."],
+
     ["duplicate", "You already have a branch with this name."],
+
     ["invalid", "Enter 2–80 characters."],
+
+    ["plan", "Check your subscription before adding a branch."],
+
+    ["limit", "Branch limit reached. Check your subscription."],
+
     ["failed", "Couldn’t save this branch. Please try again."],
   ]);
 

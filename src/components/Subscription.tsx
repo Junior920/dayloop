@@ -1,3 +1,4 @@
+import PlanUsage from "@/components/PlanUsage";
 import TestSchedule from "@/components/TestSchedule";
 import PaymentHistory from "@/components/PaymentHistory";
 import TestCheckout from "./TestCheckout";
@@ -74,6 +75,19 @@ export default async function Subscription({
   const s = info.data;
 
   const status = s.current_status;
+
+  // SUBSCRIPTION COUNTDOWN
+
+  const end = status === "grace" ? s.grace_ends_at : s.period_end;
+
+  const days = end ? Math.ceil((Date.parse(end) - Date.now()) / 86400000) : 0;
+
+  const period =
+    status === "trialing"
+      ? "Free trial"
+      : status === "grace"
+        ? "Grace period"
+        : "Billing period";
 
   const labels: Record<string, string> = {
     unassigned: "No plan selected",
@@ -156,6 +170,33 @@ export default async function Subscription({
       )}
 
       {/* PAYSTACK CHECKOUT FEEDBACK */}
+
+      {/* SUBSCRIPTION USAGE */}
+
+      {/* SUBSCRIPTION EXPIRY WARNING */}
+
+      {["trialing", "active", "grace"].includes(status) && days > 0 && (
+        <p
+          className="
+        my-4 border-l-4
+        border-[#c34e1d] pl-3
+      "
+        >
+          {period} ·{" "}
+          {days === 1 ? "24 hours or less left" : days + " days left"}
+          {days <= 7 && " · Review your subscription before the deadline."}
+        </p>
+      )}
+
+      {status === "expired" && (
+        <p>Access expired. Review your plan options below.</p>
+      )}
+
+      <PlanUsage
+        shop={shop}
+        status={s.current_status}
+        plan={plans.data?.find((p) => p.code === s.plan_code)}
+      />
 
       {checkout && (
         <p role="status" className="my-4 font-semibold">

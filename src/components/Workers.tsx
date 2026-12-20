@@ -90,7 +90,16 @@ async function save(shop: string, branch: string, id: string, form: FormData) {
 
   const { error } = await query.select("id").single();
 
-  redirect(back + (error ? "failed" : "saved"));
+  redirect(
+    back +
+      (error?.code === "DL001"
+        ? "plan"
+        : error?.code === "DL002"
+          ? "limit"
+          : error
+            ? "failed"
+            : "saved"),
+  );
 }
 
 async function syncTeam(
@@ -173,6 +182,11 @@ export default async function Workers({
       <LiveTeam key={shop} sync={syncTeam.bind(null, shop)} />
 
       <div role="status">
+        {status === "plan" &&
+          "Check your subscription before activating a worker."}
+
+        {status === "limit" &&
+          "Active worker limit reached across all branches."}
         {status === "saved" && "Worker saved."}
 
         {status === "assigned" && "Services saved."}

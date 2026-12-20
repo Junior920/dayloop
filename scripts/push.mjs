@@ -98,11 +98,34 @@ async function send({
 
 // BACKGROUND MONITOR
 
+// AUTOMATIC SUBSCRIPTION REMINDERS
+
+let nextCheck = 0;
+
+async function checkReminders() {
+  if (Date.now() < nextCheck) return;
+
+  nextCheck = Date.now() + 60000;
+
+  try {
+    const { data, error } = await db.rpc("send_subscription_reminders");
+
+    if (error) throw error;
+
+    console.log("Subscription reminders created", data);
+
+    nextCheck = Date.now() + 3600000;
+  } catch {
+    console.warn("Subscription reminder check failed. Retrying in one minute.");
+  }
+}
+
 console.log("Dayloop notification sender starting");
 
 let ready = false;
 
 while (true) {
+  void checkReminders();
   let delay = 10000;
 
   try {
