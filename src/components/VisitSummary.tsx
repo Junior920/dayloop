@@ -8,7 +8,7 @@ async function load(shop: string, branch: string, days: number) {
 
   const db = await client();
 
-  const { data, error } = await db.rpc("owner_summary", {
+  const { data, error } = await db.rpc("owner_summary_trends", {
     p_shop: shop,
     p_branch: branch || null,
     p_days: days,

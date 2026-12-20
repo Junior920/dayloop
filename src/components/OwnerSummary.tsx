@@ -3,6 +3,26 @@
 import { useState } from "react";
 
 type Report = {
+  previous?: {
+    period: string;
+    completed: number;
+    cancelled: number;
+    missed: number;
+    value: number;
+  };
+
+  waits?: {
+    queue: number;
+    bookings: number;
+    queue_minutes: number | null;
+    booking_minutes: number | null;
+  };
+
+  hours?: {
+    hour: number;
+    visits: number;
+  }[];
+
   period: string;
   queue: number;
   bookings: number;
@@ -185,6 +205,18 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
           {!branchId && branches.length > 1 && (
             <BranchComparison branches={branches} report={report} />
           )}
+
+          {/* PEAK BUSINESS HOURS */}
+
+          {/* BUSINESS PERFORMANCE TRENDS */}
+
+          <Trends report={report} />
+
+          <PeakHours report={report} />
+
+          {/* AVERAGE CUSTOMER WAITING TIME */}
+
+          <WaitTimes report={report} />
 
           {/* POPULAR SERVICES */}
 
@@ -409,6 +441,268 @@ function BranchComparison({
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+// PEAK BUSINESS HOURS
+
+function PeakHours({ report }: { report: Report }) {
+  const rows = report.hours;
+
+  if (!Array.isArray(rows)) {
+    return <p>Peak hours unavailable. Select Show report to retry.</p>;
+  }
+
+  const total = report.queue + report.bookings;
+
+  const timed = rows.reduce((sum, row) => sum + row.visits, 0);
+
+  const peak = rows[0]?.visits ?? 0;
+
+  const time = (h: number) => String(h % 24).padStart(2, "0") + ":00";
+
+  return (
+    <section className="my-6">
+      {/* CHART HEADING */}
+
+      <h3 className="text-lg font-bold">Peak business hours</h3>
+
+      <p className="text-sm">
+        Service start times in Ghana
+        {" · "}
+        {timed} of {total} completed visits
+      </p>
+
+      {/* EMPTY REPORT */}
+
+      {total === 0 ? (
+        <p>No completed visits in this period.</p>
+      ) : timed === 0 ? (
+        <p>No start times recorded for these visits.</p>
+      ) : (
+        <ol className="mt-4 grid gap-3">
+          {rows.map(({ hour, visits }) => (
+            <li key={hour}>
+              {/* TIME AND VISIT COUNT */}
+
+              <div
+                className="
+                  flex flex-wrap
+                  justify-between
+                  gap-2 tabular-nums
+                "
+              >
+                <span>
+                  {time(hour)} – {time(hour + 1)}
+                  {visits === peak && <strong> · Peak</strong>}
+                </span>
+
+                <span>
+                  {visits} {visits === 1 ? "visit" : "visits"}
+                </span>
+              </div>
+
+              {/* HORIZONTAL BAR */}
+
+              <div
+                aria-hidden="true"
+                className="
+                  mt-1 h-2 rounded-full
+                  bg-stone-400/20
+                "
+              >
+                <div
+                  className="
+                    h-full rounded-full
+                    bg-[var(--accent)]
+                  "
+                  style={{
+                    width: (100 * visits) / peak + "%",
+                  }}
+                />
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {/* INCOMPLETE HISTORICAL RECORDS */}
+
+      {timed > 0 && timed < total && (
+        <p className="mt-3 text-sm">
+          Missing start times for {total - timed} of {total} visits.
+        </p>
+      )}
+    </section>
+  );
+}
+
+// AVERAGE CUSTOMER WAITING TIME
+
+function WaitTimes({ report }: { report: Report }) {
+  const w = report.waits;
+
+  if (!w) {
+    return <p>Waiting times unavailable. Select Show report to retry.</p>;
+  }
+
+  const rows = [
+    {
+      label: "Queue",
+      from: "Ticket issued",
+      minutes: w.queue_minutes,
+      count: w.queue,
+      total: report.queue,
+    },
+    {
+      label: "Appointments",
+      from: "Check-in",
+      minutes: w.booking_minutes,
+      count: w.bookings,
+      total: report.bookings,
+    },
+  ];
+
+  return (
+    <section
+      className="
+        my-6 border-y
+        border-stone-400/30
+        py-5
+      "
+    >
+      {/* REPORT HEADING */}
+
+      <h3 className="text-lg font-bold">Average waiting time</h3>
+
+      <dl className="divide-y divide-stone-400/30">
+        {rows.map((r) => (
+          <div
+            key={r.label}
+            className="
+              flex flex-wrap
+              justify-between
+              gap-2 py-3
+            "
+          >
+            {/* CUSTOMER TYPE */}
+
+            <dt>
+              <strong>{r.label}</strong>
+
+              <div className="text-sm">{r.from} to service start</div>
+            </dt>
+
+            {/* AVERAGE WAIT */}
+
+            <dd
+              className="
+                ml-auto text-right
+                tabular-nums
+              "
+            >
+              <strong>
+                {r.minutes == null ? "No data" : r.minutes.toFixed(1) + " min"}
+              </strong>
+
+              <div className="text-sm">
+                {r.count} of {r.total} completed
+              </div>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* CALCULATION INFORMATION */}
+
+      <p className="text-sm">
+        Queue times include remote waiting. Appointment times include early
+        arrival.
+      </p>
+    </section>
+  );
+}
+
+// BUSINESS PERFORMANCE TRENDS
+
+function Trends({ report }: { report: Report }) {
+  const prev = report.previous;
+
+  if (!prev) {
+    return <p>Trends unavailable. Select Show report to retry.</p>;
+  }
+
+  const rows = [
+    ["Completed visits", report.queue + report.bookings, prev.completed],
+    ["Service value", report.value, prev.value],
+    ["Cancelled", report.cancelled, prev.cancelled],
+    ["Missed", report.missed, prev.missed],
+  ] as const;
+
+  return (
+    <section className="my-6">
+      {/* REPORT HEADING */}
+
+      <h3 className="text-lg font-bold">Business trends</h3>
+
+      <p className="text-sm">Compared with {prev.period}</p>
+
+      <p className="text-sm">The current period includes today so far.</p>
+
+      {/* PERFORMANCE COMPARISON */}
+
+      <dl className="mt-3 divide-y divide-stone-400/30">
+        {rows.map(([label, current, prior]) => {
+          const format = (n: number) =>
+            label === "Service value"
+              ? "GH₵" + (n / 100).toFixed(2)
+              : String(n);
+
+          const diff = current - prior;
+
+          const change =
+            diff === 0
+              ? "No change"
+              : prior === 0
+                ? "Up from zero"
+                : (diff > 0 ? "+" : "") +
+                  ((100 * diff) / prior).toFixed(1) +
+                  "%";
+
+          return (
+            <div
+              key={label}
+              className="
+                flex flex-wrap
+                justify-between
+                gap-2 py-3
+              "
+            >
+              {/* PREVIOUS PERFORMANCE */}
+
+              <dt>
+                <strong>{label}</strong>
+
+                <div className="text-sm">Previous {format(prior)}</div>
+              </dt>
+
+              {/* CURRENT PERFORMANCE */}
+
+              <dd
+                className="
+                  ml-auto text-right
+                  tabular-nums
+                "
+              >
+                <strong>{format(current)}</strong>
+
+                <div className="text-sm">{change}</div>
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </section>
   );
 }
