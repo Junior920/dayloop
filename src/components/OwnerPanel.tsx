@@ -33,6 +33,10 @@ const tabs = [
 ] as const;
 
 type Props = {
+  suspended: boolean;
+  suspensionEnd: string | null;
+  accessUnknown: boolean;
+
   shop: {
     id: string;
     name: string;
@@ -67,6 +71,9 @@ export default function OwnerPanel({
   cover,
   logo,
   children,
+  suspended,
+  suspensionEnd,
+  accessUnknown,
 }: Props) {
   const [mini, collapse] = useState(false);
   const [dark, theme] = useTheme();
@@ -238,6 +245,98 @@ export default function OwnerPanel({
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
         </div>
+
+        {/* BUSINESS SUSPENSION WARNING */}
+
+        {suspended && (
+          <section
+            role="alert"
+            className="
+      mb-6 rounded-2xl
+      border border-red-500/30
+      bg-red-500/5 p-5
+    "
+          >
+            <div className="flex items-center gap-3">
+              <span
+                className="
+          inline-block h-3 w-3
+          shrink-0 rounded-full
+          bg-red-600
+        "
+              />
+
+              <strong className="text-lg">Business suspended</strong>
+            </div>
+
+            <p className="mt-3 text-sm leading-6">
+              {shop.name} has been suspended by Dayloop. Your business is
+              currently hidden from customers. New appointments and queue
+              entries are unavailable across all branches.
+            </p>
+
+            <div
+              className="
+        mt-4 rounded-xl
+        border border-red-500/20
+        p-4 text-sm
+      "
+            >
+              <strong>Suspension duration</strong>
+
+              <p className="mt-2">
+                {suspensionEnd
+                  ? `Access will be restored automatically on ${suspensionEnd} Ghana time.`
+                  : "This suspension remains in effect until Dayloop restores access."}
+              </p>
+            </div>
+
+            <p className="mt-4 text-sm leading-6">
+              You can still access your dashboard, existing records and
+              subscription information.
+            </p>
+
+            <p className="mt-3 text-sm font-semibold">
+              Contact Dayloop support if you believe this suspension is a
+              mistake.
+            </p>
+
+            <button
+              type="button"
+              className="btn outline mt-4"
+              onClick={() => router.refresh()}
+            >
+              Check access again
+            </button>
+          </section>
+        )}
+
+        {/* ACCESS VERIFICATION FAILURE */}
+
+        {accessUnknown && (
+          <section
+            role="alert"
+            className="
+      mb-6 rounded-2xl
+      border border-amber-500/30
+      bg-amber-500/5 p-5
+    "
+          >
+            <strong>Unable to verify business access</strong>
+
+            <p className="mt-2 text-sm">
+              Some business controls are temporarily unavailable.
+            </p>
+
+            <button
+              type="button"
+              className="btn outline mt-4"
+              onClick={() => router.refresh()}
+            >
+              Retry
+            </button>
+          </section>
+        )}
 
         <div key={shop.id + view} className="owner-view">
           {view === "overview" && (

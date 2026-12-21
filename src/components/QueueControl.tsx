@@ -6,7 +6,9 @@ export default function QueueControl({
   branch,
   today,
   saveAction,
+  restricted = false,
 }: {
+  restricted?: boolean;
   branch: {
     id: string;
     name: string;
@@ -61,13 +63,19 @@ export default function QueueControl({
       <button
         type="button"
         className={open ? "btn outline" : "btn accent"}
-        disabled={pending}
+        disabled={pending || (restricted && !open)}
         onClick={toggle}
         aria-label={
           (open ? "Close queue for " : "Open queue for ") + branch.name
         }
       >
-        {pending ? "Saving…" : open ? "Close queue" : "Open queue"}
+        {pending
+          ? "Saving…"
+          : open
+            ? "Close queue"
+            : restricted
+              ? "Opening unavailable"
+              : "Open queue"}
       </button>
 
       {failed && (

@@ -1,3 +1,4 @@
+import AdminBusinessControl from "./AdminBusinessControl";
 import AdminComplimentary from "./AdminComplimentary";
 import AdminAdjustmentHistory from "./AdminAdjustmentHistory";
 import AdminTrial from "@/components/AdminTrial";
@@ -355,6 +356,13 @@ export default async function AdminBusinesses({
                     plan or with expired access.
                   </p>
                 )}
+                {/* BUSINESS SUSPENSION AND REACTIVATION */}
+
+                <AdminBusinessControl
+                  key={"business-control-" + b.business_id}
+                  businessId={b.business_id}
+                  name={b.business_name}
+                />
                 {/* SUBSCRIPTION ADJUSTMENT HISTORY */}
 
                 <AdminAdjustmentHistory

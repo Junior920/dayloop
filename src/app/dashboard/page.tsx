@@ -184,6 +184,31 @@ export default async function Dashboard({
     redirect("/dashboard");
   }
 
+  // BUSINESS SUSPENSION STATUS
+
+  const { data: businessAccess, error: accessError } = await db.rpc(
+    "owner_business_access",
+    {
+      p_business: active.id,
+    },
+  );
+
+  const accessUnknown =
+    Boolean(accessError) || typeof businessAccess?.suspended !== "boolean";
+
+  const suspended = businessAccess?.suspended === true;
+
+  const restricted = suspended || accessUnknown;
+
+  const suspensionEnd =
+    suspended && businessAccess?.ends_at
+      ? new Date(businessAccess.ends_at).toLocaleString("en-GB", {
+          timeZone: "Africa/Accra",
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : null;
+
   // BRANCH STATUS MESSAGES
 
   const messages = new Map([
@@ -232,6 +257,9 @@ export default async function Dashboard({
 
   return (
     <OwnerPanel
+      suspended={suspended}
+      suspensionEnd={suspensionEnd}
+      accessUnknown={accessUnknown}
       cover={cover}
       logo={logo}
       shop={active}
@@ -271,11 +299,13 @@ export default async function Dashboard({
 
       {view === "queue" && (
         <>
-          <WalkIns
-            shop={active.id}
-            branches={active.branches}
-            issued={issued}
-          />
+          {!restricted && (
+            <WalkIns
+              shop={active.id}
+              branches={active.branches}
+              issued={issued}
+            />
+          )}
 
           <OwnerQueue
             key={active.id + (issued ?? "")}
@@ -290,7 +320,26 @@ export default async function Dashboard({
 
       {/* PUBLIC PROFILE MANAGEMENT */}
 
-      {view === "profile" && <Publish id={active.id} status={listing} />}
+      {view === "profile" &&
+        (restricted ? (
+          <section
+            className="
+        mb-5 rounded-2xl
+        border border-amber-500/30
+        bg-amber-500/5 p-5
+      "
+          >
+            <strong>Customer discovery unavailable</strong>
+
+            <p className="mt-2 text-sm">
+              {suspended
+                ? "Your public listing is hidden while this business is suspended."
+                : "We could not verify your business access. Refresh to try again."}
+            </p>
+          </section>
+        ) : (
+          <Publish id={active.id} status={listing} />
+        ))}
 
       {/* BUSINESS PROFILE */}
 
@@ -342,6 +391,7 @@ export default async function Dashboard({
               />
 
               <QueueControl
+                restricted={restricted}
                 branch={branch}
                 today={new Date().toISOString().slice(0, 10)}
                 saveAction={setQueue}
