@@ -1,3 +1,5 @@
+import AdminAuditLog from "@/components/AdminAuditLog";
+import { loadAudit } from "./audit";
 import AdminAccountActivity from "@/components/AdminAccountActivity";
 import AdminUsers from "@/components/AdminUsers";
 import AdminGrowth from "@/components/AdminGrowth";
@@ -121,6 +123,10 @@ export default async function AdminPage({
       </main>
     );
   }
+
+  // LOAD ADMINISTRATOR AUDIT LOG
+
+  const audit = await loadAudit(null, new FormData());
 
   // PLATFORM STATISTICS
 
@@ -284,6 +290,9 @@ export default async function AdminPage({
         cycle={transactionCycle}
         page={transactionPage}
       />
+      {/* ADMINISTRATOR AUDIT LOG */}
+
+      <AdminAuditLog initial={audit} />
     </main>
   );
 }
