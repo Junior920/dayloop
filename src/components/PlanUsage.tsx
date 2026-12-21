@@ -46,7 +46,9 @@ export default async function PlanUsage({ shop, status, plan }: Props) {
 
   const setup = status === "unassigned";
 
-  const enabled = ["trialing", "active", "grace"].includes(status);
+  const enabled = ["trialing", "active", "grace", "complimentary"].includes(
+    status,
+  );
 
   // USAGE INFORMATION
 

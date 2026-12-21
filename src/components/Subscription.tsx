@@ -148,12 +148,15 @@ export default async function Subscription({
   const period =
     status === "trialing"
       ? "Free trial"
-      : status === "grace"
-        ? "Grace period"
-        : "Billing period";
+      : status === "complimentary"
+        ? "Complimentary access"
+        : status === "grace"
+          ? "Grace period"
+          : "Billing period";
 
   const labels: Record<string, string> = {
     unassigned: "No plan selected",
+    complimentary: "Complimentary access",
     trialing: "Free trial",
     active: "Active",
     grace: "Grace period",
@@ -205,6 +208,29 @@ export default async function Subscription({
         </p>
       )}
 
+      {/* COMPLIMENTARY ACCESS */}
+
+      {status === "complimentary" && (
+        <div
+          className="
+      my-5 rounded-2xl
+      border border-[#b54719]/30
+      bg-[#b54719]/5 p-5
+    "
+        >
+          <strong>Complimentary subscription</strong>
+
+          <p className="mt-2 text-sm">
+            Dayloop has granted your business complimentary access to this plan.
+          </p>
+
+          <p className="mt-2 text-sm">
+            No payment is required during this period. Access expires
+            automatically at the end of the complimentary period.
+          </p>
+        </div>
+      )}
+
       {/* SUBSCRIPTION DATES */}
 
       {s.period_start && (
@@ -238,18 +264,19 @@ export default async function Subscription({
 
       {/* SUBSCRIPTION EXPIRY WARNING */}
 
-      {["trialing", "active", "grace"].includes(status) && days > 0 && (
-        <p
-          className="
+      {["trialing", "active", "grace", "complimentary"].includes(status) &&
+        days > 0 && (
+          <p
+            className="
         my-4 border-l-4
         border-[#c34e1d] pl-3
       "
-        >
-          {period} ·{" "}
-          {days === 1 ? "24 hours or less left" : days + " days left"}
-          {days <= 7 && " · Review your subscription before the deadline."}
-        </p>
-      )}
+          >
+            {period} ·{" "}
+            {days === 1 ? "24 hours or less left" : days + " days left"}
+            {days <= 7 && " · Review your subscription before the deadline."}
+          </p>
+        )}
 
       {status === "expired" && (
         <p>Access expired. Review your plan options below.</p>

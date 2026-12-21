@@ -31,5 +31,6 @@ export const config = {
     "/account",
     "/sign-in",
     "/dashboard",
+    "/admin/:path*",
   ],
 };

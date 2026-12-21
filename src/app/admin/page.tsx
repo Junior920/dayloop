@@ -1,0 +1,192 @@
+import AdminBusinesses from "@/components/AdminBusinesses";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { client, currentUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    search?: string;
+    page?: string;
+  }>;
+}) {
+  const params = await searchParams;
+
+  const search =
+    typeof params.search === "string" ? params.search.trim().slice(0, 100) : "";
+
+  const requestedPage = Number(params.page);
+
+  const page =
+    Number.isInteger(requestedPage) &&
+    requestedPage >= 1 &&
+    requestedPage <= 1000000
+      ? requestedPage
+      : 1;
+  const user = await currentUser();
+
+  if (!user) {
+    redirect("/sign-in");
+  }
+
+  const db = await client();
+
+  const { data, error } = await db.rpc("platform_overview");
+
+  if (error) {
+    return (
+      <p role="alert" className="p-8">
+        Couldn’t load the platform overview.
+      </p>
+    );
+  }
+
+  // RESTRICT UNAUTHORISED ACCESS
+
+  if (!data) {
+    if (process.env.NODE_ENV === "production") {
+      notFound();
+    }
+
+    return (
+      <main className="mx-auto max-w-lg px-6 py-24">
+        <h1
+          style={{
+            fontSize: "28px",
+            lineHeight: 1.2,
+            fontWeight: 700,
+          }}
+        >
+          Page unavailable
+        </h1>
+
+        <p className="mt-4">You do not have access to this page.</p>
+
+        <Link href="/account" className="btn accent mt-6">
+          Back to account
+        </Link>
+      </main>
+    );
+  }
+
+  // PLATFORM STATISTICS
+
+  const totals = data as Record<string, number>;
+
+  const groups = [
+    [
+      "Platform",
+      "Registered accounts",
+      "Businesses",
+      "Branches",
+      "Active workers",
+    ],
+    [
+      "Subscriptions",
+      "Free trials",
+      "Active subscriptions",
+      "Complimentary subscriptions",
+      "In grace period",
+      "Expired",
+      "Cancelled",
+      "No plan",
+    ],
+  ];
+
+  return (
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <Link href="/account" className="text-sm font-semibold underline">
+        ← Back to account
+      </Link>
+
+      {/* ADMIN HEADER */}
+
+      <header
+        className="mt-8"
+        style={{
+          position: "static",
+          display: "block",
+          height: "auto",
+          background: "transparent",
+          border: "none",
+        }}
+      >
+        <span
+          className="text-xs font-bold uppercase tracking-widest"
+          style={{ color: "#b94718" }}
+        >
+          Dayloop · Super Admin
+        </span>
+
+        <h1
+          style={{
+            fontSize: "clamp(28px, 4vw, 38px)",
+            lineHeight: 1.2,
+            letterSpacing: "-0.035em",
+            fontWeight: 700,
+            marginTop: "10px",
+            marginBottom: "8px",
+          }}
+        >
+          Platform overview
+        </h1>
+
+        <p className="text-sm opacity-70">
+          All businesses · Test payments excluded
+        </p>
+      </header>
+
+      {/* STATISTICS */}
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        {groups.map(([title, ...labels]) => (
+          <section
+            key={title}
+            className="
+              rounded-2xl
+              border border-stone-400/30
+              p-6
+            "
+          >
+            <h2
+              style={{
+                fontSize: "21px",
+                fontWeight: 700,
+                lineHeight: 1.3,
+                letterSpacing: "-0.02em",
+                margin: 0,
+              }}
+            >
+              {title}
+            </h2>
+
+            <dl className="mt-4 divide-y divide-stone-400/25">
+              {labels.map((label) => (
+                <div
+                  key={label}
+                  className="
+                    flex items-center
+                    justify-between
+                    gap-3 py-4
+                  "
+                >
+                  <dt className="text-sm">{label}</dt>
+
+                  <dd className="text-lg font-bold tabular-nums">
+                    {totals[label]}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+      {/* ADMIN BUSINESS DIRECTORY */}
+
+      <AdminBusinesses search={search} page={page} />
+    </main>
+  );
+}
