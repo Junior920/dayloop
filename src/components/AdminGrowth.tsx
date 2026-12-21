@@ -1,3 +1,4 @@
+import AdminReport from "./AdminReport";
 import { client } from "@/lib/auth";
 
 type GrowthData = {
@@ -33,11 +34,6 @@ export default async function AdminGrowth() {
   const growth = data as GrowthData;
 
   const adoption = growth.total > 0 ? (growth.started / growth.total) * 100 : 0;
-
-  const maximum = Math.max(
-    1,
-    ...growth.trend.flatMap((item) => [item.registrations, item.trials]),
-  );
 
   const planTotal = growth.plans.reduce(
     (sum, item) => sum + item.businesses,
@@ -102,7 +98,7 @@ export default async function AdminGrowth() {
 
       <div
         className="
-          mt-6 grid grid-cols-2
+          dlGrowth mt-6 grid grid-cols-2
           gap-4 lg:grid-cols-4
         "
       >
@@ -131,100 +127,7 @@ export default async function AdminGrowth() {
         ))}
       </div>
 
-      {/* REGISTRATION TREND */}
-
-      <div className="mt-8">
-        <strong className="text-lg">Registration trends</strong>
-
-        <p className="mt-2 text-sm opacity-75">Last six months · Ghana time</p>
-
-        {/* CHART LEGEND */}
-
-        <div
-          className="
-            mt-5 flex flex-wrap
-            items-center gap-5 text-sm
-          "
-        >
-          <div className="flex items-center gap-2">
-            <span
-              className="
-                h-3 w-3 rounded-full
-                bg-[#b54719]
-              "
-            />
-            Businesses
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span
-              className="
-                h-3 w-3 rounded-full
-                bg-[#28766a]
-              "
-            />
-            Trials started
-          </div>
-        </div>
-
-        {/* COMPARISON CHART */}
-
-        <div className="mt-7 space-y-6">
-          {growth.trend.map((item) => (
-            <div key={item.label}>
-              <p className="mb-2 text-sm font-semibold">{item.label}</p>
-
-              <div className="flex items-center gap-3">
-                <div
-                  className="
-                    h-3 flex-1 overflow-hidden
-                    rounded-full bg-stone-400/15
-                  "
-                >
-                  <div
-                    className="
-                      h-full rounded-full
-                      bg-[#b54719]
-                    "
-                    style={{
-                      width: `${(item.registrations / maximum) * 100}%`,
-                    }}
-                  />
-                </div>
-
-                <span className="min-w-8 text-right text-sm">
-                  <span className="sr-only">Businesses</span>
-                  {item.registrations}
-                </span>
-              </div>
-
-              <div className="mt-2 flex items-center gap-3">
-                <div
-                  className="
-                    h-3 flex-1 overflow-hidden
-                    rounded-full bg-stone-400/15
-                  "
-                >
-                  <div
-                    className="
-                      h-full rounded-full
-                      bg-[#28766a]
-                    "
-                    style={{
-                      width: `${(item.trials / maximum) * 100}%`,
-                    }}
-                  />
-                </div>
-
-                <span className="min-w-8 text-right text-sm">
-                  <span className="sr-only">Trials started</span>
-                  {item.trials}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <AdminReport growth={growth.trend} />
 
       {/* PLAN DISTRIBUTION */}
 

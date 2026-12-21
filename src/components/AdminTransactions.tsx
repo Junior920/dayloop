@@ -77,6 +77,7 @@ export default async function AdminTransactions({
 
   function pageLink(number: number) {
     const params = new URLSearchParams({
+      section: "finance",
       transaction: search,
       paymentStatus: status,
       cycle,
@@ -124,13 +125,14 @@ export default async function AdminTransactions({
       {/* SEARCH AND FILTERS */}
 
       <form
-        action="/admin#transactions"
+        action="/admin?section=finance#transactions"
         method="get"
         className="
           mt-6 grid gap-3
           sm:grid-cols-2
         "
       >
+        <input type="hidden" name="section" value="finance" />
         <input
           name="transaction"
           defaultValue={search}
@@ -181,7 +183,7 @@ export default async function AdminTransactions({
             Search
           </button>
 
-          <Link href="/admin#transactions" className="underline">
+          <Link href="/admin?section=finance#transactions" className="underline">
             Clear
           </Link>
         </div>

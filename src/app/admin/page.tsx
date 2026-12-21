@@ -1,3 +1,15 @@
+import AdminMenu from "./AdminMenu";
+import { MapPin, BriefcaseBusiness } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Store,
+  ChartColumn,
+  Wallet,
+  ScrollText,
+  ShieldCheck,
+  ArrowLeft,
+} from "lucide-react";
 import AdminAuditLog from "@/components/AdminAuditLog";
 import { loadAudit } from "./audit";
 import AdminAccountActivity from "@/components/AdminAccountActivity";
@@ -57,6 +69,7 @@ export default async function AdminPage({
   searchParams,
 }: {
   searchParams: Promise<{
+    section?: string;
     transaction?: string;
     paymentStatus?: string;
     cycle?: string;
@@ -152,9 +165,79 @@ export default async function AdminPage({
 
   const roleLabel = roleLabels[administratorRole];
 
-  // SUPER ADMIN AUDIT LOG
+  // ADMINISTRATOR NAVIGATION
 
-  const audit = isSuperAdmin ? await loadAudit(null, new FormData()) : null;
+  const menu = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+      show: true,
+    },
+    {
+      id: "users",
+      label: "Users",
+      icon: Users,
+      show: canViewAccounts,
+    },
+    {
+      id: "businesses",
+      label: "Businesses",
+      icon: Store,
+      show: canManageBusinesses,
+    },
+    {
+      id: "analytics",
+      label: "Analytics",
+      icon: ChartColumn,
+      show: canManageBusinesses,
+    },
+    {
+      id: "finance",
+      label: "Finance",
+      icon: Wallet,
+      show: canViewFinance,
+    },
+    {
+      id: "audit",
+      label: "Activity log",
+      icon: ScrollText,
+      show: isSuperAdmin,
+    },
+    {
+      id: "security",
+      label: "Security",
+      icon: ShieldCheck,
+      show: true,
+    },
+  ].filter((item) => item.show);
+
+  const section = params.section ?? (
+    params.transaction !== undefined ||
+    params.paymentStatus !== undefined ||
+    params.cycle !== undefined ||
+    params.transactionPage !== undefined
+      ? "finance"
+      : params.search !== undefined ||
+        params.page !== undefined
+        ? "businesses"
+        : "overview"
+  );
+
+  const current = menu.find(
+    (item) => item.id === section
+  );
+
+  if (!current) notFound();
+
+  if (section === "security") {
+    redirect("/admin/security");
+  }
+
+  const audit =
+    isSuperAdmin && section === "audit"
+      ? await loadAudit(null, new FormData())
+      : null;
 
   // PLATFORM STATISTICS
 
@@ -204,131 +287,175 @@ export default async function AdminPage({
   const transactionPage = Number(transactionParams.transactionPage ?? "1");
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <Link href="/account" className="text-sm font-semibold underline">
-        ← Back to account
-      </Link>
+    <main data-admin-section={section}
+      className="
+        mx-auto grid w-full max-w-7xl
+        gap-6 px-4 py-6
+        lg:grid-cols-[230px_minmax(0,1fr)]
+        lg:gap-10 lg:px-8 lg:py-10
+      "
+    >
+      {/* ADMINISTRATOR SIDEBAR */}
 
-      {/* ADMIN HEADER */}
-
-      <header
-        className="mt-8"
-        style={{
-          position: "static",
-          display: "block",
-          height: "auto",
-          background: "transparent",
-          border: "none",
-        }}
+      <AdminMenu key={section}>
+<aside
+        className="
+          min-w-0 self-start rounded-2xl
+          border border-stone-400/30
+          p-4 lg:sticky lg:top-6
+        "
       >
-        <span
-          className="text-xs font-bold uppercase tracking-widest"
-          style={{ color: "#b94718" }}
+        <div className="flex items-center gap-3 px-1">
+          <span
+            className="
+              grid size-10 place-items-center
+              rounded-xl bg-[#a63e14]
+              text-xl font-bold text-white
+            "
+          >
+            D
+          </span>
+
+          <div>
+            <strong className="text-lg">
+              Dayloop
+            </strong>
+
+            <div className="text-xs opacity-75">
+              {roleLabel}
+            </div>
+          </div>
+        </div>
+
+        <nav
+          aria-label="Administration"
+          className="
+            mt-5 flex gap-1
+            overflow-x-auto pb-2
+            lg:flex-col
+          "
         >
-          Dayloop · {roleLabel}
-        </span>
+          {menu.map(({ id, label, icon: Icon }) => (
+            <Link
+              key={id}
+              href={
+                id === "security"
+                  ? "/admin/security"
+                  : id === "overview"
+                    ? "/admin"
+                    : "/admin?section=" + id
+              }
+              prefetch={false}
+              aria-current={
+                id === section ? "page" : undefined
+              }
+              className={
+                "flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors " +
+                (id === section
+                  ? "bg-[#a63e14] !text-white"
+                  : "hover:bg-stone-400/15")
+              }
+            >
+              <Icon size={18} aria-hidden="true" />
+
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        <Link
+          href="/account"
+          className="
+            mt-3 flex items-center gap-2
+            border-t border-stone-400/30
+            px-2 pt-4 text-sm
+          "
+        >
+          <ArrowLeft size={16} />
+          Back to account
+        </Link>
+      </aside>
+</AdminMenu>
+
+      {/* DASHBOARD CONTENT */}
+
+      <div className="min-w-0">
+        <div
+          className="
+            text-xs font-bold uppercase
+            tracking-widest opacity-70
+          "
+        >
+          Dayloop / Administration
+        </div>
 
         <h1
           style={{
-            fontSize: "clamp(28px, 4vw, 38px)",
-            lineHeight: 1.2,
-            letterSpacing: "-0.035em",
+            fontSize: "clamp(28px,4vw,38px)",
             fontWeight: 700,
-            marginTop: "10px",
-            marginBottom: "8px",
+            lineHeight: 1.2,
+            margin: "10px 0",
+            letterSpacing: "-0.035em",
           }}
         >
-          Platform overview
+          {current.label}
         </h1>
 
-        <p className="text-sm opacity-70">
-          All businesses · Test payments excluded
-        </p>
-      </header>
+        {section === "overview" && (
+          <>
+            <p className="text-sm opacity-75">
+              All businesses. Test payments excluded.
+            </p>
 
-      {/* ADMINISTRATOR SECURITY */}
 
-      <div
-        className="
-    mt-6 flex flex-wrap
-    items-center justify-between
-    gap-4 rounded-2xl
-    border border-stone-400/30
-    p-5
-  "
-      >
-        <div>
-          <strong>Administrator security</strong>
+<dl className="dlMetrics">
+  {groups[0].slice(1).map((label, i) => {
+    const Icon = [
+      Users,
+      Store,
+      MapPin,
+      BriefcaseBusiness,
+    ][i];
 
-          <p className="mt-2 text-sm opacity-70">
-            Set up or verify two-factor authentication.
-          </p>
-        </div>
+    return (
+      <div key={label}>
+        <dt>
+          <Icon aria-hidden />
+          {label}
+        </dt>
 
-        <Link href="/admin/security" className="btn accent">
-          Security settings
-        </Link>
+        <dd>{totals[label]}</dd>
       </div>
+    );
+  })}
+</dl>
 
-      {/* STATISTICS */}
+<section className="dlPlans">
+  <h2>Subscriptions</h2>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        {groups.map(([title, ...labels]) => (
-          <section
-            key={title}
-            className="
-              rounded-2xl
-              border border-stone-400/30
-              p-6
-            "
-          >
-            <h2
-              style={{
-                fontSize: "21px",
-                fontWeight: 700,
-                lineHeight: 1.3,
-                letterSpacing: "-0.02em",
-                margin: 0,
-              }}
-            >
-              {title}
-            </h2>
-
-            <dl className="mt-4 divide-y divide-stone-400/25">
-              {labels.map((label) => (
-                <div
-                  key={label}
-                  className="
-                    flex items-center
-                    justify-between
-                    gap-3 py-4
-                  "
-                >
-                  <dt className="text-sm">{label}</dt>
-
-                  <dd className="text-lg font-bold tabular-nums">
-                    {totals[label]}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
+  <dl>
+    {groups[1].slice(1).map((label) => (
+      <div key={label}>
+        <dt>{label}</dt>
+        <dd>{totals[label]}</dd>
       </div>
+    ))}
+  </dl>
+</section>
 
-      {/* ACCOUNT ACTIVITY STATISTICS */}
+{canViewAccounts && (
+              <AdminAccountActivity />
+            )}
+          </>
+        )}
 
-      {canViewAccounts && <AdminAccountActivity />}
-
-      {/* USER ACCOUNT MANAGEMENT */}
-
-      {canViewAccounts && (
+      {section === "users" && canViewAccounts && (
         <AdminUsers loadAction={loadUsers} viewerRole={administratorRole} />
       )}
 
       {/* BUSINESS MANAGEMENT */}
 
-      {canManageBusinesses && (
+      {section === "businesses" && canManageBusinesses && (
         <AdminBusinesses
           search={search}
           page={page}
@@ -338,11 +465,11 @@ export default async function AdminPage({
 
       {/* BUSINESS GROWTH ANALYTICS */}
 
-      {canManageBusinesses && <AdminGrowth />}
+      {section === "analytics" && canManageBusinesses && <AdminGrowth />}
 
       {/* FINANCIAL REPORTING */}
 
-      {canViewFinance && (
+      {section === "finance" && canViewFinance && (
         <>
           <AdminPayments />
 
@@ -358,6 +485,7 @@ export default async function AdminPage({
       {/* SUPER ADMIN AUDIT LOG */}
 
       {isSuperAdmin && audit && <AdminAuditLog initial={audit} />}
+      </div>
     </main>
   );
 }

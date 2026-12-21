@@ -1,4 +1,4 @@
-import AdminPaymentTrends from "./AdminPaymentTrends";
+import AdminReport from "./AdminReport";
 import AdminPlanChart from "./AdminPlanChart";
 import { client } from "@/lib/auth";
 
@@ -185,7 +185,7 @@ export default async function AdminPayments() {
 
         <div
           className="
-          mt-5 grid gap-4
+          dlAmounts mt-5 grid gap-4
           md:grid-cols-3
         "
         >
@@ -262,7 +262,7 @@ export default async function AdminPayments() {
           Couldn’t load payment trends.
         </p>
       ) : (
-        trends.data && <AdminPaymentTrends trends={trends.data} />
+        trends.data && <AdminReport payments={trends.data} />
       )}
 
       {/* PAYMENT ANALYTICS */}

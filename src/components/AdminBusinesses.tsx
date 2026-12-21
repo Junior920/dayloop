@@ -241,7 +241,7 @@ export default async function AdminBusinesses({
       {/* BUSINESS SEARCH */}
 
       <form
-        action="/admin#businesses"
+        action="/admin?section=businesses#businesses"
         method="get"
         className="my-5 flex flex-wrap gap-3"
       >
@@ -263,7 +263,7 @@ export default async function AdminBusinesses({
         <button className="btn accent">Search</button>
 
         {search && (
-          <Link href="/admin#businesses" className="self-center underline">
+          <Link href="/admin?section=businesses#businesses" className="self-center underline">
             Clear
           </Link>
         )}

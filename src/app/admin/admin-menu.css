@@ -1,0 +1,548 @@
+/* MOBILE TOOLBAR */
+
+.dlDesktop {
+  display: none;
+}
+
+.dlBar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: Canvas;
+  color: CanvasText;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid #95837440;
+  border-radius: 16px;
+  box-shadow: 0 5px 18px #39210d09;
+  font-size: 15px;
+}
+
+.dlBar button,
+.dlDrawer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 12px;
+  background: #a63e14;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* MOBILE DRAWER */
+
+dialog.dlDrawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: min(88vw, 320px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: Canvas;
+  color: CanvasText;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dlDrawer::backdrop {
+  background: rgb(20 13 8 / 48%);
+}
+
+body:has(.dlDrawer[open]) {
+  overflow: hidden;
+}
+
+.dlDrawer button {
+  position: absolute;
+  right: 10px;
+  top: 14px;
+  width: 44px;
+  padding: 0;
+  background: #99887720;
+  color: inherit;
+  z-index: 1;
+}
+
+.dlDrawer aside {
+  border: 0;
+  padding: 18px 14px;
+}
+
+.dlDrawer aside > div:first-child {
+  padding-right: 46px;
+}
+
+/* COMPACT NAVIGATION */
+
+.dlDesktop nav,
+.dlDrawer nav {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  align-content: start;
+  justify-items: stretch;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 20px 0 0;
+}
+
+.dlDesktop nav a,
+.dlDrawer nav a {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  min-height: 45px;
+  margin: 0;
+  padding: 10px 14px;
+  gap: 12px;
+  text-decoration: none;
+}
+
+/* OVERVIEW CARDS */
+
+.dlMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.dlMetrics > div,
+.dlPlans {
+  border: 1px solid #95837440;
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.dlMetrics dt {
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.dlMetrics svg {
+  color: #b94718;
+  background: #d9763620;
+  border-radius: 11px;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+}
+
+.dlMetrics dd {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 6px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* SUBSCRIPTIONS */
+
+.dlPlans h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dlPlans dl {
+  display: grid;
+  column-gap: 32px;
+  margin: 0;
+}
+
+.dlPlans dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid #95837430;
+  font-size: 14px;
+}
+
+.dlPlans dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* TABLETS */
+
+@media (min-width: 44rem) {
+  .dlMetrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dlPlans dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* DESKTOP */
+
+@media (min-width: 64rem) {
+  .dlBar {
+    display: none;
+  }
+
+  .dlDesktop {
+    display: block;
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+  }
+
+  .dlDesktop aside {
+    position: static;
+  }
+}
+
+/* DRAWER ANIMATION */
+
+@media (prefers-reduced-motion: no-preference) {
+  .dlDrawer[open] {
+    animation: dlSlide 0.2s ease-out;
+  }
+
+  @keyframes dlSlide {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+
+/* DAYLOOP DIRECTORY DESIGN */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) {
+  --directory-border: #95837438;
+  --directory-accent: #a63e14;
+}
+
+/* DIRECTORY CONTAINER */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section {
+  margin-top: 22px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+/* DIRECTORY HEADING */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section > h2 {
+  font-size: 19px !important;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px !important;
+}
+
+/* SEARCH PANEL */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section > form:first-of-type {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  margin: 22px 0;
+  border: 1px solid var(--directory-border);
+  background: #99887708;
+  border-radius: 20px;
+  min-width: 0;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section > form:first-of-type > * {
+  margin: 0;
+  min-width: 0;
+}
+
+/* INPUTS AND FILTERS */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) :is(
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea
+) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid #95837466;
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 16px;
+  transition: border-color 160ms ease,
+              box-shadow 160ms ease;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) :is(input, select, textarea):focus-visible {
+  outline: none;
+  border-color: #b94718;
+  box-shadow: 0 0 0 3px #b947181c;
+}
+
+/* SEARCH BUTTONS */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section > form:first-of-type .btn {
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 13px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+/* DIRECTORY RESULTS */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section > div:has(> article) {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  min-width: 0;
+}
+
+/* ACCOUNT AND BUSINESS CARDS */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) > div:last-child > section > div > article {
+  display: block;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--directory-border);
+  border-radius: 20px;
+  box-shadow: 0 3px 12px #30201405;
+  transition: border-color 180ms ease,
+              box-shadow 180ms ease;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article > div:first-child {
+  align-items: center;
+  gap: 10px;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article > div:first-child > strong {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+/* BUSINESS SUBSCRIPTION BADGE */
+
+[data-admin-section="businesses"]
+article > div:first-child > span {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  background: #b9471810;
+  border: 1px solid #b9471830;
+}
+
+/* RECORD INFORMATION */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article > p {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article :is(p, strong, li, dd) {
+  overflow-wrap: anywhere;
+}
+
+/* EXPANDABLE DETAILS */
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article > details {
+  margin-top: 16px;
+  border-top: 1px solid var(--directory-border);
+  padding-top: 8px;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article > details > summary {
+  min-height: 46px;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+:is(
+  [data-admin-section="users"],
+  [data-admin-section="businesses"]
+) article > details > summary::marker {
+  color: #b94718;
+}
+
+/* DESKTOP SEARCH LAYOUT */
+
+@media (min-width: 60rem) {
+  [data-admin-section="users"]
+  > div:last-child > section > form:first-of-type {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(180px, 230px)
+      auto;
+  }
+
+  [data-admin-section="businesses"]
+  > div:last-child > section > form:first-of-type {
+    grid-template-columns:
+      minmax(0, 1fr)
+      auto
+      auto;
+  }
+}
+
+/* DESKTOP INTERACTIONS */
+
+@media (hover: hover) {
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) > div:last-child > section > div > article:hover {
+    border-color: #b9471860;
+    box-shadow: 0 5px 18px #30201409;
+  }
+}
+
+/* MOBILE OPTIMISATION */
+
+@media (max-width: 639px) {
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) > div:last-child > section > form:first-of-type {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 17px;
+  }
+
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) > div:last-child > section > div > article {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) article > div:first-child > strong {
+    font-size: 15px;
+  }
+
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) article > p {
+    font-size: 13px;
+  }
+
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) article .btn {
+    min-height: 46px;
+    max-width: 100%;
+    padding: 12px 18px;
+    font-size: 14px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  [data-admin-section="businesses"]
+  > div:last-child > section > form:first-of-type .btn {
+    width: 100%;
+  }
+
+  [data-admin-section="users"]
+  > div:last-child > section > form:first-of-type > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  :is(
+    [data-admin-section="users"],
+    [data-admin-section="businesses"]
+  ) article details {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

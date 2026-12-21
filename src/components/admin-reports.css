@@ -1,0 +1,367 @@
+/* FINANCE AND ANALYTICS */
+
+.dlReport,
+#transactions article,
+#transactions form {
+  margin-top: 18px;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #95837440;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+
+.dlReport h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.dlReport p {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  opacity: 0.78;
+}
+
+/* INTERACTIVE CHART CONTROLS */
+
+.dlRange {
+  display: flex;
+  padding: 4px;
+  background: #98857418;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  max-width: 440px;
+}
+
+.dlRange button {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 2px;
+  min-height: 44px;
+  border-radius: 11px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.dlRange button[aria-pressed="true"] {
+  background: #a63e14;
+  color: white;
+}
+
+/* CHART LEGEND */
+
+.dlKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  margin: 16px 0;
+}
+
+.dlKey span::before {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+}
+
+/* CHART ROWS */
+
+.dlRow {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 13px;
+  border-top: 1px solid #95837428;
+  font-variant-numeric: tabular-nums;
+}
+
+.dlLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  text-align: right;
+  align-items: center;
+  gap: 8px;
+}
+
+.dlLine:only-child {
+  grid-template-columns:
+    minmax(0, 1fr)
+    min(55%, 150px);
+}
+
+.dlLine > div {
+  border-radius: 10px;
+  background: #95837422;
+}
+
+.dlLine i {
+  display: block;
+  height: 9px;
+  border-radius: 10px;
+}
+
+.dlKey span::before,
+.dlLine i {
+  background: #b4481a;
+}
+
+.dlKey span + span::before,
+.dlLine + .dlLine i {
+  background: #238273;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dlLine i {
+    transition: width 400ms ease;
+  }
+}
+
+/* SECTION LAYOUT */
+
+:is(#payments, #growth, #transactions) {
+  border: none;
+  padding: 0;
+  min-width: 0;
+  scroll-margin-top: 90px;
+}
+
+:is(#payments, #growth, #transactions) > p:first-child {
+  display: none;
+}
+
+:is(#payments, #growth, #transactions) > h2 {
+  font-size: 21px !important;
+  letter-spacing: -0.025em;
+}
+
+/* FINANCIAL SUMMARY CARDS */
+
+#payments .dlAmounts > div:first-child,
+#growth .dlGrowth > div:first-child {
+  background: #282119;
+  color: #fff8eb;
+  border-color: transparent;
+}
+
+#payments .dlAmounts > div,
+#growth .dlGrowth > div {
+  border-radius: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#payments > dl {
+  display: grid;
+  gap: 0 24px;
+}
+
+#payments > dl > div {
+  border: 0;
+  border-top: 1px solid #95837433;
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+/* TRANSACTION FILTERS */
+
+#transactions form {
+  background: #95837408;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#transactions form :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+#transactions form > div {
+  justify-content: space-between;
+}
+
+#transactions form .btn {
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 10px 24px;
+}
+
+/* TRANSACTION CARDS */
+
+#transactions article {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+#transactions article > div:first-child > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#transactions summary {
+  padding: 12px 0;
+  min-height: 46px;
+  border-top: 1px solid #95837433;
+}
+
+#transactions summary::marker {
+  color: #b4481a;
+}
+
+#transactions nav {
+  height: auto;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#transactions nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* TABLETS AND DESKTOP */
+
+@media (min-width: 640px) {
+  #transactions form,
+  #payments > dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* MOBILE PHONES */
+
+@media (max-width: 639px) {
+  #transactions form > * {
+    grid-column: 1;
+  }
+
+  #growth .dlGrowth {
+    gap: 10px;
+  }
+
+  #growth .dlGrowth > div {
+    padding: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  #growth .dlGrowth > div > p:first-child {
+    min-height: 3em;
+  }
+
+  #payments .dlAmounts {
+    gap: 10px;
+  }
+
+  #payments .dlAmounts > div {
+    padding: 16px;
+  }
+
+  #transactions article > div:first-child {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #transactions article > div:first-child > strong {
+    font-size: 21px;
+  }
+}
+
+/* FINAL REPORTING POLISH */
+
+.dlReportTotals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.dlReportTotals > div {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #95837440;
+  border-radius: 16px;
+  background: #9583740a;
+}
+
+.dlReportTotals span {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.dlReportTotals strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.03em;
+}
+
+.dlReportEmpty {
+  padding: 30px 16px;
+  text-align: center;
+  border: 1px dashed #95837466;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.dlReport .dlReportNote {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #95837433;
+  font-size: 12px;
+}
+
+.dlRange button:focus-visible,
+#transactions summary:focus-visible,
+#transactions a:focus-visible {
+  outline: 2px solid #b4481a;
+  outline-offset: 3px;
+}
+
+.dlLine > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .dlRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 12px 0;
+  }
+
+  .dlReportTotals > div {
+    padding: 14px;
+  }
+
+  .dlLine:only-child {
+    grid-template-columns: minmax(0, 1fr) min(50%, 125px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dlRange button,
+  .dlLine i {
+    transition: none;
+  }
+}
