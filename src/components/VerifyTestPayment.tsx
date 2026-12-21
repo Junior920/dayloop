@@ -19,6 +19,39 @@ async function save(shop: string, ref: string) {
 
     if (!user) return failure;
 
+    // CHECK ACCOUNT RESTRICTIONS
+
+    const { data: suspended, error: suspensionError } = await db.rpc(
+      "my_account_suspended",
+    );
+
+    if (
+      suspended === true ||
+      (suspensionError?.code === "PT403" &&
+        suspensionError.message === "DAYLOOP_ACCOUNT_SUSPENDED")
+    ) {
+      return "Your account is suspended.";
+    }
+
+    if (suspensionError || suspended !== false) {
+      return "Couldn’t verify account access. Try again later.";
+    }
+
+    // VERIFY CURRENT BUSINESS OWNERSHIP
+
+    const { data: business, error: businessError } = await db
+      .from("businesses")
+      .select("id")
+      .eq("id", shop)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+
+    if (businessError || !business) {
+      return "Business access unavailable.";
+    }
+
+    // VERIFY TEST PAYMENT
+
     const result = await settleTest(ref, {
       shop,
       owner: user.id,

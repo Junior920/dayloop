@@ -1,3 +1,5 @@
+import AdminAccountActivity from "@/components/AdminAccountActivity";
+import AdminUsers from "@/components/AdminUsers";
 import AdminGrowth from "@/components/AdminGrowth";
 import AdminTransactions from "@/components/AdminTransactions";
 import AdminPayments from "@/components/AdminPayments";
@@ -7,6 +9,47 @@ import { notFound, redirect } from "next/navigation";
 import { client, currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+
+// SEARCH REGISTERED USER ACCOUNTS
+
+async function loadUsers(_previous: unknown, form: FormData) {
+  "use server";
+
+  const db = await client();
+
+  const clear = form.get("clear") === "yes";
+
+  const search = clear
+    ? ""
+    : String(form.get("search") ?? "")
+        .trim()
+        .slice(0, 100);
+
+  const role = clear ? "all" : String(form.get("role") ?? "all");
+
+  const requestedPage = Number(form.get("page") ?? 1);
+
+  const page =
+    Number.isInteger(requestedPage) &&
+    requestedPage >= 1 &&
+    requestedPage <= 1000000
+      ? requestedPage
+      : 1;
+
+  const { data, error } = await db.rpc("admin_user_directory", {
+    p_search: search,
+    p_role: role,
+    p_page: page,
+  });
+
+  return {
+    accounts: error || !Array.isArray(data) ? [] : data,
+    search,
+    role,
+    page,
+    error: Boolean(error),
+  };
+}
 
 export default async function AdminPage({
   searchParams,
@@ -215,6 +258,14 @@ export default async function AdminPage({
         ))}
       </div>
       {/* ADMIN BUSINESS DIRECTORY */}
+
+      {/* ACCOUNT ACTIVITY STATISTICS */}
+
+      <AdminAccountActivity />
+
+      {/* USER ACCOUNT MANAGEMENT */}
+
+      <AdminUsers loadAction={loadUsers} />
 
       <AdminBusinesses search={search} page={page} />
 
