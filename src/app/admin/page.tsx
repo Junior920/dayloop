@@ -124,9 +124,46 @@ export default async function AdminPage({
     );
   }
 
-  // LOAD ADMINISTRATOR AUDIT LOG
+  // IDENTIFY CURRENT ADMINISTRATOR ROLE
 
-  const audit = await loadAudit(null, new FormData());
+  const { data: administratorRole, error: roleError } =
+    await db.rpc("my_platform_role");
+
+  if (
+    roleError ||
+    !["super_admin", "operations", "support", "finance"].includes(
+      administratorRole,
+    )
+  ) {
+    notFound();
+  }
+
+  const isSuperAdmin = administratorRole === "super_admin";
+
+  // ADMINISTRATOR DASHBOARD PERMISSIONS
+
+  const canViewAccounts =
+    isSuperAdmin ||
+    administratorRole === "operations" ||
+    administratorRole === "support";
+
+  const canManageBusinesses =
+    isSuperAdmin || administratorRole === "operations";
+
+  const canViewFinance = isSuperAdmin || administratorRole === "finance";
+
+  const roleLabels: Record<string, string> = {
+    super_admin: "Super Admin",
+    operations: "Operations",
+    support: "Support",
+    finance: "Finance",
+  };
+
+  const roleLabel = roleLabels[administratorRole];
+
+  // SUPER ADMIN AUDIT LOG
+
+  const audit = isSuperAdmin ? await loadAudit(null, new FormData()) : null;
 
   // PLATFORM STATISTICS
 
@@ -197,7 +234,7 @@ export default async function AdminPage({
           className="text-xs font-bold uppercase tracking-widest"
           style={{ color: "#b94718" }}
         >
-          Dayloop · Super Admin
+          Dayloop · {roleLabel}
         </span>
 
         <h1
@@ -263,36 +300,49 @@ export default async function AdminPage({
           </section>
         ))}
       </div>
-      {/* ADMIN BUSINESS DIRECTORY */}
 
       {/* ACCOUNT ACTIVITY STATISTICS */}
 
-      <AdminAccountActivity />
+      {canViewAccounts && <AdminAccountActivity />}
 
       {/* USER ACCOUNT MANAGEMENT */}
 
-      <AdminUsers loadAction={loadUsers} />
+      {canViewAccounts && (
+        <AdminUsers loadAction={loadUsers} viewerRole={administratorRole} />
+      )}
 
-      <AdminBusinesses search={search} page={page} />
+      {/* BUSINESS MANAGEMENT */}
+
+      {canManageBusinesses && (
+        <AdminBusinesses
+          search={search}
+          page={page}
+          isSuperAdmin={isSuperAdmin}
+        />
+      )}
 
       {/* BUSINESS GROWTH ANALYTICS */}
 
-      <AdminGrowth />
+      {canManageBusinesses && <AdminGrowth />}
 
-      {/* PLATFORM PAYMENT OVERVIEW */}
+      {/* FINANCIAL REPORTING */}
 
-      <AdminPayments />
-      {/* TRANSACTION MANAGEMENT */}
+      {canViewFinance && (
+        <>
+          <AdminPayments />
 
-      <AdminTransactions
-        search={transactionSearch}
-        status={transactionStatus}
-        cycle={transactionCycle}
-        page={transactionPage}
-      />
-      {/* ADMINISTRATOR AUDIT LOG */}
+          <AdminTransactions
+            search={transactionSearch}
+            status={transactionStatus}
+            cycle={transactionCycle}
+            page={transactionPage}
+          />
+        </>
+      )}
 
-      <AdminAuditLog initial={audit} />
+      {/* SUPER ADMIN AUDIT LOG */}
+
+      {isSuperAdmin && audit && <AdminAuditLog initial={audit} />}
     </main>
   );
 }

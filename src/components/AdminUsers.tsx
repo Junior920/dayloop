@@ -1,5 +1,6 @@
 "use client";
 
+import AdminRoleControl from "./AdminRoleControl";
 import AdminAccountControl from "./AdminAccountControl";
 import AdminCustomerActivity from "./AdminCustomerActivity";
 import { useActionState } from "react";
@@ -48,7 +49,9 @@ const initial: Result = {
 
 export default function AdminUsers({
   loadAction,
+  viewerRole,
 }: {
+  viewerRole: string;
   loadAction: (previous: Result, form: FormData) => Promise<Result>;
 }) {
   const [result, action, pending] = useActionState(loadAction, initial);
@@ -274,13 +277,36 @@ export default function AdminUsers({
                   )}
                 </div>
 
-                {/* ACCOUNT MANAGEMENT */}
+                {/* ADMINISTRATOR ROLE MANAGEMENT */}
 
-                <AdminAccountControl
-                  key={"control-" + account.account_id}
-                  accountId={account.account_id}
-                  email={account.email}
-                />
+                {viewerRole === "super_admin" && (
+                  <AdminRoleControl
+                    id={account.account_id}
+                    email={account.email}
+                    reload={() => {
+                      const form = new FormData();
+
+                      form.set("search", result.search);
+
+                      form.set("role", result.role);
+
+                      form.set("page", String(result.page));
+
+                      action(form);
+                    }}
+                  />
+                )}
+
+                {/* ACCOUNT SUSPENSION MANAGEMENT */}
+
+                {(viewerRole === "super_admin" ||
+                  viewerRole === "operations") && (
+                  <AdminAccountControl
+                    key={account.account_id + account.roles.join(",")}
+                    accountId={account.account_id}
+                    email={account.email}
+                  />
+                )}
 
                 {/* CUSTOMER ACTIVITY */}
 

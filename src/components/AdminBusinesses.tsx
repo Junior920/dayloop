@@ -189,9 +189,11 @@ async function extendTrial(
 export default async function AdminBusinesses({
   search,
   page,
+  isSuperAdmin,
 }: {
   search: string;
   page: number;
+  isSuperAdmin: boolean;
 }) {
   const db = await client();
 
@@ -325,50 +327,71 @@ export default async function AdminBusinesses({
                     </p>
                   </div>
                 </details>
-                {/* ADMINISTRATIVE TRIAL EXTENSION */}
 
-                {b.subscription_status === "trialing" && b.period_end && (
-                  <AdminTrial
-                    name={b.business_name}
-                    end={b.period_end}
-                    extendAction={extendTrial.bind(
-                      null,
-                      b.business_id,
-                      b.period_end,
-                    )}
-                  />
-                )}
-                {/* COMPLIMENTARY SUBSCRIPTIONS */}
-
-                {["unassigned", "expired"].includes(b.subscription_status) ? (
-                  <AdminComplimentary
-                    key={"grant-" + b.business_id}
-                    name={b.business_name}
-                    grantAction={grantComplimentary.bind(
-                      null,
-                      b.business_id,
-                      b.period_end ?? null,
-                    )}
-                  />
-                ) : (
-                  <p className="mt-5 border-t border-stone-400/30 pt-5 text-sm opacity-70">
-                    Complimentary grants are available for businesses without a
-                    plan or with expired access.
-                  </p>
-                )}
-                {/* BUSINESS SUSPENSION AND REACTIVATION */}
+                {/* BUSINESS SUSPENSION MANAGEMENT */}
 
                 <AdminBusinessControl
                   key={"business-control-" + b.business_id}
                   businessId={b.business_id}
                   name={b.business_name}
                 />
-                {/* SUBSCRIPTION ADJUSTMENT HISTORY */}
 
-                <AdminAdjustmentHistory
-                  key={b.business_id + (b.period_end ?? "")}
-                  loadAction={loadAdjustmentHistory.bind(null, b.business_id)}
-                />
+                {/* SUPER ADMIN SUBSCRIPTION CONTROLS */}
+
+                {isSuperAdmin && (
+                  <>
+                    {/* TRIAL EXTENSION */}
+
+                    {b.subscription_status === "trialing" && b.period_end && (
+                      <AdminTrial
+                        name={b.business_name}
+                        end={b.period_end}
+                        extendAction={extendTrial.bind(
+                          null,
+                          b.business_id,
+                          b.period_end,
+                        )}
+                      />
+                    )}
+
+                    {/* COMPLIMENTARY SUBSCRIPTIONS */}
+
+                    {["unassigned", "expired"].includes(
+                      b.subscription_status,
+                    ) ? (
+                      <AdminComplimentary
+                        key={"grant-" + b.business_id}
+                        name={b.business_name}
+                        grantAction={grantComplimentary.bind(
+                          null,
+                          b.business_id,
+                          b.period_end ?? null,
+                        )}
+                      />
+                    ) : (
+                      <p
+                        className="
+                          mt-5 border-t
+                          border-stone-400/30
+                          pt-5 text-sm opacity-70
+                        "
+                      >
+                        Complimentary grants are available for businesses
+                        without a plan or with expired access.
+                      </p>
+                    )}
+
+                    {/* SUBSCRIPTION ADJUSTMENT HISTORY */}
+
+                    <AdminAdjustmentHistory
+                      key={b.business_id + (b.period_end ?? "")}
+                      loadAction={loadAdjustmentHistory.bind(
+                        null,
+                        b.business_id,
+                      )}
+                    />
+                  </>
+                )}
               </article>
             ))}
           </div>
