@@ -1,3 +1,6 @@
+import AdminGrowth from "@/components/AdminGrowth";
+import AdminTransactions from "@/components/AdminTransactions";
+import AdminPayments from "@/components/AdminPayments";
 import AdminBusinesses from "@/components/AdminBusinesses";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -9,6 +12,10 @@ export default async function AdminPage({
   searchParams,
 }: {
   searchParams: Promise<{
+    transaction?: string;
+    paymentStatus?: string;
+    cycle?: string;
+    transactionPage?: string;
     search?: string;
     page?: string;
   }>;
@@ -95,6 +102,29 @@ export default async function AdminPage({
       "No plan",
     ],
   ];
+
+  // TRANSACTION FILTERS
+
+  const transactionParams = await searchParams;
+
+  const transactionSearch =
+    typeof transactionParams.transaction === "string"
+      ? transactionParams.transaction
+      : "";
+
+  const transactionStatus =
+    transactionParams.paymentStatus === "recorded" ||
+    transactionParams.paymentStatus === "unrecorded"
+      ? transactionParams.paymentStatus
+      : "all";
+
+  const transactionCycle =
+    transactionParams.cycle === "monthly" ||
+    transactionParams.cycle === "annual"
+      ? transactionParams.cycle
+      : "all";
+
+  const transactionPage = Number(transactionParams.transactionPage ?? "1");
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
@@ -187,6 +217,22 @@ export default async function AdminPage({
       {/* ADMIN BUSINESS DIRECTORY */}
 
       <AdminBusinesses search={search} page={page} />
+
+      {/* BUSINESS GROWTH ANALYTICS */}
+
+      <AdminGrowth />
+
+      {/* PLATFORM PAYMENT OVERVIEW */}
+
+      <AdminPayments />
+      {/* TRANSACTION MANAGEMENT */}
+
+      <AdminTransactions
+        search={transactionSearch}
+        status={transactionStatus}
+        cycle={transactionCycle}
+        page={transactionPage}
+      />
     </main>
   );
 }
