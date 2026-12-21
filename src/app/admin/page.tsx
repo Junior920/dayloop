@@ -86,45 +86,7 @@ export default async function AdminPage({
 
   const db = await client();
 
-  const { data, error } = await db.rpc("platform_overview");
-
-  if (error) {
-    return (
-      <p role="alert" className="p-8">
-        Couldn’t load the platform overview.
-      </p>
-    );
-  }
-
-  // RESTRICT UNAUTHORISED ACCESS
-
-  if (!data) {
-    if (process.env.NODE_ENV === "production") {
-      notFound();
-    }
-
-    return (
-      <main className="mx-auto max-w-lg px-6 py-24">
-        <h1
-          style={{
-            fontSize: "28px",
-            lineHeight: 1.2,
-            fontWeight: 700,
-          }}
-        >
-          Page unavailable
-        </h1>
-
-        <p className="mt-4">You do not have access to this page.</p>
-
-        <Link href="/account" className="btn accent mt-6">
-          Back to account
-        </Link>
-      </main>
-    );
-  }
-
-  // IDENTIFY CURRENT ADMINISTRATOR ROLE
+  // IDENTIFY ADMINISTRATOR BEFORE LOADING DATA
 
   const { data: administratorRole, error: roleError } =
     await db.rpc("my_platform_role");
@@ -135,6 +97,35 @@ export default async function AdminPage({
       administratorRole,
     )
   ) {
+    notFound();
+  }
+
+  // REQUIRE TWO-FACTOR AUTHENTICATION
+
+  const { data: session, error: sessionError } =
+    await db.auth.getClaims();
+
+  if (sessionError || session?.claims.sub !== user.id) {
+    redirect("/sign-in");
+  }
+
+  if (session.claims.aal !== "aal2") {
+    redirect("/admin/security");
+  }
+
+  // LOAD PROTECTED PLATFORM DATA
+
+  const { data, error } = await db.rpc("platform_overview");
+
+  if (error) {
+    return (
+      <p role="alert" className="p-8">
+        Could not load the platform overview.
+      </p>
+    );
+  }
+
+  if (!data) {
     notFound();
   }
 
@@ -254,6 +245,30 @@ export default async function AdminPage({
           All businesses · Test payments excluded
         </p>
       </header>
+
+      {/* ADMINISTRATOR SECURITY */}
+
+      <div
+        className="
+    mt-6 flex flex-wrap
+    items-center justify-between
+    gap-4 rounded-2xl
+    border border-stone-400/30
+    p-5
+  "
+      >
+        <div>
+          <strong>Administrator security</strong>
+
+          <p className="mt-2 text-sm opacity-70">
+            Set up or verify two-factor authentication.
+          </p>
+        </div>
+
+        <Link href="/admin/security" className="btn accent">
+          Security settings
+        </Link>
+      </div>
 
       {/* STATISTICS */}
 
