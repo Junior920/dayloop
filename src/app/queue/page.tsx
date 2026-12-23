@@ -1,3 +1,4 @@
+import AppNavigation from "@/components/AppNavigation";
 import FamilyNames from "@/components/FamilyNames";
 import TicketRefresh from "@/components/TicketRefresh";
 
@@ -461,8 +462,9 @@ export default async function Queue({
   const content = await queueContent(params);
 
   return (
-    <div id="home" className="discover">
+    <div id="home" className="discover dl-customer-page">
       <main className="mx-auto max-w-lg p-5">
+        <a href="/account" className="dl-return-link">Back to account</a>
         <Link href="/discover">← Discover</Link>
 
         <section
@@ -491,7 +493,7 @@ export default async function Queue({
 
           {content}
         </section>
-      </main>
+      </main><AppNavigation />
     </div>
   );
 }

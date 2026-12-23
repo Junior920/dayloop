@@ -1,3 +1,4 @@
+import AppNavigation from "@/components/AppNavigation";
 import TicketRefresh from "@/components/TicketRefresh";
 import { redirect } from "next/navigation";
 import { client, currentUser } from "@/lib/auth";
@@ -177,8 +178,9 @@ export default async function Bookings({
   const field =
     "mt-1 block w-full min-w-0 rounded-xl border border-stone-400 bg-transparent p-3";
   return (
-    <div id="home" className="discover">
+    <div id="home" className="discover dl-customer-page">
       <main className="mx-auto max-w-3xl p-5">
+        <a href="/account" className="dl-return-link">Back to account</a>
         <div className="flex flex-wrap items-center gap-4">
           <a href="/discover">Discover</a>
           <a href="/bookings">My bookings</a>
@@ -590,7 +592,7 @@ export default async function Bookings({
             </div>
           );
         })}
-      </main>
+      </main><AppNavigation />
     </div>
   );
 }

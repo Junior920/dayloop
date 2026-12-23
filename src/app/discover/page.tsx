@@ -1,3 +1,4 @@
+import AppNavigation from "@/components/AppNavigation";
 import BranchMenu from "@/components/BranchMenu";
 import { ThemeButton } from "@/components/Theme";
 import Image from "next/image";
@@ -59,7 +60,7 @@ export default async function Discover({
   );
 
   return (
-    <div id="home" className="discover">
+    <div id="home" className="discover dl-explore-page">
       <main className="mx-auto max-w-6xl px-5 py-7">
         {/* NAVIGATION */}
 
@@ -103,6 +104,7 @@ export default async function Discover({
             )}
           </div>
         </header>
+        {user && <a href="/account" className="dl-return-link">Back to account</a>}
 
         {/* SEARCH AND DISCOVERY */}
 
@@ -225,6 +227,7 @@ export default async function Discover({
           })}
         </div>
       </main>
+      {user && <AppNavigation />}
     </div>
   );
 }

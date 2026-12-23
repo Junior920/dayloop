@@ -58,7 +58,7 @@ export async function authenticate(_: string, form: FormData) {
       });
       if (error)
         return "Couldn’t request a recovery link. Please try again later.";
-      return "If this account exists, open the email link in this browser and choose a new password on the account page.";
+      return "If this account exists, open the email link in this browser and open Account settings and choose a new password.";
     } else if (action === "change") {
       if (!(await auth.getUser()).data.user)
         return "Your session expired. Sign in again.";

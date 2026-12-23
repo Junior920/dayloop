@@ -1,0 +1,171 @@
+﻿.dl-logout-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--dl-border);
+  border-radius: 12px;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 180ms, transform 180ms;
+}
+
+.dl-logout-trigger:hover {
+  background: var(--dl-surface-soft);
+}
+
+.dl-logout-trigger:active {
+  transform: scale(.98);
+}
+
+.dl-logout-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--dl-border);
+  border-radius: 24px;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  box-shadow: 0 24px 80px rgba(0,0,0,.22);
+}
+
+.dl-logout-dialog::backdrop {
+  background: rgba(5,12,30,.48);
+  backdrop-filter: blur(6px);
+}
+
+.dl-logout-inner {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+}
+
+.dl-logout-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  cursor: pointer;
+}
+
+.dl-logout-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+}
+
+.dl-logout-dialog h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.dl-logout-dialog p {
+  margin: 0;
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dl-muted);
+}
+
+.dl-logout-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.dl-logout-actions form {
+  margin: 0;
+}
+
+.dl-logout-confirm,
+.dl-logout-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dl-logout-confirm {
+  border: 1px solid transparent;
+  background: var(--dl-selection);
+  color: var(--dl-selection-text, #FFFFFF);
+}
+
+.dayloop-dark .dl-logout-confirm {
+  background: #FFFFFF;
+  color: #0F1B3D;
+}
+
+.dl-logout-cancel {
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+}
+
+.dl-logout-confirm:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.dl-logout-spinner {
+  animation: dlLogoutSpin .8s linear infinite;
+}
+
+@keyframes dlLogoutSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 380px) {
+  .dl-logout-inner {
+    padding: 22px;
+  }
+
+  .dl-logout-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-logout-trigger {
+    transition: none;
+  }
+
+  .dl-logout-spinner {
+    animation: none;
+  }
+}
