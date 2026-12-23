@@ -78,3 +78,29 @@ export async function logout() {
   if (error) redirect("/account?error=logout");
   redirect("/sign-in");
 }
+
+export async function signInWithGoogle() {
+  let destination = "/sign-in?error=google";
+
+  try {
+    const { auth } = await client(true);
+
+    const { data, error } = await auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: callback,
+        queryParams: {
+          prompt: "select_account",
+        },
+      },
+    });
+
+    if (!error && data.url) {
+      destination = data.url;
+    }
+  } catch {
+    destination = "/sign-in?error=google";
+  }
+
+  redirect(destination);
+}

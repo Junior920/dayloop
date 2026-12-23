@@ -52,7 +52,16 @@ export default async function Account({
     .eq("role", "worker")
     .limit(1);
 
-  const name = user.user_metadata.display_name;
+  const metadata = user.user_metadata;
+
+  const name = [
+    metadata.display_name,
+    metadata.full_name,
+    metadata.name,
+  ].find(
+    (value): value is string =>
+      typeof value === "string" && value.trim().length > 0
+  )?.trim();
 
   return (
     <Access>

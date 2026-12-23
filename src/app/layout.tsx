@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./design-system.css";
 
 import { cookies } from "next/headers";
 import { ThemeProvider } from "@/components/Theme";

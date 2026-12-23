@@ -1,0 +1,99 @@
+/* DAYLOOP SHARED DESIGN SYSTEM — V1 */
+
+:root {
+  --dl-navy: #0F1B3D;
+  --dl-white: #FFFFFF;
+  --dl-pink: #FF3D8B;
+  --dl-pink-hover: #FF65A3;
+
+  --dl-surface: #FFFFFF;
+  --dl-surface-soft: #F5F7FA;
+  --dl-text: #0F1B3D;
+  --dl-muted: #526078;
+  --dl-border: #DCE2EB;
+  --dl-selection: #0F1B3D;
+  --dl-selection-text: #FFFFFF;
+
+  --dl-success: #15803D;
+  --dl-error: #B91C1C;
+  --dl-warning: #A16207;
+
+  --dl-radius-sm: 10px;
+  --dl-radius-md: 16px;
+  --dl-radius-lg: 24px;
+  --dl-transition: 180ms ease;
+}
+
+.dayloop-dark {
+  --dl-surface: #10192D;
+  --dl-surface-soft: #18243B;
+  --dl-text: #FFFFFF;
+  --dl-muted: #BBC6D8;
+  --dl-border: #35425A;
+  --dl-selection: #FFFFFF;
+  --dl-selection-text: #0F1B3D;
+
+  --dl-success: #4ADE80;
+  --dl-error: #FCA5A5;
+  --dl-warning: #FACC15;
+}
+
+.dl-ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 12px 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color var(--dl-transition),
+              border-color var(--dl-transition);
+}
+
+.dl-ui-primary {
+  background: var(--dl-pink);
+  color: var(--dl-navy);
+}
+
+.dl-ui-primary:hover:not(:disabled) {
+  background: var(--dl-pink-hover);
+}
+
+.dl-ui-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.dl-ui-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid var(--dl-border);
+  border-radius: var(--dl-radius-sm);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.dl-ui-input:focus {
+  outline: 2px solid var(--dl-selection);
+  outline-offset: 2px;
+}
+
+.dl-ui-button:focus-visible {
+  outline: 2px solid var(--dl-selection);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-ui-button,
+  .dl-ui-input {
+    transition: none;
+  }
+}
