@@ -80,7 +80,7 @@ export default function AdminPaymentTrends({ trends }: { trends: Trend[] }) {
       <p
         className="
           text-xs font-bold uppercase
-          tracking-widest text-[#b54719]
+          tracking-widest text-[#B9165D]
         "
       >
         Dayloop analytics
@@ -127,7 +127,7 @@ export default function AdminPaymentTrends({ trends }: { trends: Trend[] }) {
                 rounded-xl px-3 py-2
                 text-sm font-semibold
                 transition-colors
-                ${period === item.key ? "bg-[#ac4117] text-white" : ""}
+                ${period === item.key ? "bg-[#B9165D] text-white" : ""}
               `}
             >
               {item.label}

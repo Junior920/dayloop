@@ -377,7 +377,7 @@ export default async function Bookings({
 
                   <span
                     className="
-                  rounded-xl bg-[#a83d13]
+                  rounded-xl bg-[#B9165D]
                   px-4 py-2 text-xl
                   font-bold tabular-nums
                   text-white

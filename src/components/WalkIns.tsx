@@ -99,7 +99,7 @@ export default async function WalkIns({ shop, branches, issued }: Props) {
         mb-5 grid gap-4
         rounded-2xl
         border border-stone-400/30
-        bg-[#fffcf7] p-5
+        bg-[#F8FAFC] p-5
       "
     >
       {/* FRONT DESK HEADER */}
@@ -188,7 +188,7 @@ export default async function WalkIns({ shop, branches, issued }: Props) {
                     type="radio"
                     name="choice"
                     required
-                    className="accent-[#a83d13]"
+                    className="accent-[#B9165D]"
                     value={[
                       option.service_id,
                       option.worker_id,

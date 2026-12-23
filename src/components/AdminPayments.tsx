@@ -120,7 +120,7 @@ export default async function AdminPayments() {
         <p
           className="
           text-xs font-bold uppercase
-          tracking-widest text-[#b54719]
+          tracking-widest text-[#B9165D]
         "
         >
           Dayloop finance
@@ -168,9 +168,9 @@ export default async function AdminPayments() {
 
           <span
             className="
-            rounded-full bg-[#b54719]/10
+            rounded-full bg-[#B9165D]/10
             px-3 py-1 text-xs
-            font-bold text-[#b54719]
+            font-bold text-[#B9165D]
           "
           >
             TEST MODE

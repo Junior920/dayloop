@@ -214,8 +214,8 @@ export default async function Subscription({
         <div
           className="
       my-5 rounded-2xl
-      border border-[#b54719]/30
-      bg-[#b54719]/5 p-5
+      border border-[#B9165D]/30
+      bg-[#B9165D]/5 p-5
     "
         >
           <strong>Complimentary subscription</strong>
@@ -269,7 +269,7 @@ export default async function Subscription({
           <p
             className="
         my-4 border-l-4
-        border-[#c34e1d] pl-3
+        border-[#B9165D] pl-3
       "
           >
             {period} ·{" "}

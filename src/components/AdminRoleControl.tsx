@@ -118,7 +118,7 @@ export default function AdminRoleControl({
                 <summary
                   className={
                     "cursor-pointer font-semibold " +
-                    (revoke ? "text-red-600" : "text-[#b54719]")
+                    (revoke ? "text-red-600" : "text-[#B9165D]")
                   }
                 >
                   {title}
@@ -252,7 +252,7 @@ export default function AdminRoleControl({
                         text-white disabled:opacity-50
                       "
                       style={{
-                        backgroundColor: revoke ? "#b91c1c" : "#a83d13",
+                        backgroundColor: revoke ? "#b91c1c" : "#B9165D",
                       }}
                     >
                       {pending ? "Processing…" : title}

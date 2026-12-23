@@ -90,7 +90,7 @@ export default function LiveTeam({
       className="
         mb-5 rounded-2xl
         border border-stone-400/30
-        bg-[#fffcf7] p-5
+        bg-[#F8FAFC] p-5
       "
     >
       {/* HEADER */}

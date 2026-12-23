@@ -309,7 +309,7 @@ export default async function AdminPage({
           <span
             className="
               grid size-10 place-items-center
-              rounded-xl bg-[#a63e14]
+              rounded-xl bg-[#B9165D]
               text-xl font-bold text-white
             "
           >
@@ -352,7 +352,7 @@ export default async function AdminPage({
               className={
                 "flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition-colors " +
                 (id === section
-                  ? "bg-[#a63e14] !text-white"
+                  ? "bg-[#B9165D] !text-white"
                   : "hover:bg-stone-400/15")
               }
             >

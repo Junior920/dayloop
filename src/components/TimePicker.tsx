@@ -25,7 +25,7 @@ function style(active: boolean) {
   return (
     "shrink-0 rounded-xl border px-4 py-3 text-sm font-bold motion-safe:transition-colors " +
     (active
-      ? "border-[#a83d13] bg-[#a83d13] text-white"
+      ? "border-[#B9165D] bg-[#B9165D] text-white"
       : "border-stone-400/50 hover:border-[var(--accent)]")
   );
 }

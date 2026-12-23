@@ -35,7 +35,7 @@ export default function AdminPlanChart({ plans }: { plans: Plan[] }) {
   const total = mode === "amount" ? totalAmount : totalCount;
 
   const colours: Record<string, string> = {
-    professional: "#b54719",
+    professional: "#B9165D",
     standard: "#28766a",
     starter: "#c18b35",
     enterprise: "#6657a7",
@@ -54,7 +54,7 @@ export default function AdminPlanChart({ plans }: { plans: Plan[] }) {
       <p
         className="
           text-xs font-bold uppercase
-          tracking-widest text-[#b54719]
+          tracking-widest text-[#B9165D]
         "
       >
         Dayloop analytics
@@ -90,7 +90,7 @@ export default function AdminPlanChart({ plans }: { plans: Plan[] }) {
           onClick={() => setMode("amount")}
           className={`rounded-xl px-4 py-2 text-sm
             font-semibold transition-colors ${
-              mode === "amount" ? "bg-[#ac4117] text-white" : ""
+              mode === "amount" ? "bg-[#B9165D] text-white" : ""
             }`}
         >
           Amount
@@ -102,7 +102,7 @@ export default function AdminPlanChart({ plans }: { plans: Plan[] }) {
           onClick={() => setMode("count")}
           className={`rounded-xl px-4 py-2 text-sm
             font-semibold transition-colors ${
-              mode === "count" ? "bg-[#ac4117] text-white" : ""
+              mode === "count" ? "bg-[#B9165D] text-white" : ""
             }`}
         >
           Transactions

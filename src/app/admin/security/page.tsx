@@ -209,7 +209,7 @@ export default async function SecurityPage() {
             text-xs font-bold
             uppercase tracking-widest
           "
-          style={{ color: "#b94718" }}
+          style={{ color: "#B9165D" }}
         >
           Dayloop · Security
         </span>

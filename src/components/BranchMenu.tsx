@@ -68,7 +68,7 @@ export default async function BranchMenu({ slug, branch, service }: Props) {
   const style = (active: boolean) =>
     "rounded-2xl border p-4 transition-colors " +
     (active
-      ? "border-[#a83d13] bg-[#a83d13] text-white"
+      ? "border-[#B9165D] bg-[#B9165D] text-white"
       : "border-stone-400/50 hover:border-[var(--accent)]");
 
   return (

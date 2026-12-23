@@ -108,7 +108,7 @@ export default function Inbox({ initial, load }: Props) {
         <Bell size={18} className="inline" /> Notifications{" "}
         <span aria-live="polite">
           {!!page?.unread && (
-            <span className="rounded-full bg-[#a83d13] px-2 py-1 text-sm text-white">
+            <span className="rounded-full bg-[#B9165D] px-2 py-1 text-sm text-white">
               {page.unread} unread
             </span>
           )}

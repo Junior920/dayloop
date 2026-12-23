@@ -101,7 +101,7 @@ export default async function AdminTransactions({
       <p
         className="
           text-xs font-bold uppercase
-          tracking-widest text-[#b54719]
+          tracking-widest text-[#B9165D]
         "
       >
         Dayloop finance

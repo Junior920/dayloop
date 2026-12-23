@@ -63,17 +63,17 @@ export default async function SuspendedPage() {
           className="
             flex h-16 w-16
             items-center justify-center
-            rounded-2xl bg-[#b54719]/10
+            rounded-2xl bg-[#B9165D]/10
           "
         >
-          <ShieldAlert size={32} className="text-[#b54719]" />
+          <ShieldAlert size={32} className="text-[#B9165D]" />
         </div>
 
         <p
           className="
             mt-7 text-xs font-bold
             uppercase tracking-widest
-            text-[#b54719]
+            text-[#B9165D]
           "
         >
           Dayloop · Account access

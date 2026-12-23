@@ -21,7 +21,7 @@ export default function AdminComplimentary({
 
   return (
     <details className="mt-5 border-t border-stone-400/30 pt-5">
-      <summary className="cursor-pointer font-semibold text-[#b54719]">
+      <summary className="cursor-pointer font-semibold text-[#B9165D]">
         Grant complimentary subscription
       </summary>
 

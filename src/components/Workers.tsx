@@ -211,8 +211,8 @@ export default async function Workers({
             key={branch.id}
             className="
               mb-5 rounded-2xl
-              border border-[#e9dfcf]
-              bg-[#fffcf7] p-5
+              border border-[#E2E7F0]
+              bg-[#F8FAFC] p-5
             "
           >
             <h2 className="text-xl font-bold wrap-anywhere">{branch.name}</h2>

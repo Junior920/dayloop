@@ -23,11 +23,11 @@
   font-display: swap;
 }
 :root {
-  --cream: #f8f3e9;
-  --ink: #121210;
-  --orange: #c4511b;
-  --deep: #a83d13;
-  --sand: #e9dfcf;
+  --cream: #FFFFFF;
+  --ink: #0F1B3D;
+  --orange: #FF3D8B;
+  --deep: #B9165D;
+  --sand: #E2E7F0;
   --mono: Plex, monospace;
   --radius: 22px;
   --ease: 280ms cubic-bezier(0.22, 0.7, 0.2, 1);
@@ -48,20 +48,20 @@ body:has(dialog[open]) {
 #home {
   --bg: var(--cream);
   --fg: var(--ink);
-  --soft: #f0e7d9;
+  --soft: #F1F5F9;
   --accent: var(--deep);
-  --muted: #58544d;
+  --muted: #64748B;
   background: var(--bg);
   color: var(--fg);
   min-height: 100vh;
 }
 .dayloop-dark #home,
 #home.dark {
-  --bg: #1c1c19;
+  --bg: #10172B;
   --fg: var(--cream);
-  --soft: #292823;
-  --accent: #f0b889;
-  --muted: #d5ccbf;
+  --soft: #1E2B49;
+  --accent: #FF85B6;
+  --muted: #CBD5E1;
   color-scheme: dark;
 }
 .wrap {
@@ -128,7 +128,7 @@ a {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #d67540;
+  outline: 3px solid #FF3D8B;
   outline-offset: 4px;
 }
 .tools,
@@ -270,7 +270,7 @@ p {
 .screen {
   position: absolute;
   inset: 0;
-  background: #fffcf7;
+  background: #F8FAFC;
   border: 1.12cqw solid;
   border-radius: 6.2cqw;
   box-shadow:
@@ -390,7 +390,7 @@ p {
   right: 3%;
   bottom: 7%;
   gap: 1.8cqw;
-  background: #fffcf7;
+  background: #F8FAFC;
   border: 0.22cqw solid;
   border-radius: 2.2cqw;
   padding: 2cqw 2.6cqw;
@@ -462,8 +462,8 @@ p {
 .ink {
   background: var(--ink);
   color: var(--cream);
-  --accent: #f0b889;
-  --muted: #d5ccbf;
+  --accent: #FF85B6;
+  --muted: #CBD5E1;
 }
 .sand {
   background: var(--soft);
@@ -495,7 +495,7 @@ details,
   padding-top: 24px;
 }
 article svg {
-  color: #f0b889;
+  color: #FF85B6;
   width: 32px;
   height: 32px;
 }
@@ -796,25 +796,25 @@ progress {
 
 .owner.dark .owner-view > section,
 .owner.dark #branches {
-  background: #292823;
+  background: #1E2B49;
   border-color: #514e47;
 }
 
 /* Dark mode form controls */
 
 .owner.dark :is(input, textarea, select) {
-  background: #1c1c19;
-  color: #f8f3e9;
+  background: #10172B;
+  color: #FFFFFF;
 }
 
 /* Service prices and supporting text */
 
 .owner.dark .owner-view summary span {
-  color: #f0b889;
+  color: #FF85B6;
 }
 
 .owner.dark input::file-selector-button {
-  color: #121210;
+  color: #0F1B3D;
 }
 
 /* ========================================
@@ -823,12 +823,12 @@ progress {
 
 .dayloop-dark #home.discover article,
 .dayloop-dark #home.access section {
-  background: #262622;
+  background: #18233E;
   border-color: #514e47;
 }
 
 .dayloop-dark #home:is(.discover, .access) input {
-  background: #1c1c19;
+  background: #10172B;
   color: var(--fg);
 }
 
@@ -876,7 +876,7 @@ progress {
 /* Worker information text */
 
 .workday header p {
-  color: #e9dfcf;
+  color: #E2E7F0;
   max-width: none;
 }
 
@@ -911,6 +911,6 @@ progress {
 
 [id^="visit-"]:target {
   scroll-margin-top: 7rem;
-  outline: 3px solid var(--accent, #a83d13);
+  outline: 3px solid var(--accent, #B9165D);
   outline-offset: 4px;
 }

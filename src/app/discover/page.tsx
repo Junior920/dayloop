@@ -69,9 +69,9 @@ export default async function Discover({
             justify-between gap-2 py-3
           "
         >
-          <a href="/discover" className="logo">
+          <a href="/" className="logo">
             Dayloop
-            <span className="text-[#a83d13]">.</span>
+            <span className="text-[#B9165D]">.</span>
           </a>
 
           <div
@@ -82,7 +82,7 @@ export default async function Discover({
           >
             <ThemeButton />
 
-            <a href="/bookings">My bookings</a>
+            {user && <a href="/bookings">My bookings</a>}
 
             <a href={user ? "/account" : "/sign-in"}>
               {user ? "My account" : "Sign in"}
@@ -93,7 +93,7 @@ export default async function Discover({
                 href="/dashboard"
                 className="
                     rounded-full
-                    bg-[#a83d13]
+                    bg-[#B9165D]
                     px-4 py-3
                     font-bold text-white
                   "
@@ -170,7 +170,7 @@ export default async function Discover({
                   min-w-0 overflow-hidden
                   rounded-3xl border
                   border-black/10
-                  bg-[#fffcf7]
+                  bg-[#F8FAFC]
                   wrap-anywhere
                 "
               >

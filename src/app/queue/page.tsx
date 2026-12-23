@@ -148,7 +148,7 @@ function TicketCard({
 
   const statusStyle =
     t.status === "called"
-      ? "rounded-xl bg-[#a83d13] p-4 text-white"
+      ? "rounded-xl bg-[#B9165D] p-4 text-white"
       : "text-lg";
 
   return (
@@ -236,7 +236,7 @@ function TicketCard({
             aria-label="Scheduled time elapsed"
             className="
               mt-2 w-full
-              accent-[#a83d13]
+              accent-[#B9165D]
             "
             value={Math.min(elapsed, t.minutes)}
             max={t.minutes}

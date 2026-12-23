@@ -189,7 +189,7 @@ export default function OwnerQueue({
       className="
         rounded-2xl
         border border-stone-400/30
-        bg-[#fffcf7]
+        bg-[#F8FAFC]
         p-5
       "
     >
@@ -294,7 +294,7 @@ export default function OwnerQueue({
                 <b
                   className="
                     rounded-xl
-                    bg-[#a83d13]
+                    bg-[#B9165D]
                     px-3 py-2
                     text-xl text-white
                   "

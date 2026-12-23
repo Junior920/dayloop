@@ -15,7 +15,7 @@
   font-size: clamp(45px, 5.3vw, 85px);
 }
 .access section {
-  background: #fffcf7;
+  background: #F8FAFC;
   border: 1px solid var(--sand);
   padding: clamp(22px, 3vw, 42px);
   border-radius: var(--radius);

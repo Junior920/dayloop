@@ -53,7 +53,7 @@
 }
 
 .dlRange button[aria-pressed="true"] {
-  background: #a63e14;
+  background: #B9165D;
   color: white;
 }
 
@@ -116,7 +116,7 @@
 
 .dlKey span::before,
 .dlLine i {
-  background: #b4481a;
+  background: #B9165D;
 }
 
 .dlKey span + span::before,
@@ -221,7 +221,7 @@
 }
 
 #transactions summary::marker {
-  color: #b4481a;
+  color: #B9165D;
 }
 
 #transactions nav {
@@ -334,7 +334,7 @@
 .dlRange button:focus-visible,
 #transactions summary:focus-visible,
 #transactions a:focus-visible {
-  outline: 2px solid #b4481a;
+  outline: 2px solid #B9165D;
   outline-offset: 3px;
 }
 

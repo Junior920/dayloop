@@ -163,7 +163,7 @@ function Panel({ desk }: { desk: Desk }) {
                   <strong
                     className="
                       rounded-lg
-                      bg-[#a83d13]
+                      bg-[#B9165D]
                       p-2 text-white
                     "
                   >

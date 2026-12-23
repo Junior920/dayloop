@@ -30,7 +30,7 @@
   padding: 0 15px;
   border: 0;
   border-radius: 12px;
-  background: #a63e14;
+  background: #B9165D;
   color: white;
   font: inherit;
   font-weight: 650;
@@ -135,7 +135,7 @@ body:has(.dlDrawer[open]) {
 }
 
 .dlMetrics svg {
-  color: #b94718;
+  color: #B9165D;
   background: #d9763620;
   border-radius: 11px;
   padding: 8px;
@@ -235,7 +235,7 @@ body:has(.dlDrawer[open]) {
   [data-admin-section="businesses"]
 ) {
   --directory-border: #95837438;
-  --directory-accent: #a63e14;
+  --directory-accent: #B9165D;
 }
 
 /* DIRECTORY CONTAINER */
@@ -314,7 +314,7 @@ body:has(.dlDrawer[open]) {
   [data-admin-section="businesses"]
 ) :is(input, select, textarea):focus-visible {
   outline: none;
-  border-color: #b94718;
+  border-color: #B9165D;
   box-shadow: 0 0 0 3px #b947181c;
 }
 
@@ -437,7 +437,7 @@ article > div:first-child > span {
   [data-admin-section="users"],
   [data-admin-section="businesses"]
 ) article > details > summary::marker {
-  color: #b94718;
+  color: #B9165D;
 }
 
 /* DESKTOP SEARCH LAYOUT */

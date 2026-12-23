@@ -31,7 +31,7 @@ export default function AdminTrial({ name, end, extendAction }: Props) {
         className="
           cursor-pointer
           font-semibold
-          text-[#b94718]
+          text-[#B9165D]
         "
       >
         Extend free trial

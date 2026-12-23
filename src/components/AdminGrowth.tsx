@@ -73,7 +73,7 @@ export default async function AdminGrowth() {
       <p
         className="
           text-xs font-bold uppercase
-          tracking-widest text-[#b54719]
+          tracking-widest text-[#B9165D]
         "
       >
         Dayloop analytics
@@ -178,7 +178,7 @@ export default async function AdminGrowth() {
                   <div
                     className="
                       h-full rounded-full
-                      bg-[#b54719]
+                      bg-[#B9165D]
                     "
                     style={{
                       width: `${percentage}%`,

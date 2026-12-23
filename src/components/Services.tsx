@@ -87,7 +87,7 @@ function Editor({
         <span className="wrap-anywhere">{item?.name ?? "+ Add a service"}</span>
 
         {item && (
-          <span className="text-sm text-[#a83d13]">
+          <span className="text-sm text-[#B9165D]">
             GH₵
             {(item.price_pesewas / 100).toFixed(2)}
             {" · "}
@@ -168,11 +168,11 @@ export default function Services({
   return (
     <section
       id="services"
-      className="mt-6 rounded-3xl border border-[#e9dfcf] bg-[#fffcf7] p-6"
+      className="mt-6 rounded-3xl border border-[#E2E7F0] bg-[#F8FAFC] p-6"
     >
       <strong className="text-xl">Services &amp; pricing</strong>
 
-      <div role="status" className="text-[#a83d13]">
+      <div role="status" className="text-[#B9165D]">
         {status === "saved" && "Service saved."}
 
         {status === "duplicate" && "This branch already offers that service."}

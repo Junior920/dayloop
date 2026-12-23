@@ -108,7 +108,7 @@ export default async function PlanUsage({ shop, status, plan }: Props) {
               <div
                 className="
                   h-full rounded-full
-                  bg-[#c34e1d]
+                  bg-[#B9165D]
                 "
                 style={{
                   width: Math.min(100, (used / limit) * 100) + "%",

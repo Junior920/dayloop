@@ -352,8 +352,8 @@ export default async function Dashboard({
           id="branches"
           className="
             rounded-3xl
-            border border-[#e9dfcf]
-            bg-[#fffcf7] p-6
+            border border-[#E2E7F0]
+            bg-[#F8FAFC] p-6
           "
         >
           <strong className="text-xl">Branch directory</strong>
@@ -380,13 +380,13 @@ export default async function Dashboard({
               key={branch.id}
               className="
                 flex items-center gap-3
-                border-b border-[#e9dfcf]
+                border-b border-[#E2E7F0]
                 py-5 break-words
               "
             >
               <MapPin
                 className="
-                  shrink-0 text-[#a83d13]
+                  shrink-0 text-[#B9165D]
                 "
               />
 

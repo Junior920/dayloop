@@ -94,7 +94,7 @@ export default function OwnerPanel({
 
   const card =
     "rounded-2xl border " +
-    (dark ? "bg-[#262622] border-white/10" : "bg-[#fffcf7] border-black/10");
+    (dark ? "bg-[#18233E] border-white/10" : "bg-[#F8FAFC] border-black/10");
 
   return (
     <div
@@ -105,7 +105,7 @@ export default function OwnerPanel({
 
       <aside
         className={
-          "shrink-0 bg-[#141412] text-[#f8f3e9] transition-all " +
+          "shrink-0 bg-[#141412] text-[#FFFFFF] transition-all " +
           (mini ? "md:w-20" : "md:w-56")
         }
       >
@@ -159,7 +159,7 @@ export default function OwnerPanel({
                   text-xs md:text-sm
                   text-stone-300
                   hover:bg-white/10
-                  aria-[current=page]:bg-[#a83d13]
+                  aria-[current=page]:bg-[#B9165D]
                   aria-[current=page]:text-white
                 "
               >

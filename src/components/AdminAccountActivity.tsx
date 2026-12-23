@@ -77,7 +77,7 @@ export default async function AdminAccountActivity() {
     {
       label: "30-day sign-in rate",
       value: signInRate,
-      colour: "#b54719",
+      colour: "#B9165D",
     },
   ];
 
@@ -94,7 +94,7 @@ export default async function AdminAccountActivity() {
       <p
         className="
           text-xs font-bold uppercase
-          tracking-widest text-[#b54719]
+          tracking-widest text-[#B9165D]
         "
       >
         Dayloop accounts

@@ -315,7 +315,7 @@ function Board({ s }: { s: Shift }) {
                     <strong
                       className="
                         rounded-lg
-                        bg-[#a83d13]
+                        bg-[#B9165D]
                         p-2 text-white
                       "
                     >
