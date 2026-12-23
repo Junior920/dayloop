@@ -3869,3 +3869,572 @@
     transition: none;
   }
 }
+
+/* DAYLOOP BRAND COLOR REFINEMENT */
+
+/* Logo: navy on light surfaces */
+
+#home header .logo,
+#home header .logo svg {
+  color: #0F1B3D;
+}
+
+/* Logo: white on dark surfaces */
+
+#home.dark header .logo,
+#home.dark header .logo svg,
+#home .dl-footer .logo,
+#home .dl-footer .logo svg {
+  color: #FFFFFF;
+}
+
+/* Consistent heading typography */
+
+#home h1 em,
+#home h2 em,
+#home h3 em,
+#home h1 > span,
+#home .intro h1 em,
+#home .dl-editorial-heading h2 em,
+#home .dl-v3-business-intro h2 em,
+#home .dl-v3-onboarding-intro h2 em,
+#home .dl-v3-faq .dl-faq-heading h2 em {
+  color: inherit;
+}
+
+/* Dark sections retain white typography */
+
+#home .dl-story-heading h2 em,
+#home .dl-v3-value-heading h2 em,
+#home .dl-v3-partners-intro h2 em,
+#home .dl-cinematic-content h2 em,
+#home .dl-support-intro h2 em,
+#home .dl-v3-comparison-after h3,
+#home .dl-v3-partners-label {
+  color: #FFFFFF;
+}
+
+/* Dark-mode heading overrides */
+
+#home.dark h1 em,
+#home.dark h2 em,
+#home.dark h3 em,
+#home.dark .dl-editorial-heading h2 em,
+#home.dark .dl-v3-onboarding-intro h2 em,
+#home.dark .dl-v3-faq .dl-faq-heading h2 em {
+  color: inherit;
+}
+
+/* Product preview brand marks */
+
+#home .dl-phone-header strong span,
+#home .dl-story-app-header strong span {
+  color: inherit;
+}
+
+/* Product preview text */
+
+#home .dl-phone-ticket strong,
+#home .dl-preview-header small {
+  color: #0F1B3D;
+}
+
+#home .dl-live-feed-heading span {
+  color: #FFFFFF;
+}
+
+/* Primary conversion buttons */
+
+#home .btn.accent,
+#home .dl-v3-actions .btn.solid,
+#home .dl-v3-business-actions .btn.solid,
+#home .dl-v3-partner-button {
+  background: #FF3D8B;
+  border-color: #FF3D8B;
+  color: #0F1B3D;
+}
+
+#home .btn.accent:hover,
+#home .dl-v3-actions .btn.solid:hover,
+#home .dl-v3-business-actions .btn.solid:hover,
+#home .dl-v3-partner-button:hover {
+  background: #FF65A3;
+  border-color: #FF65A3;
+  color: #0F1B3D;
+}
+
+/* Secondary text links */
+
+#home .dl-v3-faq-contact a,
+#home .dl-v3-demo-link,
+#home .dl-v3-walkthrough {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-v3-faq-contact a,
+#home.dark .dl-v3-demo-link,
+#home.dark .dl-v3-walkthrough {
+  color: #FFFFFF;
+}
+
+/* Interactive feedback without pink typography */
+
+#home .dl-v3-demo-link:hover,
+#home .dl-v3-walkthrough:hover,
+#home .dl-v3-onboarding-help:hover,
+#home .dl-v3-faq-contact a:hover {
+  color: #0F1B3D;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+#home.dark .dl-v3-demo-link:hover,
+#home.dark .dl-v3-walkthrough:hover,
+#home.dark .dl-v3-onboarding-help:hover,
+#home.dark .dl-v3-faq-contact a:hover {
+  color: #FFFFFF;
+}
+
+/* Footer links */
+
+#home .dl-footer-column a:hover,
+#home .dl-footer-contact a:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Neutral FAQ icons */
+
+#home .dl-faq-item button svg {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-faq-item button svg {
+  color: #FFFFFF;
+}
+
+#home.dark .dl-faq-item.is-open button svg {
+  color: #0F1B3D;
+}
+
+/* Support interaction */
+
+#home .dl-help-link:hover {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-help-link:hover {
+  color: #FFFFFF;
+}
+
+/* DAYLOOP HERO LAYOUT STABILITY */
+
+#home .dl-product-hero-container {
+  min-width: 0;
+  align-self: center;
+}
+
+#home .dl-product-hero {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep the phone dimensions consistent across stages */
+
+#home .dl-product-hero .dl-phone-screen {
+  height: 440px;
+  min-height: 440px;
+  max-height: 440px;
+}
+
+#home .dl-product-hero .dl-phone-area {
+  flex-shrink: 0;
+}
+
+#home .dl-product-hero .dl-phone-content {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#home .dl-product-hero .dl-phone-header,
+#home .dl-product-hero .dl-phone-camera,
+#home .dl-product-hero .dl-phone-footer {
+  flex-shrink: 0;
+}
+
+/* Reserve space during caption transitions */
+
+#home .dl-product-hero-bottom {
+  display: grid;
+  grid-template-rows: 110px auto;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+#home .dl-product-hero-bottom > div:first-child:not(.dl-product-stage-controls) {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+#home .dl-product-stage-controls {
+  grid-row: 2;
+  grid-column: 1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Responsive stability */
+
+@media (max-width: 480px) {
+  #home .dl-product-hero .dl-phone-screen {
+    height: 450px;
+    min-height: 450px;
+    max-height: 450px;
+  }
+
+  #home .dl-product-hero-bottom {
+    grid-template-rows: 120px auto;
+  }
+}
+
+/* DAYLOOP PREMIUM NEUTRAL ICON SYSTEM */
+
+/* Business benefit icons */
+
+#home .dl-v3-benefits article > svg,
+#home .dl-v2-benefits article > svg {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-v3-benefits article > svg,
+#home.dark .dl-v2-benefits article > svg {
+  color: #FFFFFF;
+}
+
+/* Business onboarding icons */
+
+#home .dl-v3-step-icon {
+  color: #0F1B3D;
+  background: rgba(15,27,61,.045);
+  border-color: rgba(15,27,61,.10);
+}
+
+#home.dark .dl-v3-step-icon {
+  color: #FFFFFF;
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.12);
+}
+
+/* Founding business partner icons */
+
+#home .dl-v3-partner-icon {
+  color: #FFFFFF;
+  background: rgba(255,255,255,.08);
+}
+
+/* Support section icons */
+
+#home .dl-help-icon {
+  color: #0F1B3D;
+  background: rgba(15,27,61,.045);
+  border-color: rgba(15,27,61,.10);
+}
+
+#home.dark .dl-help-icon {
+  color: #FFFFFF;
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.12);
+}
+
+#home .dl-help-icon svg,
+#home .dl-help-arrow {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-help-icon svg,
+#home.dark .dl-help-arrow {
+  color: #FFFFFF;
+}
+
+/* Footer icons */
+
+#home .dl-footer-whatsapp-icon,
+#home .dl-footer-column a svg {
+  color: #FFFFFF;
+}
+
+/* FAQ icons */
+
+#home .dl-faq-icon {
+  color: #0F1B3D;
+  background: rgba(15,27,61,.05);
+}
+
+#home.dark .dl-faq-icon {
+  color: #FFFFFF;
+  background: rgba(255,255,255,.08);
+}
+
+#home .dl-faq-item button svg {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-faq-item button svg {
+  color: #FFFFFF;
+}
+
+/* Pink indicates the active interaction */
+
+#home .dl-faq-item.is-open .dl-faq-icon,
+#home.dark .dl-faq-item.is-open .dl-faq-icon {
+  background: #FF3D8B;
+  color: #0F1B3D;
+}
+
+#home .dl-faq-item.is-open .dl-faq-icon svg,
+#home.dark .dl-faq-item.is-open .dl-faq-icon svg {
+  color: #0F1B3D;
+}
+
+/* Primary action button icons */
+
+#home .btn.accent svg,
+#home .dl-v3-actions .btn.solid svg,
+#home .dl-v3-business-actions .btn.solid svg {
+  color: #0F1B3D;
+}
+
+/* Secondary interactive arrows */
+
+#home .dl-v3-walkthrough svg,
+#home .dl-v3-onboarding-help svg,
+#home .dl-v3-faq-contact svg,
+#home .dl-v3-demo-link svg {
+  color: currentColor;
+}
+
+/* DAYLOOP INTERACTIVE DEMO BRAND REFINEMENT */
+
+/* Neutral booking icons */
+
+#home .dl-booking-dialog .dl-booking-option svg,
+#home .dl-booking-dialog .dl-booking-choice > svg,
+#home .dl-booking-dialog .dl-booking-choice-icon svg {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .dl-booking-option svg,
+#home.dark .dl-booking-dialog .dl-booking-choice > svg,
+#home.dark .dl-booking-dialog .dl-booking-choice-icon svg {
+  color: #FFFFFF;
+}
+
+/* Neutral selected cards with pink borders */
+
+#home .dl-booking-dialog .dl-booking-option.selected,
+#home .dl-booking-dialog .dl-booking-choice.selected {
+  background: #F5F6F9;
+  border-color: #FF3D8B;
+}
+
+#home.dark .dl-booking-dialog .dl-booking-option.selected,
+#home.dark .dl-booking-dialog .dl-booking-choice.selected {
+  background: rgba(255,255,255,.07);
+  border-color: #FF3D8B;
+}
+
+/* Selected checkmarks */
+
+#home .dl-booking-dialog .selected > .lucide-circle-check,
+#home .dl-booking-dialog .selected > .lucide-check-circle-2 {
+  color: #B9165D;
+}
+
+#home.dark .dl-booking-dialog .selected > .lucide-circle-check,
+#home.dark .dl-booking-dialog .selected > .lucide-check-circle-2 {
+  color: #FF85B6;
+}
+
+/* Business and service icon backgrounds */
+
+#home .dl-booking-dialog .dl-booking-choice-icon {
+  background: #EEF1F6;
+  color: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .dl-booking-choice-icon {
+  background: rgba(255,255,255,.09);
+  color: #FFFFFF;
+}
+
+/* Digital ticket */
+
+#home .dl-booking-dialog .dl-demo-ticket {
+  background: #FFFFFF;
+  color: #0F1B3D;
+  border-color: #E2E8F0;
+}
+
+#home .dl-booking-dialog .dl-demo-ticket-top svg,
+#home .dl-booking-dialog .dl-demo-ticket-number,
+#home .dl-booking-dialog .dl-demo-status svg {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-ticket {
+  background: #1E293B;
+  color: #FFFFFF;
+  border-color: #334155;
+  box-shadow: none;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-ticket-top svg,
+#home.dark .dl-booking-dialog .dl-demo-ticket-number,
+#home.dark .dl-booking-dialog .dl-demo-status svg {
+  color: #FFFFFF;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-ticket-top,
+#home.dark .dl-booking-dialog .dl-demo-ticket-business span,
+#home.dark .dl-booking-dialog .dl-demo-ticket-metrics span,
+#home.dark .dl-booking-dialog .dl-demo-status {
+  color: #CBD5E1;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-ticket-business {
+  border-color: #475569;
+}
+
+/* Queue completion status */
+
+#home .dl-booking-dialog .dl-demo-status .lucide-circle-check,
+#home .dl-booking-dialog .dl-demo-status .lucide-check-circle-2 {
+  color: #15803D;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-status .lucide-circle-check,
+#home.dark .dl-booking-dialog .dl-demo-status .lucide-check-circle-2 {
+  color: #4ADE80;
+}
+
+/* Progress indicator */
+
+#home .dl-booking-dialog .dl-demo-progress > div {
+  background: #FF3D8B;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-progress {
+  background: #334155;
+}
+
+/* Primary actions */
+
+#home .dl-booking-dialog .dl-booking-primary {
+  background: #FF3D8B;
+  color: #0F1B3D;
+}
+
+#home .dl-booking-dialog .dl-booking-primary:hover {
+  background: #FF65A3;
+}
+
+#home .dl-booking-dialog .dl-booking-primary svg {
+  color: #0F1B3D;
+}
+
+/* Secondary actions */
+
+#home .dl-booking-dialog .dl-booking-back svg,
+#home .dl-booking-dialog .dl-booking-close svg {
+  color: currentColor;
+}
+
+/* DAYLOOP DEMO NAVY INTERACTION SYSTEM */
+
+/* Selected cards and hover highlights */
+
+#home .dl-booking-dialog .dl-booking-option.selected,
+#home .dl-booking-dialog .dl-booking-choice.selected,
+#home .dl-booking-dialog .dl-booking-option:hover,
+#home .dl-booking-dialog .dl-booking-choice:hover {
+  border-color: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .dl-booking-option.selected,
+#home.dark .dl-booking-dialog .dl-booking-choice.selected,
+#home.dark .dl-booking-dialog .dl-booking-option:hover,
+#home.dark .dl-booking-dialog .dl-booking-choice:hover {
+  border-color: #FFFFFF;
+}
+
+/* Selection checkmarks */
+
+#home .dl-booking-dialog .selected > .lucide-circle-check,
+#home .dl-booking-dialog .selected > .lucide-check-circle-2 {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .selected > .lucide-circle-check,
+#home.dark .dl-booking-dialog .selected > .lucide-check-circle-2 {
+  color: #FFFFFF;
+}
+
+/* Step indicators and numbers */
+
+#home .dl-booking-dialog .dl-booking-steps > div.active {
+  border-color: #0F1B3D;
+  color: #0F1B3D;
+}
+
+#home .dl-booking-dialog .dl-booking-steps .active span {
+  background: #0F1B3D;
+  color: #FFFFFF;
+}
+
+#home.dark .dl-booking-dialog .dl-booking-steps > div.active {
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+#home.dark .dl-booking-dialog .dl-booking-steps .active span {
+  background: #FFFFFF;
+  color: #0F1B3D;
+}
+
+/* Digital ticket and metric numbers */
+
+#home .dl-booking-dialog .dl-demo-ticket-number,
+#home .dl-booking-dialog .dl-demo-ticket-metrics strong {
+  color: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-ticket-number,
+#home.dark .dl-booking-dialog .dl-demo-ticket-metrics strong {
+  color: #FFFFFF;
+}
+
+/* Queue progress bar */
+
+#home .dl-booking-dialog .dl-demo-progress > div {
+  background: #0F1B3D;
+}
+
+#home.dark .dl-booking-dialog .dl-demo-progress > div {
+  background: #FFFFFF;
+}
+
+/* Keyboard focus highlights */
+
+#home .dl-booking-dialog button:focus-visible,
+#home .dl-booking-dialog select:focus-visible {
+  outline: 2px solid #0F1B3D;
+  outline-offset: 3px;
+}
+
+#home.dark .dl-booking-dialog button:focus-visible,
+#home.dark .dl-booking-dialog select:focus-visible {
+  outline-color: #FFFFFF;
+}
