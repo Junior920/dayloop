@@ -1,3 +1,4 @@
+import BookingContent from "@/components/BookingContent";
 import VerifyTestPayment from "@/components/VerifyTestPayment";
 import Subscription from "@/components/Subscription";
 import VisitSummary from "@/components/VisitSummary";
@@ -101,6 +102,10 @@ export default async function Dashboard({
   searchParams,
 }: {
   searchParams: Promise<{
+    msg?: string;
+    q?: string;
+    branch?: string;
+    status?: string;
     trial?: string;
     checkout?: string;
     reference?: string;
@@ -131,6 +136,10 @@ export default async function Dashboard({
     trial,
     checkout,
     reference,
+    msg,
+    q,
+    branch,
+    status,
     view: tab,
   } = await searchParams;
 
@@ -238,6 +247,7 @@ export default async function Dashboard({
             tab === "services" ||
             tab === "workers" ||
             tab === "subscription" ||
+            tab === "bookings" ||
             tab === "queue"
           ? tab
           : "overview";
@@ -295,6 +305,20 @@ export default async function Dashboard({
       {view === "overview" && (
         <VisitSummary shop={active.id} branches={active.branches} />
       )}
+      {/* BUSINESS APPOINTMENTS */}
+
+      {view === "bookings" && (
+        <BookingContent
+          ownerShop={active.id}
+          searchParams={Promise.resolve({
+            msg: msg ?? "",
+            q: typeof q === "string" ? q : "",
+            branch: typeof branch === "string" ? branch : "",
+status: typeof status === "string" ? status : "all",
+          })}
+        />
+      )}
+
       {/* LIVE QUEUE MANAGEMENT */}
 
       {view === "queue" && (

@@ -1,0 +1,441 @@
+﻿/* DAYLOOP BOOKINGS V1 */
+
+.dl-owner-bookings {
+  min-width: 0;
+  color: var(--dl-text);
+}
+
+.dl-owner-bookings .dl-booking-description {
+  color: var(--dl-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 6px 0 22px;
+}
+
+.dl-booking-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.dl-booking-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--dl-border);
+  border-radius: 18px;
+  background: var(--dl-surface);
+  box-shadow: 0 3px 12px rgba(15,27,61,.035);
+}
+
+.dl-booking-stat span {
+  color: var(--dl-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dl-booking-stat strong {
+  color: var(--dl-text);
+  font-size: 32px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-booking-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 24px;
+  border: 1px solid var(--dl-border);
+  border-radius: 18px;
+  background: var(--dl-surface);
+}
+
+.dl-booking-filters label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dl-booking-filters input,
+.dl-booking-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--dl-border);
+  border-radius: 12px;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  font-size: 16px;
+}
+
+.dl-booking-filters .btn {
+  min-height: 46px;
+}
+
+.dl-booking-clear {
+  font-size: 13px;
+  color: var(--dl-muted);
+  text-decoration: underline;
+}
+
+.dl-owner-bookings section,
+.dl-owner-bookings form.my-4 {
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 18px rgba(15,27,61,.04);
+}
+
+.dl-owner-bookings h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  margin-top: 26px;
+}
+
+.dl-booking-status {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 7px 12px;
+  border-radius: 30px;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.dl-booking-status[data-status="confirmed"] {
+  background: #E0ECFF;
+  color: #1D4ED8;
+}
+
+.dl-booking-status[data-status="completed"],
+.dl-booking-status[data-serving="true"] {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.dl-booking-status[data-status="cancelled"],
+.dl-booking-status[data-status="no_show"] {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.dayloop-dark .dl-booking-status[data-status="confirmed"] {
+  background: #1E3A5F;
+  color: #BFDBFE;
+}
+
+.dayloop-dark .dl-booking-status[data-status="completed"],
+.dayloop-dark .dl-booking-status[data-serving="true"] {
+  background: #153D2D;
+  color: #86EFAC;
+}
+
+.dayloop-dark .dl-booking-status[data-status="cancelled"],
+.dayloop-dark .dl-booking-status[data-status="no_show"] {
+  background: #48232D;
+  color: #FCA5A5;
+}
+
+.dl-booking-empty {
+  padding: 30px 20px;
+  text-align: center;
+  border: 1px dashed var(--dl-border);
+  border-radius: 18px;
+  color: var(--dl-muted);
+}
+
+.dl-owner-bookings [id^="visit-"] .btn {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.dl-owner-bookings [id^="visit-"] summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .dl-booking-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dl-booking-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dl-booking-stats {
+    gap: 10px;
+  }
+
+  .dl-booking-stat {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .dl-booking-stat strong {
+    font-size: 28px;
+  }
+
+  .dl-booking-filters {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .dl-owner-bookings section {
+    padding: 16px;
+  }
+
+  .dl-owner-bookings [id^="visit-"] .btn {
+    width: 100%;
+  }
+}
+
+/* CUSTOMER APPOINTMENT HISTORY REMOVAL */
+
+.dl-appointment-remove {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+
+/* DAYLOOP BOOKINGS EXPERIENCE V2 */
+
+.dl-booking-customer-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px clamp(20px, 4vw, 48px) 0;
+}
+
+.dl-booking-customer-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: 20px clamp(20px, 4vw, 48px) 100px;
+}
+
+.dl-booking-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  padding: 5px;
+  margin: 24px 0;
+  border: 1px solid var(--dl-border);
+  border-radius: 15px;
+  background: var(--dl-surface);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.dl-booking-tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  color: var(--dl-muted);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dl-booking-tabs a:hover {
+  background: var(--dl-surface-soft);
+}
+
+.dl-booking-tabs a[aria-current="page"] {
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+}
+
+.dl-booking-tabs a span {
+  color: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-booking-owner-tabs a {
+  flex: 0 0 auto;
+}
+
+.dl-booking-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dl-booking-stat-top svg {
+  color: var(--dl-muted) !important;
+  stroke: currentColor !important;
+}
+
+.dl-booking-availability {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  border: 1px solid var(--dl-border);
+  border-radius: 16px;
+  background: var(--dl-surface);
+}
+
+.dl-booking-availability-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: var(--dl-muted);
+}
+
+.dl-booking-availability-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94A3B8;
+}
+
+.dl-booking-availability-status[data-open="true"]::before {
+  background: #16A34A;
+}
+
+.dl-booking-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--dl-muted);
+  font-size: 13px;
+}
+
+.dl-booking-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 42px 20px;
+  text-align: center;
+  border: 1px solid var(--dl-border);
+  border-radius: 18px;
+  background: var(--dl-surface);
+}
+
+.dl-booking-empty-state svg {
+  color: var(--dl-muted);
+}
+
+.dl-booking-empty-state strong {
+  font-size: 17px;
+  color: var(--dl-text);
+}
+
+.dl-booking-empty-state p {
+  font-size: 14px;
+  color: var(--dl-muted);
+  margin: 0;
+}
+
+.dl-appointment-number {
+  background: var(--dl-selection) !important;
+  color: var(--dl-selection-text) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-booking-record > section {
+  position: relative;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+}
+
+.dl-booking-record .dl-appointment-remove {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.dl-booking-record .dl-booking-status {
+  justify-self: start;
+}
+
+.dl-booking-record:has(.dl-appointment-remove)
+.dl-booking-status {
+  max-width: calc(100% - 130px);
+}
+
+@media (min-width: 1024px) {
+
+  .dl-owner-bookings .dl-booking-record > section {
+    padding: 18px 22px;
+    gap: 10px;
+  }
+
+  .dl-owner-bookings .dl-booking-record {
+    margin-bottom: 12px;
+  }
+
+  .dl-owner-bookings .dl-booking-record p {
+    margin-block: 0;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .dl-booking-customer-content {
+    padding-inline: 16px;
+    padding-bottom: 120px;
+  }
+
+  .dl-booking-tabs a {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+
+  .dl-booking-filters button[type="submit"],
+  .dl-booking-availability button {
+    width: 100%;
+  }
+
+  .dl-booking-availability {
+    padding: 16px;
+  }
+
+  .dl-booking-record > section {
+    padding: 16px;
+  }
+
+  .dl-booking-stat-top svg {
+    width: 17px;
+    height: 17px;
+  }
+
+}
+

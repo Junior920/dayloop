@@ -8,23 +8,20 @@ import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
 import Credentials from "@/components/Credentials";
 import SignOut from "@/components/SignOut";
-import { ThemeButton } from "@/components/Theme";
+import CustomerHeader from "@/components/CustomerHeader";
 import { client, currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowUpRight,
   ArrowRight,
   Bell,
   CalendarDays,
   Compass,
-  House,
   Settings,
   ShieldCheck,
   Store,
   Ticket,
-  UserRound,
   BriefcaseBusiness,
   ChevronRight,
 } from "lucide-react";
@@ -60,12 +57,7 @@ export default async function Account({
 
   const db = await client();
 
-  const roles = await db
-    .from("branch_roles")
-    .select("worker_id")
-    .eq("user_id", user.id)
-    .eq("role", "worker")
-    .limit(1);
+
 
   const metadata = user.user_metadata;
 
@@ -88,94 +80,36 @@ export default async function Account({
     ? "business"
     : params.error?.startsWith("claim")
       ? "tickets"
-      : ["business", "notifications", "tickets", "settings"].includes(
+      : ["business", "notifications", "tickets", "settings", "menu"].includes(
           params.view || ""
         )
         ? params.view
         : "overview";
 
-  const navigation = [
-    { label: "Overview", icon: House, href: "/account", active: view === "overview" },
-    { label: "Explore", icon: Compass, href: "/discover", active: false },
-    { label: "Bookings", icon: CalendarDays, href: "/bookings", active: false },
-    { label: "Tickets", icon: Ticket, href: "/account?view=tickets", active: view === "tickets" },
-    { label: "Business", icon: Store, href: "/account?view=business", active: view === "business" },
-    { label: "Notifications", icon: Bell, href: "/account?view=notifications", active: view === "notifications" },
-    { label: "Settings", icon: Settings, href: "/account?view=settings", active: view === "settings" },
-  ];
 
-  const mobileNav = [
-    { label: "Home", icon: House, href: "/account", active: view === "overview" },
-    { label: "Explore", icon: Compass, href: "/discover", active: false },
-    { label: "Bookings", icon: CalendarDays, href: "/bookings", active: false },
-    { label: "Tickets", icon: Ticket, href: "/account?view=tickets", active: view === "tickets" },
-    { label: "Account", icon: UserRound, href: "/account?view=settings", active: view === "settings" },
-  ];
+
+  const roles = view === "business"
+    ? await db
+        .from("branch_roles")
+        .select("worker_id")
+        .eq("user_id", user.id)
+        .eq("role", "worker")
+        .limit(1)
+    : { data: [], error: null };
 
   return (
     <div className="dl-account">
-      <header className="dla-header">
-        <Link href="/" className="dla-brand">
-          <Image src="/icon.svg" alt="" width={36} height={36} />
-          <span>Dayloop</span>
-        </Link>
-
-        <div className="dla-header-actions">
-          <Link
-            href="/account?view=notifications"
-            className="dla-icon-button"
-            aria-label="Notifications"
-          >
-            <Bell size={21} />
-          </Link>
-
-          <ThemeButton />
-
-          <Link
-            href="/account?view=settings"
-            className="dla-avatar"
-            aria-label="Account settings"
-          >
-            {initials}
-          </Link>
-        </div>
-      </header>
+      <CustomerHeader name={name} email={user.email} />
 
       <div className="dla-layout">
-        <aside className="dla-sidebar">
-          <div className="dla-sidebar-profile">
-            <span className="dla-avatar">{initials}</span>
-            <div>
-              <strong>{name || "Dayloop member"}</strong>
-              <small>{user.email}</small>
-            </div>
-          </div>
-
-          <nav aria-label="Account navigation">
-            {navigation.map(({ label, icon: Icon, href, active }) => (
-              <Link
-                key={label}
-                href={href}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon size={20} />
-                <span>{label}</span>
-                {active && <ChevronRight size={16} />}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="dla-sidebar-footer">
-            <SignOut />
-          </div>
-        </aside>
+        
 
         <main className="dla-content">
           {params.error === "logout" && (
             <p role="alert">Could not sign out. Please try again.</p>
           )}
 
-          {view === "overview" && (
+          {view === "overview" && params.view !== "menu" && (
             <>
               <section className="dla-welcome">
                 <div>
@@ -250,6 +184,9 @@ export default async function Account({
           {view === "business" && (
             <>
               <div className="dla-page-heading">
+                <Link href="/account?view=menu" className="dla-hub-back">
+                  Back to account
+                </Link>
                 <h1>Business workspace</h1>
                 <p>Manage your businesses and professional roles.</p>
               </div>
@@ -299,6 +236,9 @@ export default async function Account({
           {view === "notifications" && (
             <>
               <div className="dla-page-heading">
+                <Link href="/account?view=menu" className="dla-hub-back">
+                  Back to account
+                </Link>
                 <h1>Notifications</h1>
                 <p>Your updates, reminders and activity.</p>
               </div>
@@ -309,9 +249,71 @@ export default async function Account({
             </>
           )}
 
-          {view === "settings" && (
+                    {params.view === "menu" && (
             <>
               <div className="dla-page-heading">
+                <h1>My account</h1>
+                <p>Manage your Dayloop experience.</p>
+              </div>
+
+              <section className="dla-panel dla-hub-profile">
+                <span className="dla-avatar">{initials}</span>
+                <div>
+                  <h2>{name || "Dayloop member"}</h2>
+                  <p>{user.email}</p>
+                </div>
+              </section>
+
+              <section className="dla-panel dla-account-menu">
+                {[
+                  {
+                    label: "Business workspace",
+                    detail: "Manage businesses and professional roles",
+                    icon: Store,
+                    href: "/account?view=business",
+                  },
+                  {
+                    label: "Notifications",
+                    detail: "Updates, reminders and activity",
+                    icon: Bell,
+                    href: "/account?view=notifications",
+                  },
+                  {
+                    label: "Profile and security",
+                    detail: "Personal information and account settings",
+                    icon: Settings,
+                    href: "/account?view=settings",
+                  },
+                ].map(({ label, detail, icon: Icon, href }) => (
+                  <Link
+                    key={label}
+                    href={href}
+                    className="dla-account-menu-item"
+                  >
+                    <span className="dla-feature-icon">
+                      <Icon size={22} />
+                    </span>
+                    <span className="dla-menu-copy">
+                      <strong>{label}</strong>
+                      <small>{detail}</small>
+                    </span>
+                    <ChevronRight size={18} />
+                  </Link>
+                ))}
+              </section>
+
+              <section className="dla-panel">
+                <SignOut />
+              </section>
+            </>
+          )}
+
+          {view === "settings" && params.view !== "menu" && (
+            <>
+              <div className="dla-page-heading">
+                <Link href="/account?view=menu" className="dla-hub-back">
+                  Back to account
+                </Link>
                 <h1>Account settings</h1>
                 <p>Manage your personal information and security.</p>
               </div>

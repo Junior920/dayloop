@@ -1,4 +1,9 @@
+import CustomerRecordCard from "@/components/CustomerRecordCard";
+import CustomerRecordDetails from "@/components/CustomerRecordDetails";
+import "@/components/customer-records.css";
+import RemoveTicket from "@/components/RemoveTicket";
 import AppNavigation from "@/components/AppNavigation";
+import CustomerHeader from "@/components/CustomerHeader";
 import FamilyNames from "@/components/FamilyNames";
 import TicketRefresh from "@/components/TicketRefresh";
 
@@ -33,12 +38,15 @@ type Ticket = {
   elapsed: number | null;
   minutes: number;
   checked_at: string;
+  ticket_day?: string;
 };
 
 type Params = {
   service?: string;
   worker?: string;
   failed?: string;
+  view?: string;
+  removed?: string;
 };
 
 type Offer = {
@@ -136,6 +144,34 @@ async function submit(form: FormData) {
   redirect("/queue");
 }
 
+// REMOVE A TERMINAL TICKET FROM CUSTOMER HISTORY
+
+async function removeTicket(form: FormData) {
+  "use server";
+
+  const id = String(form.get("ticket") ?? "");
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    redirect("/queue?view=history&failed=remove");
+  }
+
+  const db = await client(true);
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) redirect("/sign-in");
+
+  const { data, error } = await db.rpc(
+    "hide_customer_ticket",
+    { p_id: id }
+  );
+
+  if (error || data !== true) {
+    redirect("/queue?view=history&failed=remove");
+  }
+
+  redirect("/queue?view=history&removed=1");
+}
+
 // INDIVIDUAL DIGITAL TICKET
 
 function TicketCard({
@@ -184,9 +220,12 @@ function TicketCard({
 
       {/* SERVICE DETAILS */}
 
-      <p>
-        {t.summary} · {money(t.price_pesewas)}
-      </p>
+      <CustomerRecordDetails summary={t.summary} />
+
+      <div className="dl-record-price">
+        <span>Service price</span>
+        <strong>{money(t.price_pesewas)}</strong>
+      </div>
 
       {active(t) && <p className="text-sm">Updates every 15 seconds</p>}
 
@@ -364,7 +403,7 @@ function Today({
       </div>
 
       {!tickets.length && (
-        <p>No tickets today. Choose a service in Discover.</p>
+        <p>No active tickets today. Choose a service in Discover.</p>
       )}
 
       {tickets.map((ticket) => (
@@ -384,10 +423,53 @@ function Today({
   );
 }
 
+// CUSTOMER TICKET HISTORY
+
+function TicketHistory({ tickets }: { tickets: Ticket[] }) {
+  if (!tickets.length) {
+    return (
+      <div className="dl-ticket-empty">
+        <strong>No past tickets</strong>
+        <p>Completed, cancelled and missed tickets will appear here.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="dl-ticket-history">
+      {tickets.map((ticket) => (
+        <CustomerRecordCard
+          key={ticket.id}
+          id={ticket.id}
+          kind="queue"
+          status={ticket.status}
+          summary={ticket.summary}
+          customerName={ticket.customer_name}
+          date={
+            ticket.ticket_day
+              ? new Date(ticket.ticket_day + "T12:00:00Z")
+                  .toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "Africa/Accra",
+                  })
+              : ""
+          }
+          ticket={code(ticket.ticket_no)}
+          price={money(ticket.price_pesewas)}
+          action={removeTicket}
+        />
+      ))}
+    </div>
+  );
+}
+
 // CUSTOMER ERROR MESSAGES
 
 const errors = new Map(
   Object.entries({
+    remove: "Unable to remove this ticket. Refresh your history and try again.",
     paused: "This business is temporarily unable to accept new queue entries.",
     duplicate:
       "Repeated name or active ticket for that name. No new tickets added.",
@@ -400,12 +482,20 @@ const errors = new Map(
 
 // RETRIEVE QUEUE INFORMATION
 
-async function queueContent({ service, worker }: Readonly<Params>) {
+async function queueContent({ service, worker, view }: Readonly<Params>) {
   const db = await client();
 
   // RETRIEVE ALL FAMILY TICKETS
 
   if (!service) {
+    if (view === "history") {
+      const { data, error } = await db.rpc("customer_ticket_history");
+
+      if (error) return <LoadError />;
+
+      return <TicketHistory tickets={data ?? []} />;
+    }
+
     const { data, error } = await db.rpc("family_progress");
 
     if (error) {
@@ -414,7 +504,7 @@ async function queueContent({ service, worker }: Readonly<Params>) {
 
     const tickets: Ticket[] = data ?? [];
 
-    return <Today tickets={tickets} />;
+    return <Today tickets={tickets.filter(active)} />;
   }
 
   if (!worker) {
@@ -453,9 +543,9 @@ export default async function Queue({
 }: Readonly<{
   searchParams: Promise<Params>;
 }>) {
-  if (!(await currentUser())) {
-    redirect("/sign-in");
-  }
+  const user = await currentUser();
+
+  if (!user) redirect("/sign-in");
 
   const params = await searchParams;
 
@@ -463,26 +553,63 @@ export default async function Queue({
 
   return (
     <div id="home" className="discover dl-customer-page">
-      <main className="mx-auto max-w-lg p-5">
-        <a href="/account" className="dl-return-link">Back to account</a>
-        <Link href="/discover">← Discover</Link>
+      <CustomerHeader
+        name={[
+          user.user_metadata.display_name,
+          user.user_metadata.full_name,
+          user.user_metadata.name,
+        ].find(
+          (value): value is string =>
+            typeof value === "string" && value.trim().length > 0
+        )}
+        email={user.email}
+      />
+      <main className="dl-customer-records dl-queue-content">
+        {params.service && (
+          <Link href="/discover" className="dl-return-link">
+            Back to Explore
+          </Link>
+        )}
 
-        <section
-          className="
-            mt-6 grid gap-4
-            rounded-3xl
-            bg-[var(--soft)]
-            p-6 wrap-anywhere
-          "
-        >
+        <section className={params.service ? "dl-queue-join-panel" : "dl-queue-records-panel"}>
           <h1
             style={{
               fontSize: 26,
               letterSpacing: "-0.03em",
             }}
           >
-            Live queue
+            {params.service ? "Join queue" : "My tickets"}
           </h1>
+
+          {!params.service && (
+            <>
+              <p className="dl-ticket-description">
+                Track your turn and manage your ticket history.
+              </p>
+
+              <nav className="dl-ticket-tabs" aria-label="Ticket history">
+                <Link
+                  href="/queue"
+                  aria-current={params.view !== "history" ? "page" : undefined}
+                >
+                  Active tickets
+                </Link>
+
+                <Link
+                  href="/queue?view=history"
+                  aria-current={params.view === "history" ? "page" : undefined}
+                >
+                  Past tickets
+                </Link>
+              </nav>
+            </>
+          )}
+
+          {params.view === "history" && params.removed === "1" && (
+            <p className="dl-ticket-success" role="status">
+              Ticket removed from your history.
+            </p>
+          )}
 
           {params.failed && (
             <p role="alert">

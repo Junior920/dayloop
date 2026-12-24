@@ -1,3 +1,4 @@
+import { Store, MapPin, ArrowUpRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/auth";
 
@@ -16,22 +17,29 @@ async function register(form: FormData) {
   });
 
   if (error?.code === "23505") {
-    redirect("/account?shop=duplicate");
+    redirect("/account?view=business&shop=duplicate");
   }
 
   if (error) {
-    redirect("/account?shop=failed");
+    redirect("/account?view=business&shop=failed");
   }
 
-  redirect("/account?shop=saved");
+  redirect("/account?view=business&shop=saved");
 }
 
 export default async function Businesses({ status }: { status?: string }) {
   const db = await client();
 
+  const { data: { user } } = await db.auth.getUser();
+
+  if (!user) {
+    redirect("/sign-in");
+  }
+
   const { data, error } = await db
     .from("businesses")
     .select("id, name, branches(name)")
+    .eq("owner_id", user.id)
     .order("created_at");
 
   if (error) {
@@ -42,21 +50,43 @@ export default async function Businesses({ status }: { status?: string }) {
     <div>
       <h3>My businesses</h3>
 
-      {data.length > 0 && (
-        <a className="btn solid" href="/dashboard">
-          Open dashboard →
-        </a>
-      )}
+      <div className="dla-business-list">
+        {data.map((shop) => (
+          <article key={shop.id} className="dla-business-item">
+            <div className="dla-business-identity">
+              <span className="dla-business-symbol">
+                <Store size={24} />
+              </span>
+              <div>
+                <strong>{shop.name}</strong>
+                <small>
+                  {shop.branches.length}{" "}
+                  {shop.branches.length === 1 ? "branch" : "branches"}
+                </small>
+              </div>
+            </div>
 
-      {data.map((shop) => (
-        <p key={shop.id}>
-          <strong>{shop.name}</strong>
-          {" · "}
-          {shop.branches.map((b) => b.name).join(", ")}
-        </p>
-      ))}
+            <p className="dla-business-location">
+              <MapPin size={16} />
+              {shop.branches.map((b) => b.name).join(", ")}
+            </p>
 
-      {status === "saved" && (
+            <a
+              className="dla-business-open"
+              href={"/dashboard?shop=" + encodeURIComponent(shop.id)}
+            >
+              Open dashboard
+              <ArrowUpRight size={18} />
+            </a>
+          </article>
+        ))}
+
+        {!data.length && (
+          <p>You haven&apos;t registered a business yet.</p>
+        )}
+      </div>
+
+{status === "saved" && (
         <p role="status">Business and first branch saved.</p>
       )}
 

@@ -95,7 +95,7 @@ export default async function Profile({
   const field = "block w-full mt-1 rounded-xl border border-stone-400 p-3";
 
   return (
-    <section className="mb-6 overflow-hidden rounded-3xl bg-[#F8FAFC] border border-[#E2E7F0]">
+    <section className="dl-business-profile mb-6 overflow-hidden rounded-3xl">
       <div className="relative h-48 sm:h-56 lg:h-64 bg-[#0F1B3D]">
         {cover && (
           <Image unoptimized fill src={cover} alt="" className="object-cover" />
@@ -105,7 +105,7 @@ export default async function Profile({
           Business profile
         </span>
 
-        <div className="absolute left-6 -bottom-8 size-20 rounded-2xl border-4 border-[#F8FAFC] bg-[#B9165D] text-white grid place-items-center text-3xl overflow-hidden">
+        <div className="absolute left-6 -bottom-8 size-20 rounded-2xl border-4 border-[#F8FAFC] bg-[#0F1B3D] text-white grid place-items-center text-3xl overflow-hidden">
           {logo ? (
             <Image
               unoptimized

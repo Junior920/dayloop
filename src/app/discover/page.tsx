@@ -1,4 +1,6 @@
+import Link from "next/link";
 import AppNavigation from "@/components/AppNavigation";
+import CustomerHeader from "@/components/CustomerHeader";
 import BranchMenu from "@/components/BranchMenu";
 import { ThemeButton } from "@/components/Theme";
 import Image from "next/image";
@@ -34,21 +36,20 @@ export default async function Discover({
 
   const db = await client();
 
-  const user = (await db.auth.getUser()).data.user;
+  const query = db
+    .from("directory")
+    .select(
+      "id,public_slug,name,category,description,locations,offerings"
+    )
+    .order("name");
 
-  const owned = user
-    ? (
-        await db
-          .from("businesses")
-          .select("id")
-          .eq("owner_id", user.id)
-          .limit(1)
-      ).data
-    : null;
+  const [authResult, directoryResult] = await Promise.all([
+    db.auth.getUser(),
+    slug ? query.eq("public_slug", slug) : query,
+  ]);
 
-  const query = db.from("directory").select("*").order("name");
-
-  const { data, error } = await (slug ? query.eq("public_slug", slug) : query);
+  const user = authResult.data.user;
+  const { data, error } = directoryResult;
 
   const shops = ((data ?? []) as Listing[]).filter(
     (shop) =>
@@ -59,59 +60,64 @@ export default async function Discover({
         .includes(q),
   );
 
+  const covers = new Map<string, string>();
+
+  if (!error && shops.length) {
+    const paths = shops.map(
+      (shop) => shop.id + "/cover.webp"
+    );
+
+    const { data: signedCovers } = await db.storage
+      .from("shop-images")
+      .createSignedUrls(paths, 300);
+
+    for (const cover of signedCovers ?? []) {
+      if (cover.path && cover.signedUrl && !cover.error) {
+        covers.set(cover.path, cover.signedUrl);
+      }
+    }
+  }
+
   return (
     <div id="home" className="discover dl-explore-page">
+      {user && (
+        <CustomerHeader
+          name={[
+            user.user_metadata.display_name,
+            user.user_metadata.full_name,
+            user.user_metadata.name,
+          ].find(
+            (value): value is string =>
+              typeof value === "string" && value.trim().length > 0
+          )}
+          email={user.email}
+        />
+      )}
       <main className="mx-auto max-w-6xl px-5 py-7">
         {/* NAVIGATION */}
 
-        <header
-          className="
-            flex flex-wrap items-center
-            justify-between gap-2 py-3
-          "
-        >
-          <a href="/" className="logo">
-            Dayloop
-            <span className="text-[#B9165D]">.</span>
-          </a>
+        {!user && (
+          <header className="flex items-center justify-between gap-3 py-3">
+            <Link href="/" className="dl-customer-header-brand">
+              <Image src="/icon.svg" alt="" width={34} height={34} />
+              <span>Dayloop</span>
+            </Link>
 
-          <div
-            className="
-              flex flex-wrap items-center
-              gap-3 text-sm
-            "
-          >
-            <ThemeButton />
-
-            {user && <a href="/bookings">My bookings</a>}
-
-            <a href={user ? "/account" : "/sign-in"}>
-              {user ? "My account" : "Sign in"}
-            </a>
-
-            {user && (owned == null || owned.length > 0) && (
-              <a
-                href="/dashboard"
-                className="
-                    rounded-full
-                    bg-[#B9165D]
-                    px-4 py-3
-                    font-bold text-white
-                  "
-              >
-                Business mode
-              </a>
-            )}
-          </div>
-        </header>
-        {user && <a href="/account" className="dl-return-link">Back to account</a>}
+            <div className="flex items-center gap-3">
+              <ThemeButton />
+              <Link href="/sign-in" className="btn accent">
+                Sign in
+              </Link>
+            </div>
+          </header>
+        )}
 
         {/* SEARCH AND DISCOVERY */}
 
         {slug ? (
-          <a className="my-7 inline-block underline" href="/discover">
+          <Link className="my-7 inline-block underline" href="/discover">
             ← All businesses
-          </a>
+          </Link>
         ) : (
           <>
             <h1
@@ -119,7 +125,7 @@ export default async function Discover({
                 fontSize: "clamp(36px,5vw,68px)",
               }}
             >
-              Find a <em>service.</em>
+              Find a service
             </h1>
 
             <form className="mb-7 flex flex-wrap gap-3" action="/discover">
@@ -160,10 +166,8 @@ export default async function Discover({
         {/* BUSINESS DIRECTORY */}
 
         <div className={slug ? "" : "grid gap-5 md:grid-cols-2"}>
-          {shops.map(async (shop) => {
-            const { data: cover } = await db.storage
-              .from("shop-images")
-              .createSignedUrl(shop.id + "/cover.webp", 300);
+          {shops.map((shop) => {
+            const coverUrl = covers.get(shop.id + "/cover.webp");
 
             return (
               <article
@@ -178,12 +182,12 @@ export default async function Discover({
               >
                 {/* BUSINESS COVER */}
 
-                {cover?.signedUrl && (
+                {coverUrl && (
                   <div className="relative aspect-[3/1]">
                     <Image
                       unoptimized
                       fill
-                      src={cover.signedUrl}
+                      src={coverUrl}
                       alt=""
                       className="object-cover"
                     />
@@ -214,12 +218,12 @@ export default async function Discover({
                       service={params.service}
                     />
                   ) : (
-                    <a
+                    <Link
                       className="btn accent"
                       href={"/discover?shop=" + shop.public_slug}
                     >
                       View profile →
-                    </a>
+                    </Link>
                   )}
                 </div>
               </article>

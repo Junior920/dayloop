@@ -1,4 +1,8 @@
 "use client";
+import { CalendarDays } from "lucide-react";
+
+import "./business-settings.css";
+import OwnerMobileNavigation from "./OwnerMobileNavigation";
 import { CreditCard } from "lucide-react";
 import { Ticket } from "lucide-react";
 import { useTheme } from "@/components/Theme";
@@ -24,7 +28,8 @@ import {
 
 const tabs = [
   ["overview", "Overview", LayoutDashboard],
-  ["profile", "Profile", Store],
+  ["bookings", "Bookings", CalendarDays],
+  ["profile", "Settings", Store],
   ["branches", "Branches", MapPin],
   ["services", "Services", Scissors],
   ["workers", "Workers", UsersRound],
@@ -99,7 +104,7 @@ export default function OwnerPanel({
   return (
     <div
       id="home"
-      className={"owner flex flex-col md:flex-row " + (dark ? "dark" : "")}
+      className={"owner dl-owner flex flex-col md:flex-row " + (dark ? "dark" : "")}
     >
       {/* SIDEBAR */}
 
@@ -225,7 +230,7 @@ export default function OwnerPanel({
                 padding: 8,
               }}
               onChange={(event) =>
-                router.push("/dashboard?shop=" + event.target.value)
+                router.push("/dashboard?shop=" + encodeURIComponent(event.target.value) + "&view=" + view)
               }
             >
               {shops.map((business) => (
@@ -410,7 +415,7 @@ export default function OwnerPanel({
                     "
                   >
                     <a
-                      href="/bookings?owner=1"
+                      href={url("bookings")}
                       className="
                         flex items-center gap-2
                         rounded-full bg-white/15
@@ -558,6 +563,7 @@ export default function OwnerPanel({
           {children}
         </div>
       </main>
+      <OwnerMobileNavigation shop={shop.id} view={view} />
     </div>
   );
 }

@@ -1,0 +1,278 @@
+﻿/* DAYLOOP UNIFIED LIQUID GLASS NAVIGATION */
+
+:root {
+  --dl-glass-bg: rgba(248, 250, 255, .94);
+  --dl-glass-border: rgba(255, 255, 255, .95);
+  --dl-glass-active: #0F1B3D;
+  --dl-glass-active-text: #FFFFFF;
+  --dl-glass-idle: #526078;
+  --dl-glass-shadow: rgba(15, 27, 61, .17);
+  --dl-glass-reflection: rgba(255, 255, 255, .85);
+}
+
+.dayloop-dark {
+  --dl-glass-bg: rgba(20, 30, 51, .94);
+  --dl-glass-border: rgba(255, 255, 255, .16);
+  --dl-glass-active: #FFFFFF;
+  --dl-glass-active-text: #0F1B3D;
+  --dl-glass-idle: #BBC6D8;
+  --dl-glass-shadow: rgba(0, 0, 0, .38);
+  --dl-glass-reflection: rgba(255, 255, 255, .14);
+}
+
+/* SHARED DOCK */
+
+nav.dl-glass-nav,
+nav.dl-owner-dock {
+  isolation: isolate;
+  box-sizing: border-box;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  padding: 5px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  border-radius: 30px;
+  border: 1px solid var(--dl-glass-border);
+  background: var(--dl-glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    0 10px 32px var(--dl-glass-shadow),
+    inset 0 1px 1px var(--dl-glass-reflection);
+}
+
+/* CUSTOMER SLIDING INDICATOR */
+
+nav.dl-glass-nav .dl-glass-indicator {
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 5);
+  border-radius: 24px;
+  background: var(--dl-glass-active);
+  border: 0;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.16);
+  transition: transform 340ms cubic-bezier(.22,.8,.25,1);
+  pointer-events: none;
+}
+
+/* OWNER SLIDING INDICATOR */
+
+nav.dl-owner-dock {
+  --dl-active-tab: 0;
+}
+
+nav.dl-owner-dock::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 5);
+  border-radius: 24px;
+  background: var(--dl-glass-active);
+  transform: translateX(calc(var(--dl-active-tab) * 100%));
+  transition: transform 340ms cubic-bezier(.22,.8,.25,1);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.16);
+  pointer-events: none;
+  z-index: 0;
+}
+
+nav.dl-owner-dock:has(> a:nth-child(1)[aria-current="page"]) {
+  --dl-active-tab: 0;
+}
+
+nav.dl-owner-dock:has(> a:nth-child(2)[aria-current="page"]) {
+  --dl-active-tab: 1;
+}
+
+nav.dl-owner-dock:has(> a:nth-child(3)[aria-current="page"]) {
+  --dl-active-tab: 2;
+}
+
+nav.dl-owner-dock:has(> a:nth-child(4)[aria-current="page"]) {
+  --dl-active-tab: 3;
+}
+
+nav.dl-owner-dock:has(> button[data-active="true"]) {
+  --dl-active-tab: 4;
+}
+
+/* SHARED ICONS AND LABELS */
+
+nav.dl-glass-nav > a,
+nav.dl-owner-dock > a,
+nav.dl-owner-dock > button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 54px;
+  gap: 4px;
+  padding: 5px 0;
+  border-radius: 24px;
+  background: transparent;
+  color: var(--dl-glass-idle);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 200ms, transform 200ms;
+  -webkit-tap-highlight-color: transparent;
+}
+
+nav.dl-glass-nav > a svg,
+nav.dl-owner-dock > a svg,
+nav.dl-owner-dock > button svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transition: transform 260ms cubic-bezier(.22,.8,.25,1);
+}
+
+nav.dl-glass-nav > a[aria-current="page"],
+nav.dl-owner-dock > a[aria-current="page"],
+nav.dl-owner-dock > button[data-active="true"],
+.dayloop-dark nav.dl-owner-dock > a[aria-current="page"],
+.dayloop-dark nav.dl-owner-dock > button[data-active="true"] {
+  background: transparent;
+  color: var(--dl-glass-active-text);
+  font-weight: 750;
+}
+
+/* MORE MENU TAKES PRIORITY WHEN OPEN */
+
+nav.dl-owner-dock:has(> button[aria-expanded="true"])
+  > a[aria-current="page"] {
+  color: var(--dl-glass-idle);
+  font-weight: 600;
+}
+
+nav.dl-glass-nav > a[aria-current="page"] svg,
+nav.dl-owner-dock > a[aria-current="page"] svg,
+nav.dl-owner-dock > button[data-active="true"] svg {
+  transform: translateY(-1px) scale(1.06);
+}
+
+nav.dl-glass-nav > a:active,
+nav.dl-owner-dock > a:active,
+nav.dl-owner-dock > button:active {
+  transform: scale(.93);
+}
+
+/* MATCHING FROSTED MORE MENU */
+
+dialog.dl-owner-sheet {
+  background: var(--dl-glass-bg);
+  border: 1px solid var(--dl-glass-border);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  box-shadow: 0 -12px 40px var(--dl-glass-shadow);
+}
+
+dialog.dl-owner-sheet::backdrop {
+  background: rgba(5, 12, 27, .42);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+/* SMALL MOBILE SCREENS */
+
+@media (max-width: 360px) {
+  nav.dl-glass-nav,
+  nav.dl-owner-dock {
+    width: calc(100% - 16px);
+  }
+
+  nav.dl-glass-nav > a,
+  nav.dl-owner-dock > a,
+  nav.dl-owner-dock > button {
+    font-size: 9px;
+  }
+
+  nav.dl-glass-nav > a svg,
+  nav.dl-owner-dock > a svg,
+  nav.dl-owner-dock > button svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  nav.dl-glass-nav *,
+  nav.dl-owner-dock *,
+  nav.dl-owner-dock::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  nav.dl-glass-nav,
+  nav.dl-owner-dock,
+  dialog.dl-owner-sheet {
+    background: var(--dl-surface);
+  }
+}
+
+/* DAYLOOP GLASS NAVIGATION CONTRAST FIX */
+
+nav.dl-glass-nav .dl-glass-indicator,
+nav.dl-owner-dock::before {
+  z-index: 0 !important;
+  pointer-events: none;
+}
+
+nav.dl-glass-nav a,
+nav.dl-owner-dock a,
+nav.dl-owner-dock button {
+  position: relative;
+  z-index: 2 !important;
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 56px;
+}
+
+nav.dl-glass-nav a[aria-current="page"],
+nav.dl-owner-dock a[aria-current="page"],
+nav.dl-owner-dock button[data-active="true"] {
+  color: var(--dl-glass-active-text) !important;
+  background: transparent !important;
+  opacity: 1 !important;
+}
+
+nav.dl-glass-nav a[aria-current="page"] *,
+nav.dl-owner-dock a[aria-current="page"] *,
+nav.dl-owner-dock button[data-active="true"] * {
+  color: inherit !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+nav.dl-glass-nav a svg,
+nav.dl-owner-dock a svg,
+nav.dl-owner-dock button svg {
+  stroke: currentColor !important;
+  width: 22px;
+  height: 22px;
+}
+
+nav.dl-owner-dock:has(button[aria-expanded="true"])
+a[aria-current="page"] {
+  color: var(--dl-glass-idle) !important;
+}
+
+@media (max-width: 360px) {
+  nav.dl-glass-nav a,
+  nav.dl-owner-dock a,
+  nav.dl-owner-dock button {
+    font-size: 10px;
+  }
+}
+

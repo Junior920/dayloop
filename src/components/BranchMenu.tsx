@@ -28,7 +28,7 @@ export default async function BranchMenu({ slug, branch, service }: Props) {
 
   const { data, error } = await db
     .from("branch_menu")
-    .select("*")
+    .select("branch_id,branch_name,service_id,service_name,minutes,price_pesewas")
     .eq("public_slug", slug)
     .order("branch_name")
     .order("service_name");

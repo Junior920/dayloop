@@ -56,7 +56,7 @@ export default async function Publish({
   return (
     <section
       className="
-        mb-5 rounded-2xl
+        dl-business-publish mb-5 rounded-2xl
         border border-stone-400/30
         bg-[#F8FAFC] p-5
       "

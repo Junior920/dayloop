@@ -1,0 +1,213 @@
+﻿/* DAYLOOP OWNER MOBILE NAVIGATION */
+
+nav.dl-owner-dock {
+  display: none;
+}
+
+dialog.dl-owner-sheet:not([open]) {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .dl-owner > aside > div > .grid {
+    display: none;
+  }
+
+  .dl-owner > aside {
+    border-radius: 0;
+  }
+
+  .dl-owner > aside > div {
+    padding: 8px 16px;
+  }
+
+  .dl-owner > aside .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 21px;
+    font-weight: 750;
+  }
+
+  .dl-owner > aside .logo img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .dl-owner > main {
+    padding-bottom: calc(115px + env(safe-area-inset-bottom, 0px));
+  }
+
+  nav.dl-owner-dock {
+    position: fixed;
+    z-index: 70;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: calc(100% - 24px);
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 5px;
+    gap: 2px;
+    border: 1px solid var(--dl-border);
+    border-radius: 27px;
+    background: var(--dl-surface);
+    box-shadow: 0 8px 30px rgba(15,27,61,.18);
+  }
+
+  nav.dl-owner-dock > a,
+  nav.dl-owner-dock > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 54px;
+    gap: 4px;
+    margin: 0;
+    padding: 5px 0;
+    border: 0;
+    border-radius: 21px;
+    background: transparent;
+    color: var(--dl-muted);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 180ms, transform 180ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  nav.dl-owner-dock > a[aria-current="page"],
+  nav.dl-owner-dock > button[data-active="true"] {
+    background: var(--dl-selection);
+    color: var(--dl-selection-ink, #FFFFFF);
+  }
+
+  .dayloop-dark nav.dl-owner-dock > a[aria-current="page"],
+  .dayloop-dark nav.dl-owner-dock > button[data-active="true"] {
+    background: #FFFFFF;
+    color: #0F1B3D;
+  }
+
+  nav.dl-owner-dock > a:active,
+  nav.dl-owner-dock > button:active {
+    transform: scale(.94);
+  }
+
+  nav.dl-owner-dock :focus-visible {
+    outline: 2px solid var(--dl-text);
+    outline-offset: -3px;
+  }
+
+  dialog.dl-owner-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 480px;
+    max-height: 85dvh;
+    margin: 0 auto;
+    padding: 0;
+    overflow-y: auto;
+    box-sizing: border-box;
+    border: 1px solid var(--dl-border);
+    border-radius: 28px 28px 0 0;
+    background: var(--dl-surface);
+    color: var(--dl-text);
+  }
+
+  dialog.dl-owner-sheet[open] {
+    animation: dl-owner-sheet-enter 240ms ease-out both;
+  }
+
+  dialog.dl-owner-sheet::backdrop {
+    background: rgba(5,12,27,.48);
+    backdrop-filter: blur(4px);
+  }
+
+  .dl-owner-sheet-content {
+    padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dl-owner-sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 14px;
+    border-radius: 8px;
+    background: var(--dl-border);
+  }
+
+  .dl-owner-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .dl-owner-sheet-header strong {
+    font-size: 19px;
+    letter-spacing: -.025em;
+  }
+
+  .dl-owner-sheet-header button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--dl-border);
+    border-radius: 50%;
+    background: var(--dl-surface-soft);
+    color: var(--dl-text);
+  }
+
+  .dl-owner-sheet-content > a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--dl-border);
+    color: var(--dl-text);
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .dl-owner-sheet-content > a span {
+    flex: 1;
+  }
+
+  .dl-owner-sheet-content > a svg {
+    flex-shrink: 0;
+  }
+}
+
+@keyframes dl-owner-sheet-enter {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (max-width: 360px) {
+  nav.dl-owner-dock {
+    width: calc(100% - 16px);
+  }
+
+  nav.dl-owner-dock > a,
+  nav.dl-owner-dock > button {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav.dl-owner-dock > a,
+  nav.dl-owner-dock > button {
+    transition: none;
+  }
+
+  dialog.dl-owner-sheet[open] {
+    animation: none;
+  }
+}

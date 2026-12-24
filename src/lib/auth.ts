@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -21,8 +22,8 @@ export async function client(writable = false) {
     },
   });
 }
-export async function currentUser() {
+export const currentUser = cache(async () => {
   if (!url || !key) return null;
   const supabase = await client();
   return (await supabase.auth.getUser()).data.user;
-}
+});

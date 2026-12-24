@@ -1019,3 +1019,111 @@
     animation: none !important;
   }
 }
+/* DAYLOOP AUTH MOBILE AND AUTOFILL POLISH */
+
+.dl-auth {
+  --dl-input-bg: #FFFFFF;
+  --dl-input-text: #0F1B3D;
+  --dl-eye-color: #526078;
+}
+
+.dayloop-dark .dl-auth {
+  --dl-input-bg: #18243B;
+  --dl-input-text: #FFFFFF;
+  --dl-eye-color: #CBD5E1;
+  color-scheme: dark;
+}
+
+.dl-auth .dl-auth-form-area input:-webkit-autofill,
+.dl-auth .dl-auth-form-area input:-webkit-autofill:hover,
+.dl-auth .dl-auth-form-area input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--dl-input-bg) inset !important;
+  -webkit-text-fill-color: var(--dl-input-text) !important;
+  caret-color: var(--dl-input-text);
+}
+
+.dl-auth .dl-password-icon {
+  color: var(--dl-eye-color);
+}
+
+.dl-auth .dl-password-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+
+.dl-auth button:has(.dl-password-icon) {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--dl-eye-color);
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .dl-auth button:has(.dl-password-icon):hover {
+    background: var(--dl-surface-soft);
+    color: var(--dl-text);
+  }
+}
+
+@media (max-width: 600px) {
+  .dl-auth-brand {
+    padding: 18px 20px;
+  }
+
+  .dl-auth-brand-content {
+    display: none;
+  }
+
+  .dl-auth-main {
+    padding: 12px 20px 24px;
+    min-width: 0;
+  }
+
+  .dl-auth-form-area {
+    width: 100%;
+    max-width: 440px;
+    padding: 20px 0;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+
+  .dl-auth-heading {
+    margin: 24px 0 20px;
+  }
+
+  .dl-auth-heading h2 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+
+  .dl-auth-form-area input:not([type="radio"]):not([type="hidden"]),
+  .dl-auth-form-area select {
+    font-size: 16px;
+    min-height: 50px;
+    box-sizing: border-box;
+  }
+
+  .dl-google-button {
+    min-height: 50px;
+  }
+
+  .dl-auth-divider {
+    margin: 16px 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .dl-auth-main {
+    padding-inline: 16px;
+  }
+
+  .dl-profile-options {
+    grid-template-columns: 1fr;
+  }
+
+  .dl-profile-card {
+    min-height: 110px;
+  }
+}

@@ -1,0 +1,286 @@
+﻿/* DAYLOOP SHARED CUSTOMER HEADER */
+
+.dl-customer-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  border-bottom: 1px solid var(--dl-border);
+}
+
+.dl-customer-header-inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 20px;
+  width: 100%;
+}
+
+.dl-customer-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--dl-text) !important;
+  text-decoration: none !important;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+
+.dl-customer-header-brand img {
+  flex-shrink: 0;
+  border-radius: 9px;
+}
+
+.dl-customer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.dl-customer-header-icon,
+.dl-customer-header-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  text-decoration: none !important;
+}
+
+.dl-customer-header-icon {
+  border: 1px solid var(--dl-border);
+  color: var(--dl-text) !important;
+  background: var(--dl-surface);
+}
+
+.dl-customer-header-icon svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+.dl-customer-header-avatar {
+  background: var(--dl-selection);
+  color: var(--dl-selection-text) !important;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.dl-customer-header-icon:hover {
+  background: var(--dl-surface-soft);
+}
+
+.dl-customer-header a:focus-visible {
+  outline: 2px solid var(--dl-text);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  .dl-customer-header-brand {
+    display: none;
+  }
+
+  .dl-customer-header-inner {
+    justify-content: flex-end;
+    padding-inline: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .dl-customer-header-inner {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+
+  .dl-customer-header-brand {
+    font-size: 20px;
+  }
+
+  .dl-customer-header-actions {
+    gap: 6px;
+  }
+}
+
+/* UNIFIED CUSTOMER EXPERIENCE */
+
+.dl-account,
+.dl-customer-page,
+.dl-explore-page {
+  font-family: Manrope, Arial, sans-serif;
+}
+
+.dl-customer-header {
+  font-family: Manrope, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.dl-customer-header-actions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--dl-border);
+  border-radius: 50%;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+}
+
+.dl-customer-header-actions button svg {
+  color: inherit;
+  stroke: currentColor;
+}
+
+.dl-customer-header-avatar {
+  background: var(--dl-selection, #0F1B3D);
+  color: var(--dl-selection-text, #FFFFFF) !important;
+}
+
+.dl-account .dla-menu-copy small,
+.dl-account .dla-quick-card small,
+.dl-explore-page article small {
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  font-style: normal;
+  line-height: 1.5;
+}
+
+.dl-explore-page h1,
+.dl-customer-page h1 {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 750;
+  letter-spacing: -.045em;
+}
+
+.dl-explore-page .btn.accent,
+.dl-customer-page .btn.accent {
+  background: #FF3D8B;
+  color: #0F1B3D;
+}
+
+.dl-explore-page > main,
+.dl-customer-page > main {
+  padding-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .dl-explore-page .dl-customer-header-brand,
+  .dl-account .dl-customer-header-brand {
+    display: inline-flex;
+  }
+
+  .dl-account .dl-customer-header-brand {
+    display: none;
+  }
+
+  .dl-explore-page > .dl-customer-header
+    .dl-customer-header-brand {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .dl-customer-header-inner {
+    min-height: 70px;
+    padding: 12px 18px;
+  }
+
+  .dl-explore-page > main,
+  .dl-customer-page > main {
+    padding-top: 20px;
+    padding-bottom: 110px;
+  }
+
+  .dl-explore-page h1,
+  .dl-customer-page h1 {
+    font-size: 28px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .dl-customer-header-inner {
+    padding-inline: 12px;
+  }
+
+  .dl-customer-header-brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+
+  .dl-customer-header-brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .dl-customer-header-actions {
+    gap: 5px;
+  }
+
+  .dl-customer-header-actions button,
+  .dl-customer-header-icon,
+  .dl-customer-header-avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+
+/* SHARED HEADER CONSISTENCY */
+
+.dl-account .dl-customer-header,
+.dl-customer-page .dl-customer-header,
+.dl-explore-page .dl-customer-header {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  width: 100%;
+  border-radius: 0;
+  background: var(--dl-surface);
+  border-bottom: 1px solid var(--dl-border);
+}
+
+.dl-customer-header-inner {
+  min-height: 72px;
+  margin: 0;
+}
+
+.dl-customer-header-brand,
+.dl-customer-header-brand span {
+  font-family: Manrope, Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: -.04em;
+}
+
+.dl-customer-header-actions {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 1023px) {
+  .dl-customer-header-inner {
+    min-height: 70px;
+    padding: 12px 18px;
+  }
+
+  .dl-booking-customer-content {
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .dl-customer-header-inner {
+    padding-inline: 12px;
+  }
+}
+
