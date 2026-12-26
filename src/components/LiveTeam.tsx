@@ -117,7 +117,7 @@ export default function LiveTeam({
       </div>
 
       <p className="my-3 text-sm">
-        Ghana time · Updates every 30 seconds. Auto follows weekly hours.
+        GMT · Updates every 30 seconds. Auto follows weekly hours.
         Changes save immediately and reset at midnight.
       </p>
 

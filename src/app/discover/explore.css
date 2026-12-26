@@ -1,0 +1,1327 @@
+
+
+/* DAYLOOP EXPLORE */
+
+.dx {
+  --line: #8191ab45;
+  --tint: #8191ab12;
+
+  min-width: 0;
+  padding: 24px 0 110px;
+  overflow-wrap: anywhere;
+}
+
+.dx h1,
+.dx h2 {
+  font-weight: 750;
+  line-height: 1.13;
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: inherit;
+}
+
+.dx h1 {
+  font-size: clamp(30px, 5vw, 52px);
+}
+
+.dx h2,
+.dxProfile h1 {
+  font-size: clamp(23px, 3vw, 32px);
+}
+
+/* SEARCH AND FILTERS */
+
+.dxSearch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin: 22px 0 10px;
+}
+
+.dxSearch label,
+.dxSearch select,
+.dxSearch button {
+  min-width: 0;
+  min-height: 50px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  padding: 0 14px;
+}
+
+.dxSearch label {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.dxSearch label input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: inherit;
+}
+
+.dxSearch label:focus-within {
+  outline: 2px solid #ff3d8b;
+}
+
+.dxSearch option {
+  background: Canvas;
+  color: CanvasText;
+}
+
+.dxSearch button {
+  background: #ff3d8b;
+  color: #0f1b3d;
+  border: 0;
+  font-weight: 750;
+  padding: 0 22px;
+  cursor: pointer;
+}
+
+/* DIRECTORY RESULTS */
+
+.dxResults,
+.dxOpen,
+.dxBack,
+.dxResults a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+}
+
+.dxResults,
+.dxOpen {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dxResults {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.dxResults a,
+.dxBack {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* RESPONSIVE BUSINESS DIRECTORY */
+
+.dxGrid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns:
+    repeat(
+      auto-fill,
+      minmax(min(100%, 320px), 1fr)
+    );
+}
+
+.dxCard,
+.dxEmpty {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.dxCard {
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 26px #0f1b3d08;
+}
+
+/* BUSINESS COVER */
+
+.dxPhoto {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0f1b3d center / cover no-repeat;
+}
+
+.dxProfile .dxPhoto {
+  height: clamp(180px, 32vw, 350px);
+  width: 100%;
+}
+
+.dxPhoto span {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: 90%;
+  padding: 7px 12px;
+  background: #ffffffef;
+  color: #0f1b3d;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 20px;
+}
+
+/* BUSINESS INFORMATION */
+
+.dxBody,
+.dxEmpty {
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.dxBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 14px;
+  min-width: 0;
+}
+
+.dxPlace,
+.dxTags {
+  display: flex;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.dxPlace {
+  opacity: 0.8;
+  align-items: flex-start;
+}
+
+.dx svg {
+  flex-shrink: 0;
+}
+
+.dxTags {
+  flex-wrap: wrap;
+}
+
+.dxTags span {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--tint);
+  font-size: 13px;
+}
+
+/* PROFILE LINK */
+
+.dxOpen {
+  margin-top: auto;
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: inherit;
+}
+
+.dxOpen svg {
+  background: #0f1b3d;
+  color: white;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+/* SELECTED BRANCH AND SERVICE */
+
+.dxProfile section > a[aria-current=true],
+.dxProfile section > div > a[aria-current=true] {
+  background: #0f1b3d;
+  color: white;
+  border-color: #8191ab;
+}
+
+/* TABLETS AND DESKTOP */
+
+@media (min-width: 760px) {
+  .dxSearch {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(160px, 26%)
+      auto;
+  }
+
+  .dxSearch label {
+    grid-column: auto;
+  }
+}
+
+/* MOTION AND INTERACTION */
+
+@media (prefers-reduced-motion: no-preference) {
+  .dxPhoto img {
+    transition:
+      opacity 250ms ease,
+      transform 400ms ease;
+  }
+
+  .dxOpen svg {
+    transition: transform 200ms ease;
+  }
+
+  .dxSearch button {
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .dxSearch button:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .dxGrid .dxCard:hover img {
+      transform: scale(1.035);
+    }
+
+    .dxOpen:hover svg {
+      transform: translateX(3px);
+    }
+
+    .dxSearch button:hover {
+      box-shadow: 0 6px 20px #ff3d8b30;
+    }
+  }
+}
+
+
+/* TWO COLUMN MOBILE TRIAL */
+
+@media (max-width: 639px) {
+
+  .dxGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+
+  .dxGrid .dxCard {
+    border-radius: 17px;
+  }
+
+  .dxGrid .dxPhoto {
+    aspect-ratio: 5 / 4;
+  }
+
+  .dxGrid .dxPhoto span {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dxGrid .dxBody {
+    padding: 11px 10px 5px;
+    gap: 8px;
+  }
+
+  .dxGrid h2 {
+    font-size: clamp(15px, 4.3vw, 18px);
+    line-height: 1.22;
+    letter-spacing: -0.025em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .dxGrid .dxPlace {
+    font-size: 12px;
+    gap: 4px;
+    line-height: 1.4;
+  }
+
+  .dxGrid .dxPlace svg {
+    width: 14px;
+    height: 16px;
+  }
+
+  .dxGrid .dxTags {
+    display: none;
+  }
+
+  .dxGrid .dxOpen {
+    min-height: 44px;
+    padding-top: 0;
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .dxGrid .dxOpen svg {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+  }
+}
+
+/* END TWO COLUMN MOBILE TRIAL */
+
+
+/* Dayloop visit layout */
+
+.dxProfile .dxCard {
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.dxProfile .dxPhoto {
+  border-radius: 22px;
+  aspect-ratio: auto;
+  height: clamp(180px, 35vw, 340px);
+}
+
+.dxProfile .dxBody {
+  padding: 22px 0;
+  gap: 10px;
+}
+
+.dxProfile .dxBody > p {
+  margin: 0;
+  max-width: 64ch;
+  line-height: 1.65;
+  opacity: 0.85;
+}
+
+.dxProfile .dxBody > h1 {
+  font-size: clamp(28px, 4vw, 42px);
+}
+
+/* BOOKING LAYOUT */
+
+.dxVisit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.dxVisit > h2 {
+  font-size: 20px;
+  margin: 14px 0 0;
+  letter-spacing: -0.025em;
+}
+
+/* BRANCH AND SERVICE CARDS */
+
+.dxBranches,
+.dxServices {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dxBranches {
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(min(100%, 210px), 1fr)
+    );
+}
+
+.dxBranches a,
+.dxServices a {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--tint);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.dxBranches a {
+  grid-template-columns:
+    auto minmax(0, 1fr) auto;
+  font-weight: 650;
+}
+
+.dxServices a {
+  grid-template-columns:
+    minmax(0, 1fr) auto auto;
+}
+
+.dxServices small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  margin-top: 5px;
+  opacity: 0.85;
+}
+
+.dxServices b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  max-width: 11ch;
+}
+
+/* NAVY SELECTED STATES */
+
+.dxProfile .dxVisit
+:is(.dxBranches, .dxServices)
+a[aria-current] {
+  color: white;
+  background: #0f1b3d;
+  border-color: #8494b7;
+}
+
+.dxVisit a:focus-visible {
+  outline: 3px solid #ff3d8b;
+  outline-offset: 3px;
+}
+
+/* SELECTION SUMMARY */
+
+.dxSummary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--tint);
+  font-size: 14px;
+}
+
+/* DESKTOP */
+
+@media (min-width: 800px) {
+  .dxServices {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* SMALL PHONES */
+
+@media (max-width: 379px) {
+  .dxServices a {
+    grid-template-columns:
+      minmax(0, 1fr) auto;
+  }
+
+  .dxServices b {
+    grid-row: 2;
+    max-width: none;
+  }
+
+  .dxServices a > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+/* INTERACTIONS */
+
+@media (prefers-reduced-motion: no-preference) {
+  .dxBranches a,
+  .dxServices a {
+    transition:
+      background 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .dxBranches a:active,
+  .dxServices a:active {
+    transform: scale(0.98);
+  }
+
+  .dxSummary {
+    animation: dxSelectionReveal 240ms ease-out;
+  }
+
+  @keyframes dxSelectionReveal {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (hover: hover) {
+  .dxBranches a:hover,
+  .dxServices a:hover {
+    border-color: #8390ad;
+    box-shadow: 0 5px 18px #0f1b3d0d;
+  }
+}
+
+
+/* DAYLOOP APPOINTMENT EXPERIENCE */
+
+.dvWorkers {
+  --dv-border: #8795ac42;
+  --dv-soft: #8795ac12;
+  --dv-selected: #0f1b3d;
+  --dv-selected-text: #fff;
+
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--dv-border);
+}
+
+.dvWorkers h2 {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 25px);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+.dvWorkers .dvHint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: .75;
+}
+
+.dvTeam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.dvWorkers .dvTeam .dvWorker {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--dv-border);
+  border-radius: 20px;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color .2s ease,
+    background .2s ease,
+    transform .2s ease;
+}
+
+.dvWorkers .dvTeam .dvWorker[aria-current="true"] {
+  background: var(--dv-soft);
+  color: inherit;
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.dvAvatar {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9edf7;
+  color: #0f1b3d;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.dvIdentity {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dvIdentity strong {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 750;
+}
+
+.dvIdentity > span {
+  font-size: 13px;
+  opacity: .75;
+}
+
+.dvIdentity .dvAvailability {
+  width: fit-content;
+  margin-top: 3px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--dv-soft);
+  font-size: 12px;
+  font-weight: 650;
+  opacity: 1;
+}
+
+.dvCheck {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid #8795ac80;
+}
+
+.dvWorker[aria-current="true"] .dvCheck {
+  background: var(--dv-selected);
+  color: var(--dv-selected-text);
+  border-color: transparent;
+}
+
+.dvBooking,
+.dvTime {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 15px;
+  margin-top: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--dv-border);
+}
+
+.dvModes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 18px;
+  background: var(--dv-soft);
+}
+
+.dvWorkers .dvModes button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.dvWorkers .dvModes button[aria-pressed="true"],
+.dvWorkers .dvDays button[aria-pressed="true"],
+.dvWorkers .dvSlots button[aria-pressed="true"] {
+  background: var(--dv-selected);
+  border-color: var(--dv-selected);
+  color: var(--dv-selected-text);
+}
+
+.dvQueue,
+.dvPreview {
+  display: grid;
+  gap: 13px;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-soft);
+  overflow-wrap: anywhere;
+}
+
+.dvQueue > strong {
+  font-size: 19px;
+}
+
+.dvDays {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px 3px 12px;
+  gap: 9px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
+.dvWorkers .dvDay {
+  flex: 0 0 69px;
+  min-height: 101px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 10px 5px;
+  border-radius: 18px;
+  background: transparent;
+  border: 1px solid var(--dv-border);
+  color: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.dvDay span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dvDay strong {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.dvDay:disabled {
+  cursor: wait;
+}
+
+.dvMessage {
+  font-size: 14px;
+}
+
+.dvMessage:empty {
+  display: none;
+}
+
+.dvLoading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dvPeriod {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dvPeriod > strong {
+  font-size: 15px;
+}
+
+.dvSlots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr));
+  gap: 9px;
+}
+
+.dvWorkers .dvSlots button {
+  min-height: 48px;
+  padding: 10px 5px;
+  border: 1px solid var(--dv-border);
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.dvPreview > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+}
+
+.dvPreview .dvPreviewTitle {
+  font-size: 17px;
+  font-weight: 750;
+  margin-bottom: 4px;
+}
+
+.dvWorkers .dvPrimary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ff3d8b;
+  color: #0f1b3d;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.dvWorkers :is(button, a):focus-visible {
+  outline: 3px solid #ff3d8b;
+  outline-offset: 3px;
+}
+
+@media (min-width: 720px) {
+  .dvTeam {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dvWorkers .dvDay {
+    flex-basis: 82px;
+  }
+
+  .dvModes {
+    max-width: 500px;
+  }
+
+  .dvWorkers .dvPrimary {
+    width: fit-content;
+    padding-inline: 26px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dvWorkers .dvTeam .dvWorker {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .dvAvatar {
+    width: 39px;
+    height: 39px;
+  }
+
+  .dvWorkers .dvModes button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+  }
+
+  .dvPreview,
+  .dvQueue {
+    padding: 14px;
+  }
+}
+
+@media (hover: hover) {
+  .dvWorkers .dvWorker:hover,
+  .dvWorkers .dvDay:hover,
+  .dvWorkers .dvSlots button:hover {
+    border-color: currentColor;
+    transform: translateY(-2px);
+  }
+
+  .dvWorkers .dvPrimary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px #ff3d8b30;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dvPreview,
+  .dvQueue,
+  .dvPeriod {
+    animation: dvReveal .28s ease both;
+  }
+
+  .dvLoading svg {
+    animation: dvSpin .8s linear infinite;
+  }
+
+  @keyframes dvReveal {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dvSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dvWorkers * {
+    transition: none !important;
+  }
+}
+
+:is(.dayloop-dark, .dark, [data-theme="dark"]) .dvWorkers {
+  --dv-selected: #f1f5ff;
+  --dv-selected-text: #0f1b3d;
+}
+
+
+/* DAYLOOP CUSTOMER POLISH V4 */
+
+.dx .dxGrid > article.dxCard {
+  position: relative;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+  min-width: 0;
+  border-radius: 20px;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  box-shadow: 0 4px 18px #0f1b3d06;
+}
+
+.dx .dxGrid .dxPhoto {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 0;
+}
+
+.dx .dxGrid .dxPhoto img {
+  object-fit: cover;
+}
+
+.dx .dxGrid .dxBody {
+  padding: 18px;
+  gap: 11px;
+  min-width: 0;
+}
+
+.dx .dxGrid .dxBody h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  font-weight: 750;
+  color: var(--dl-text);
+}
+
+.dx .dxGrid .dxPlace {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dl-muted);
+  opacity: 1;
+  gap: 5px;
+}
+
+.dx .dxPlace svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--dl-muted);
+}
+
+.dx .dxGrid .dxOpen {
+  min-height: 48px;
+  padding: 10px 0 0;
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--dl-text);
+  position: static;
+}
+
+.dx .dxGrid .dxOpen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 20px;
+}
+
+.dx .dxGrid .dxOpen svg {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  background: var(--dl-selection, #0f1b3d);
+  color: var(--dl-selection-text, white);
+}
+
+.dx .dxGrid .dxCard:focus-within {
+  outline: 3px solid #ff3d8b;
+  outline-offset: 3px;
+}
+
+.dx .dxSearch input,
+.dx .dxSearch select {
+  font-size: 16px;
+  min-width: 0;
+}
+
+.dx .dxSearch button {
+  min-height: 48px;
+  background: #ff3d8b;
+  color: #0f1b3d;
+  font-weight: 750;
+}
+
+.dx .dxProfile .dvCheck {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+}
+
+.dx .dxProfile .dvCheck svg {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  stroke: currentColor;
+}
+
+.dx .dvWorker[aria-current="true"] .dvCheck {
+  background: var(--dv-selected);
+  color: var(--dv-selected-text);
+}
+
+.dx .dvModes button svg,
+.dx .dvAvatar svg,
+.dx .dvPrimary svg,
+.dx .dxServices a svg,
+.dx .dxBranches a svg {
+  color: inherit;
+  stroke: currentColor;
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+}
+
+.dx .dvModes button {
+  min-height: 48px;
+  gap: 7px;
+}
+
+.dx .dvWorkers .dvDay {
+  min-height: 90px;
+  border-radius: 16px;
+}
+
+.dx .dvWorkers .dvSlots button {
+  min-height: 46px;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dx .dvDateControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dx .dvDateArrows {
+  display: flex;
+  gap: 8px;
+}
+
+.dx .dvDateArrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--dl-border);
+  border-radius: 14px;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.dx .dvDays {
+  scrollbar-width: thin;
+  scroll-padding-inline: 4px;
+}
+
+.dx .dvPrimary {
+  min-height: 52px;
+}
+
+.dx {
+  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+}
+
+@media (max-width: 639px) {
+  .dx .dxGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dx .dxGrid > article.dxCard {
+    border-radius: 17px;
+  }
+
+  .dx .dxGrid .dxPhoto {
+    aspect-ratio: 5 / 4;
+  }
+
+  .dx .dxGrid .dxPhoto span {
+    top: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    font-size: 11px;
+    line-height: 1.3;
+    padding: 5px 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .dx .dxGrid .dxBody {
+    padding: 12px;
+    gap: 9px;
+  }
+
+  .dx .dxGrid .dxBody h2 {
+    font-size: clamp(16px, 4.3vw, 19px);
+    line-height: 1.25;
+  }
+
+  .dx .dxGrid .dxPlace {
+    font-size: 12px;
+    line-height: 1.5;
+    gap: 4px;
+  }
+
+  .dx .dxGrid .dxPlace svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .dx .dxGrid .dxOpen {
+    font-size: 13px;
+    min-height: 44px;
+    gap: 4px;
+  }
+
+  .dx .dxGrid .dxOpen svg {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+  }
+
+  .dx .dxGrid .dxTags {
+    display: none;
+  }
+
+  .dx .dvDateArrows {
+    display: none;
+  }
+
+  .dx .dvDays {
+    scrollbar-width: none;
+  }
+
+  .dx .dvDays::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .dx .dvWorkers .dvSlots {
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  }
+
+  .dx .dvTeam {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dx .dvWorker {
+    min-width: 0;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dx .dxGrid > article.dxCard {
+    transition: transform .22s ease, box-shadow .22s ease;
+  }
+
+  .dx .dxGrid > article.dxCard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px #0f1b3d14;
+  }
+
+  .dx .dvDateArrows button:hover {
+    background: var(--dl-surface-soft);
+  }
+}
+
+/* Dayloop visit planning */
+.dx .dvSchedule { min-width:0 }
+.dx .dvSchedule[hidden] { display:none !important }
+.dx .dvTime { container:picker / inline-size }
+.dx .dvTime .dvDateArrows { display:flex; gap:6px }
+.dx .dvTime .dvDateControls { flex-wrap:wrap; gap:8px }
+.dx .dvDateArrows button { font-family:system-ui,sans-serif }
+.dx .dvTimeHeading,.dx .dvRetry {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px 16px; flex-wrap:wrap;
+}
+.dx .dvTimeHeading span { color:var(--dl-muted); font-size:14px }
+.dx .dvRetry { padding:12px; border-radius:14px; background:var(--dl-surface-soft) }
+.dx .dvFilters {
+  display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
+  gap:6px; padding:5px; background:var(--dl-surface-soft); border-radius:17px;
+}
+.dx .dvFilters button,.dx .dvRetry button {
+  border-radius:12px; min-width:0; min-height:46px;
+  color:var(--dl-text); font-weight:650; font-size:14px;
+  border:1px solid var(--dl-border); background:var(--dl-surface);
+  cursor:pointer; display:flex; gap:7px; align-items:center; justify-content:center;
+  padding:9px; line-height:1.35; overflow-wrap:anywhere;
+}
+.dx .dvFilters button > span { font-size:12px; opacity:.85; font-variant-numeric:tabular-nums }
+.dx .dvFilters button[aria-pressed="true"] { background:var(--dl-selection); color:var(--dl-selection-text); border-color:transparent }
+.dx .dvTime .dvSlots {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));
+  max-width:100%; gap:9px;
+}
+.dx .dvTime .dvSlots button { min-width:0; line-height:1.35 }
+.dx .dvTime .dvSlots button:only-child { max-width:210px }
+.dx .dvTime .dvPreview {
+  border-radius:18px; background:var(--dl-surface); border:1px solid var(--dl-border);
+  padding:18px; gap:10px;
+}
+.dx .dvTime .dvPreviewTitle svg { color:var(--dl-success) }
+.dx .dvTime .dvPreview .dvPrimary { margin-top:6px }
+.dx .dvTime :is(button,a),.dx .dvWorker { scroll-margin-block:90px 116px }
+.dx .dvWorkers .dvModes button { overflow-wrap:anywhere; line-height:1.35 }
+@container picker (max-width:480px) {
+  .dx .dvFilters button { flex-direction:column; gap:1px; padding:7px 2px; font-size:13px }
+  .dx .dvTime .dvSlots { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+  .dx .dvTime .dvSlots button { padding-inline:2px; font-size:13px }
+  .dx .dvTime .dvPreview .dvPrimary { width:100% }
+}
+@container picker (max-width:280px) {
+  .dx .dvTime .dvSlots { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .dx .dvFilters { grid-auto-flow:row; grid-template-columns:minmax(0,1fr) }
+  .dx .dvFilters button { flex-direction:row; gap:10px }
+}
+@media (max-width:370px) {
+  .dx .dvWorkers .dvModes button { flex-direction:column; gap:4px }
+}
+

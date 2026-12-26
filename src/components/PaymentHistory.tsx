@@ -46,7 +46,7 @@ export default async function PaymentHistory({
     <section className="mt-6 border-t border-stone-400/30 pt-5">
       <h2 className="text-xl font-bold">Test payment history</h2>
 
-      <p className="text-sm">Latest 20 · Ghana time · No money collected</p>
+      <p className="text-sm">Latest 20 · GMT · No money collected</p>
 
       {error ? (
         <p role="alert">Couldn’t load test payments.</p>
@@ -68,7 +68,7 @@ export default async function PaymentHistory({
             "Test amount: " + amount,
             "Payment date: " + date(p.paid_at),
             "Test period: " + period,
-            "All dates in Ghana time",
+            "All dates in GMT",
             "Paystack transaction ID: " + p.transaction_id,
             "Reference: " + p.reference,
           ].join("\r\n");

@@ -123,7 +123,7 @@ export default function WeeklyHours({
       </summary>
 
       <p className="my-3 text-sm">
-        Ghana time · Unchecked days are off. Leave both break fields empty for
+        GMT · Unchecked days are off. Leave both break fields empty for
         no break.
       </p>
 

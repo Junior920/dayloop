@@ -114,7 +114,7 @@ export default function OwnerActivity({ shop, branches }: Props) {
         Staff activity
       </summary>
 
-      <p className="my-3 text-sm">Ghana time · Most recent first</p>
+      <p className="my-3 text-sm">GMT · Most recent first</p>
 
       {/* BRANCH FILTER */}
 

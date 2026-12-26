@@ -94,7 +94,7 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
   return (
     <section
       className="
-        my-5 rounded-2xl
+        dlVisitReport my-5 rounded-2xl
         border border-stone-400/30
         p-5
       "
@@ -162,7 +162,7 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
       {!busy && report && (
         <div aria-live="polite">
           <p className="text-sm">
-            {branchName} · {report.period} · Ghana time
+            {branchName} · {report.period} · GMT
           </p>
 
           <dl

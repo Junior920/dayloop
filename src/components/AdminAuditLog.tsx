@@ -60,7 +60,7 @@ export default function AdminAuditLog({ initial }: { initial: State }) {
       </h2>
 
       <p className="mt-2 text-sm opacity-70">
-        Administrative actions · Newest first · Ghana time
+        Administrative actions · Newest first · GMT
       </p>
 
       {/* SEARCH AND FILTERS */}

@@ -367,7 +367,7 @@ export default function AdminUsers({
       )}
 
       <p className="mt-5 text-xs opacity-70">
-        All dates are displayed in Ghana time.
+        All dates are displayed in GMT.
       </p>
     </section>
   );

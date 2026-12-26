@@ -57,7 +57,7 @@ export default async function TestRecovery({ shop }: { shop: string }) {
                   dateStyle: "medium",
                   timeStyle: "short",
                 })}{" "}
-                Ghana time
+                GMT
               </p>
 
               <p>Reference · {p.reference}</p>

@@ -1,3 +1,10 @@
+import {
+  MapPin,
+  Check,
+  ChevronRight,
+  Clock3,
+} from "lucide-react";
+
 import WorkerChoice from "./WorkerChoice";
 import Link from "next/link";
 import { client } from "@/lib/auth";
@@ -12,6 +19,7 @@ type Row = {
 };
 
 type Props = {
+  filters?: string;
   slug: string;
   branch?: string;
   service?: string;
@@ -21,7 +29,7 @@ function price(amount: number | null) {
   return amount === null ? "—" : "GH₵" + (amount / 100).toFixed(2);
 }
 
-export default async function BranchMenu({ slug, branch, service }: Props) {
+export default async function BranchMenu({ slug, branch, service, filters = "" }: Props) {
   const db = await client();
 
   // LOAD BRANCHES AND SERVICES
@@ -63,110 +71,140 @@ export default async function BranchMenu({ slug, branch, service }: Props) {
         .order("name")
     : null;
 
-  const base = "/discover?shop=" + encodeURIComponent(slug);
-
-  const style = (active: boolean) =>
-    "rounded-2xl border p-4 transition-colors " +
-    (active
-      ? "border-[#B9165D] bg-[#B9165D] text-white"
-      : "border-stone-400/50 hover:border-[var(--accent)]");
+  const base =
+    "/discover?" +
+    new URLSearchParams({
+      ...Object.fromEntries(
+        new URLSearchParams(filters)
+      ),
+      shop: slug,
+    }).toString();
 
   return (
     <section
-      className="
-        mt-3 grid gap-4
-        border-t border-stone-400/30
-        pt-5
-      "
+      className="dxVisit"
+      aria-label="Plan your visit"
     >
       {/* BRANCH SELECTION */}
 
-      <strong className="text-xl">Choose a branch</strong>
+      <h2>Choose a branch</h2>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="dxBranches">
         {Array.from(branches, ([key, name]) => (
           <Link
             key={key}
-            scroll={false}
             prefetch={false}
+            scroll={false}
             href={base + "&branch=" + key}
-            aria-current={id === key ? "true" : undefined}
-            className={style(id === key)}
+            aria-current={
+              id === key ? "true" : undefined
+            }
           >
-            {name}
+            <MapPin size={19} aria-hidden />
+
+            <span>{name}</span>
+
+            {id === key && (
+              <Check size={18} aria-hidden />
+            )}
           </Link>
         ))}
       </div>
 
-      {branch && !branches.has(branch) && <p>Please choose a listed branch.</p>}
+      {branch && !branches.has(branch) && (
+        <p>Please choose a listed branch.</p>
+      )}
 
       {/* SERVICE SELECTION */}
 
       {branches.has(id) && (
         <>
-          <strong className="text-xl">Services at {branches.get(id)}</strong>
+          <h2>Choose a service</h2>
 
-          {!items.length && <p>No active services at this branch yet.</p>}
+          {!items.length && (
+            <p>No active services at this branch yet.</p>
+          )}
 
-          {items.map((item) => (
-            <Link
-              key={item.service_id}
-              scroll={false}
-              prefetch={false}
-              href={base + "&branch=" + id + "&service=" + item.service_id}
-              aria-current={selected === item ? "true" : undefined}
-              className={
-                style(selected === item) +
-                " flex flex-wrap items-center justify-between gap-3"
-              }
-            >
-              <span>
-                {item.service_name}
-                {" · "}
-                {item.minutes} min
-              </span>
+          <div className="dxServices">
+            {items.map((item) => (
+              <Link
+                key={item.service_id}
+                prefetch={false}
+                scroll={false}
+                href={
+                  base +
+                  "&branch=" +
+                  id +
+                  "&service=" +
+                  item.service_id
+                }
+                aria-current={
+                  selected === item ? "true" : undefined
+                }
+              >
+                <span>
+                  <strong>{item.service_name}</strong>
 
-              <strong>{price(item.price_pesewas)}</strong>
-            </Link>
-          ))}
+                  <small>
+                    <Clock3 size={14} aria-hidden />
 
-          {service && !selected && <p>That service is unavailable here.</p>}
+                    {item.minutes == null
+                      ? "Duration unavailable"
+                      : item.minutes + " min"}
+                  </small>
+                </span>
 
-          {/* SELECTION SUMMARY */}
+                <b>{price(item.price_pesewas)}</b>
 
-          {selected && (
-            <div
-              role="status"
-              className="
-                rounded-2xl
-                bg-[var(--soft)]
-                p-4
-              "
-            >
-              <strong>Your selection · {branches.get(id)}</strong>
+                {selected === item ? (
+                  <Check size={19} aria-hidden />
+                ) : (
+                  <ChevronRight size={19} aria-hidden />
+                )}
+              </Link>
+            ))}
+          </div>
 
-              <div>
-                {selected.service_name}
-                {" · "}
-                {selected.minutes} min
-                {" · "}
-                {price(selected.price_pesewas)}
-              </div>
-            </div>
+          {service && !selected && (
+            <p>That service is unavailable here.</p>
           )}
         </>
       )}
 
-      {/* WORKER SELECTION */}
+      {/* SELECTION SUMMARY */}
 
-      {team &&
-        (team.error ? (
-          <p role="alert">Couldn’t load workers.</p>
+      {selected && (
+        <div className="dxSummary" role="status">
+          <strong>
+            {branches.get(id)} &middot;{" "}
+            {selected.service_name}
+          </strong>
+
+          <span>
+            {selected.minutes != null &&
+              selected.minutes + " min / "}
+
+            {price(selected.price_pesewas)}
+          </span>
+        </div>
+      )}
+
+      {/* EXISTING WORKER SELECTION */}
+
+      {team && (
+        team.error ? (
+          <p role="alert">
+            Could not load workers. Please refresh.
+          </p>
         ) : (
-          <WorkerChoice team={team.data} />
-        ))}
+          <WorkerChoice
+            key={id + "/" + selected?.service_id}
+            team={team.data ?? []}
+          />
+        )
+      )}
 
-      <p className="text-sm">Selecting a time does not reserve it.</p>
+
     </section>
   );
 }

@@ -55,8 +55,8 @@ export default function QueueControl({
       <div className="min-w-0 wrap-anywhere">
         <strong>{branch.name}</strong>
 
-        <div role="status" className="mt-1 text-sm">
-          {open ? "Queue open · Until midnight" : "Queue closed"}
+        <div role="status" data-open={open} className="mt-1 text-sm">
+          {open ? "Open until midnight GMT" : "Queue closed"}
         </div>
       </div>
 

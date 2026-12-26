@@ -43,7 +43,7 @@ export default async function TestSchedule({ shop }: { shop: string }) {
       <h2 className="text-xl font-bold">Upcoming test periods</h2>
 
       <p className="text-sm">
-        Next 10 · Ghana time · No change to your actual plan
+        Next 10 · GMT · No change to your actual plan
       </p>
 
       {!upcoming.data.length && <p>No upcoming test periods.</p>}

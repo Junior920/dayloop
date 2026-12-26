@@ -1,3 +1,13 @@
+import ConfirmAppointment from "./ConfirmAppointment";
+import {
+  Store,
+  MapPin,
+  Scissors,
+  UserRound,
+  Timer,
+  Info,
+  Ticket,
+} from "lucide-react";
 import { formatPhone } from "@/lib/formatPhone";
 import CustomerRecordCard from "@/components/CustomerRecordCard";
 import CustomerRecordDetails from "@/components/CustomerRecordDetails";
@@ -10,7 +20,6 @@ import {
   CalendarCheck,
 } from "lucide-react";
 import Link from "next/link";
-import RemoveTicket from "@/components/RemoveTicket";
 import "./booking-v1.css";
 import AppNavigation from "@/components/AppNavigation";
 import TicketRefresh from "@/components/TicketRefresh";
@@ -123,7 +132,6 @@ const date = new Intl.DateTimeFormat("en-GB", {
   timeStyle: "short",
 });
 const money = (p: number) => "GH₵" + (p / 100).toFixed(2);
-const card = "my-4 rounded-2xl bg-[var(--soft)] p-5 grid gap-3 wrap-anywhere";
 
 export default async function BookingContent({
   ownerShop = null,
@@ -259,6 +267,18 @@ export default async function BookingContent({
     )
     .reverse();
 
+  const confirmedVisit =
+    !owner && !p.service && p.ref
+      ? active.find(
+          (visit) =>
+            visit.id === p.ref &&
+            visit.status === "confirmed" &&
+            Date.parse(visit.ends_at) > now &&
+            !visit.checked_in_at &&
+            !visit.serving_at
+        )
+      : undefined;
+
   const activeIds = new Set(active.map((v) => v.id));
 
   const past = rows.filter((v) => !activeIds.has(v.id));
@@ -343,17 +363,107 @@ export default async function BookingContent({
       <div className={owner ? "min-w-0" : "dl-booking-customer-content dl-customer-records"}>
         {!owner && p.service &&
           (valid ? (
-            <section className={card}>
-              <strong className="text-xl">Review appointment</strong>
-              <div>
-                {offer.business_name} · {offer.branch_name} ·{" "}
-                {offer.service_name} · {worker}
-              </div>
-              <div>
-                {date.format(start)} Ghana time · {offer.minutes} min ·{" "}
-                {money(offer.price_pesewas)}
-              </div>
-              <form action={submit}>
+            
+<section className="drReview">
+  <div className="drHeading">
+    <h2>Review your appointment</h2>
+    <p>
+      Check your visit details before confirming.
+    </p>
+  </div>
+
+  <div className="drLayout">
+    <div className="drSummary">
+      <div className="drBusiness">
+        <span className="drBusinessIcon">
+          <Store size={24} aria-hidden />
+        </span>
+
+        <div>
+          <strong>{offer.business_name}</strong>
+
+          <span>
+            <MapPin size={15} aria-hidden />
+            {offer.branch_name}
+          </span>
+        </div>
+      </div>
+
+      <dl className="drDetails">
+        <div>
+          <dt>
+            <Scissors size={18} aria-hidden />
+            Service
+          </dt>
+          <dd>{offer.service_name}</dd>
+        </div>
+
+        <div>
+          <dt>
+            <UserRound size={18} aria-hidden />
+            Worker
+          </dt>
+          <dd>{worker}</dd>
+        </div>
+
+        <div>
+          <dt>
+            <CalendarDays size={18} aria-hidden />
+            Date
+          </dt>
+          <dd>
+            {new Date(start).toLocaleDateString("en-GB", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+              timeZone: "Africa/Accra",
+            })}
+          </dd>
+        </div>
+
+        <div>
+          <dt>
+            <Clock3 size={18} aria-hidden />
+            Time
+          </dt>
+          <dd>
+            {new Date(start).toLocaleTimeString("en-GB", {
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
+              timeZone: "Africa/Accra",
+            })}
+            {" - "}
+            {new Date(end).toLocaleTimeString("en-GB", {
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
+              timeZone: "Africa/Accra",
+            })}
+          </dd>
+        </div>
+
+        <div>
+          <dt>
+            <Timer size={18} aria-hidden />
+            Duration
+          </dt>
+          <dd>{offer.minutes} min</dd>
+        </div>
+      </dl>
+
+      <div className="drPrice">
+        <span>Service price</span>
+        <strong>{money(offer.price_pesewas)}</strong>
+      </div>
+
+      <p className="drMuted">
+        All times are shown in GMT.
+      </p>
+    </div>
+
+    <form action={submit} className="drForm">
                 {Object.entries({
                   service: p.service,
                   worker: p.worker,
@@ -369,7 +479,11 @@ export default async function BookingContent({
                     value={String(value)}
                   />
                 ))}
-                <div className="mb-4 grid gap-4 sm:grid-cols-2">
+                <h2>Your details</h2>
+     <p className="drMuted">
+       Enter the details the business can use to contact you.
+     </p>
+     <div className="drFields">
                   <label>
                     Full name
                     <input
@@ -377,6 +491,7 @@ export default async function BookingContent({
                       required
                       name="name"
                       autoComplete="name"
+     placeholder="Your full name"
                       minLength={2}
                       maxLength={80}
                       pattern=".*\S.*\S.*"
@@ -397,17 +512,64 @@ export default async function BookingContent({
                     />
                   </label>
                 </div>
-                <p className="mb-4 text-sm">
+                <p className="drPrivacy">
                   The business owner can see these details to contact you about
                   this visit.
                 </p>
-                <button className="btn accent">Confirm appointment</button>
+                <ConfirmAppointment />
               </form>
-            </section>
+            
+  </div>
+
+  <div className="drNotice">
+    <Info size={18} aria-hidden />
+    <span>
+      Your time is reserved once your appointment is confirmed.
+    </span>
+  </div>
+</section>
           ) : (
             <p>Bookings are closed or this selection is unavailable.</p>
           ))}
-        <h1 style={{ fontSize: owner ? 26 : 36 }}>
+        {confirmedVisit && (
+    <section className="drSuccess" role="status">
+      <div className="drSuccessIcon">
+        <CircleCheck size={34} strokeWidth={2} aria-hidden />
+      </div>
+
+      <h2>Appointment confirmed</h2>
+
+      <p>
+        Your visit is booked. You can manage it from My bookings.
+      </p>
+
+      <div className="drSuccessTicket">
+        <div>
+          <Ticket size={21} aria-hidden />
+          <span>Appointment ticket</span>
+        </div>
+
+        <strong>
+          B{String(confirmedVisit.ticket_no).padStart(3, "0")}
+        </strong>
+      </div>
+
+      <div className="drSuccessDate">
+        <CalendarDays size={18} aria-hidden />
+        {date.format(new Date(confirmedVisit.starts_at))}
+        {" GMT"}
+      </div>
+
+      <a
+        href={"#visit-" + confirmedVisit.id}
+        className="drView"
+      >
+        View appointment
+      </a>
+    </section>
+  )}
+
+  <h1 style={{ fontSize: owner ? 26 : 36 }}>
           {owner ? "Business appointments" : "My bookings"}
         </h1>
         {owner && (
@@ -476,12 +638,7 @@ export default async function BookingContent({
               )}
             </form>
 
-            {!visits.error && allRows.length > 0 && rows.length === 0 && (
-              <div className="dl-booking-empty">
-                <strong>No matching appointments</strong>
-                <p>Try another customer name or branch.</p>
-              </div>
-            )}
+            
           </>
         )}
 
@@ -575,11 +732,9 @@ export default async function BookingContent({
               </button>
             </form>
           ))}
-        {visits.error ? (
-          <p>Couldn’t load appointments.</p>
-        ) : (
-          !visits.data?.length && <p>No appointments yet.</p>
-        )}
+        {visits.error && (
+    <p role="alert">Could not load appointments. Please refresh.</p>
+  )}
         {p.msg === "visit" && <p role="status">Appointment updated.</p>}
 
         {owner && (
@@ -600,7 +755,7 @@ export default async function BookingContent({
         )}
 
         <div className="dl-booking-toolbar">
-          <span>{visibleRows.length} appointments</span>
+          <span>{visibleRows.length} {visibleRows.length === 1 ? "appointment" : "appointments"}</span>
           {!p.service && !p.move && (owner || history !== "past") && <TicketRefresh />}
         </div>
 
@@ -629,6 +784,7 @@ export default async function BookingContent({
           </div>
         )}
 
+        <div className="dlVisitGrid">
         {visibleRows.map((v) => {
           const mins = Math.ceil((Date.parse(v.starts_at) - now) / 60000);
 
@@ -649,7 +805,7 @@ export default async function BookingContent({
           }
 
           if (!live && v.status === "confirmed" && !v.serving_at) {
-            label = "Time ended - outcome pending";
+            label = "Outcome pending";
           }
 
           const expiredUnattended =
@@ -700,71 +856,120 @@ export default async function BookingContent({
 
               
 
-              <section className={card}>
-                {!owner && ["completed", "cancelled", "no_show"].includes(v.status) && (
-                  <div className="dl-appointment-remove">
-                    <RemoveTicket
-                      id={v.id}
-                      action={removeAppointment}
-                    />
-                  </div>
-                )}
+              
+<section className="dtAppointment">
+      <div className="dtTop">
+        <strong
+          className="dl-booking-status capitalize"
+          data-status={v.status}
+          data-outcome={!live && v.status === "confirmed" && !v.serving_at ? "pending" : undefined}
+          data-serving={!!v.serving_at}
+        >
+          {label}
+        </strong>
 
-                <strong
-                  className="capitalize dl-booking-status"
-                  data-status={v.status}
-                  data-serving={!!v.serving_at}
+        {live && mins > 0 && (
+          <span className="dtCountdown">
+            <Clock3 size={15} aria-hidden />
+            Starts in{" "}
+            {mins >= 1440
+              ? Math.floor(mins / 1440) + "d " +
+                Math.floor((mins % 1440) / 60) + "h"
+              : mins >= 60
+                ? Math.floor(mins / 60) + "h " +
+                  (mins % 60) + "m"
+                : mins + "m"}
+          </span>
+        )}
+      </div>
+
+      <div className="dtBusiness">
+        <CustomerRecordDetails summary={v.summary} />
+      </div>
+
+      <dl className="dtInfo">
+        <div>
+          <dt>
+            <CalendarDays size={18} aria-hidden />
+            Date
+          </dt>
+
+          <dd>
+            {new Date(v.starts_at).toLocaleDateString("en-GB", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+              timeZone: "Africa/Accra",
+            })}
+          </dd>
+        </div>
+
+        <div>
+          <dt>
+            <Clock3 size={18} aria-hidden />
+            Time
+          </dt>
+
+          <dd>
+            {new Date(v.starts_at).toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: false,
+              timeZone: "Africa/Accra",
+            })}
+            {" - "}
+            {new Date(v.ends_at).toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: false,
+              timeZone: "Africa/Accra",
+            })}
+            {" GMT"}
+          </dd>
+        </div>
+
+        {v.customer_name && (
+          <div>
+            <dt>
+              <UserRound size={18} aria-hidden />
+              Booked for
+            </dt>
+
+            <dd>
+              {v.customer_name}
+
+              {v.customer_phone && (
+                <a
+                  className="dtPhone"
+                  href={"tel:" + v.customer_phone}
                 >
-                  {label}
-                </strong>
+                  {formatPhone(v.customer_phone)}
+                </a>
+              )}
+            </dd>
+          </div>
+        )}
 
-                {live && mins > 0 && (
-                  <p>
-                    Starts in {Math.floor(mins / 60)}h {mins % 60}m
-                  </p>
-                )}
-                {owner ? (
-                  <div>{v.summary}</div>
-                ) : (
-                  <CustomerRecordDetails summary={v.summary} />
-                )}
-                {v.customer_name ? (
-                  <div>
-                    {v.customer_name} ·{" "}
-                    <a className={owner ? "underline" : "dl-record-contact-link"} href={"tel:" + v.customer_phone}>
-                      {v.customer_phone ? formatPhone(v.customer_phone) : ""}
-                    </a>
-                  </div>
-                ) : (
-                  owner && <p>Contact details unavailable</p>
-                )}
-                <div>
-                  {date.format(new Date(v.starts_at))} GMT ·{" "}
-                  {money(v.price_pesewas)}
-                </div>
-                {/* DIGITAL APPOINTMENT TICKET */}
+        <div className="dtPrice">
+          <dt>Service price</dt>
+          <dd>{money(v.price_pesewas)}</dd>
+        </div>
+      </dl>
 
-                <div
-                  className="
-                  flex flex-wrap items-center
-                  gap-3 border-t border-dashed
-                  border-current/25 pt-3
-                "
-                >
-                  <span className="text-sm">Appointment ticket</span>
+      <div className="dtTicket">
+        <div>
+          <Ticket size={21} aria-hidden />
+          <span>Appointment ticket</span>
+        </div>
 
-                  <span
-                    className="
-                  rounded-xl dl-appointment-number
-                  px-4 py-2 text-xl
-                  font-bold tabular-nums
-                  text-white
-                "
-                  >
-                    B{String(v.ticket_no).padStart(3, "0")}
-                  </span>
-                </div>
-                {v.status === "confirmed" && (
+        <strong>
+          B{String(v.ticket_no).padStart(3, "0")}
+        </strong>
+      </div>
+      {owner && !v.customer_name && <p>Contact details unavailable</p>}
+
+{v.status === "confirmed" && (
                   <form action={submit}>
                     <input type="hidden" name="visit" value={v.id} />
 
@@ -774,7 +979,7 @@ export default async function BookingContent({
 
                     {live && !v.checked_in_at && mins > 15 && (
                       <p className="text-sm">
-                        Check-in opens 15 minutes before your appointment.
+                        Check-in opens 15 minutes before the appointment.
                       </p>
                     )}
 
@@ -865,7 +1070,7 @@ export default async function BookingContent({
                             value={v.starts_at}
                           />
                           <label className="min-w-0">
-                            New time in Ghana
+                            New time (GMT)
                             <select
                               name="start"
                               required
@@ -968,6 +1173,7 @@ export default async function BookingContent({
             </div>
           );
         })}
+        </div>
       </div>
       {!owner && <AppNavigation />}
     </div>

@@ -1,3 +1,14 @@
+import { Suspense } from "react";
+
+import {
+  ArrowRight,
+  MapPin,
+  Search,
+} from "lucide-react";
+
+import Cover from "./Cover";
+import "./explore.css";
+
 import Link from "next/link";
 import AppNavigation from "@/components/AppNavigation";
 import CustomerHeader from "@/components/CustomerHeader";
@@ -23,6 +34,7 @@ export default async function Discover({
 }: {
   searchParams: Promise<{
     q?: string;
+    category?: string;
     shop?: string;
     branch?: string;
     service?: string;
@@ -30,7 +42,15 @@ export default async function Discover({
 }) {
   const params = await searchParams;
 
-  const q = typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
+  const q =
+    typeof params.q === "string"
+      ? params.q.trim().slice(0, 100)
+      : "";
+
+  const category =
+    typeof params.category === "string"
+      ? params.category.trim()
+      : "";
 
   const slug = typeof params.shop === "string" ? params.shop : "";
 
@@ -51,32 +71,77 @@ export default async function Discover({
   const user = authResult.data.user;
   const { data, error } = directoryResult;
 
-  const shops = ((data ?? []) as Listing[]).filter(
-    (shop) =>
-      slug ||
-      [shop.name, shop.category, ...shop.locations, ...shop.offerings]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
-  );
+  const all = (data ?? []) as Listing[];
 
-  const covers = new Map<string, string>();
+  const label = (shop: Listing) =>
+    shop.category?.trim() || "Local business";
 
-  if (!error && shops.length) {
-    const paths = shops.map(
-      (shop) => shop.id + "/cover.webp"
+  const categories = Array.from(
+    new Set(all.map(label))
+  ).sort();
+
+  const normalize = (value: string) =>
+    value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+  const words = normalize(q)
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const shops = all.filter((shop) => {
+    if (slug) return true;
+
+    const text = normalize([
+      shop.name,
+      label(shop),
+      ...shop.locations,
+      ...shop.offerings,
+    ].join(" "));
+
+    return (
+      (!category || category === label(shop)) &&
+      words.every((word) => text.includes(word))
     );
+  });
 
-    const { data: signedCovers } = await db.storage
-      .from("shop-images")
-      .createSignedUrls(paths, 300);
+  const filter = new URLSearchParams();
 
-    for (const cover of signedCovers ?? []) {
-      if (cover.path && cover.signedUrl && !cover.error) {
-        covers.set(cover.path, cover.signedUrl);
+  if (q) filter.set("q", q);
+
+  if (category) filter.set("category", category);
+
+  const back =
+    "/discover" + (filter.size ? "?" + filter : "");
+
+  // LOAD BUSINESS COVERS IN THE BACKGROUND
+
+  async function getCovers() {
+    const urls = new Map<string, string>();
+
+    if (error || !shops.length) return urls;
+
+    try {
+      const paths = shops.map(
+        (shop) => shop.id + "/cover.webp"
+      );
+
+      const result = await db.storage
+        .from("shop-images")
+        .createSignedUrls(paths, 300);
+
+      for (const c of result.data ?? []) {
+        if (c.path && c.signedUrl && !c.error) {
+          urls.set(c.path, c.signedUrl);
+        }
       }
+    } catch {
+      return urls;
     }
+
+    return urls;
   }
+
+  const covers = getCovers();
 
   return (
     <div id="home" className="discover dl-explore-page">
@@ -112,126 +177,223 @@ export default async function Discover({
           </header>
         )}
 
-        {/* SEARCH AND DISCOVERY */}
+        <div className="dx">
+          {slug ? (
+            <Link className="dxBack" href={back}>
+              &larr; {filter.size ? "Back to results" : "All businesses"}
+            </Link>
+          ) : (
+            <>
+              <h1>Find a service</h1>
 
-        {slug ? (
-          <Link className="my-7 inline-block underline" href="/discover">
-            ← All businesses
-          </Link>
-        ) : (
-          <>
-            <h1
-              style={{
-                fontSize: "clamp(36px,5vw,68px)",
-              }}
-            >
-              Find a service
-            </h1>
-
-            <form className="mb-7 flex flex-wrap gap-3" action="/discover">
-              <input
-                type="search"
-                name="q"
-                defaultValue={q}
-                aria-label="Search businesses"
-                className="
-                  min-w-0 flex-1 rounded-full
-                  border border-stone-400
-                  bg-white px-5 py-3
-                "
-                placeholder="Name, service or area"
-              />
-
-              <button className="btn accent">Search</button>
-            </form>
-          </>
-        )}
-
-        {/* ERROR AND EMPTY STATES */}
-
-        {error ? (
-          <p role="alert">Couldn’t load businesses. Please refresh.</p>
-        ) : (
-          !shops.length && (
-            <p>
-              {slug
-                ? "This profile is unavailable."
-                : q
-                  ? "No matches. Try a different area or service."
-                  : "No businesses have published yet."}
-            </p>
-          )
-        )}
-
-        {/* BUSINESS DIRECTORY */}
-
-        <div className={slug ? "" : "grid gap-5 md:grid-cols-2"}>
-          {shops.map((shop) => {
-            const coverUrl = covers.get(shop.id + "/cover.webp");
-
-            return (
-              <article
-                key={shop.id}
-                className="
-                  min-w-0 overflow-hidden
-                  rounded-3xl border
-                  border-black/10
-                  bg-[#F8FAFC]
-                  wrap-anywhere
-                "
+              <form
+                action="/discover"
+                className="dxSearch"
+                key={back}
               >
-                {/* BUSINESS COVER */}
+                <label>
+                  <Search size={19} aria-hidden />
 
-                {coverUrl && (
-                  <div className="relative aspect-[3/1]">
-                    <Image
-                      unoptimized
-                      fill
-                      src={coverUrl}
-                      alt=""
-                      className="object-cover"
-                    />
-                  </div>
-                )}
+                  <input
+                    type="search"
+                    name="q"
+                    defaultValue={q}
+                    maxLength={100}
+                    placeholder="Business, service or area"
+                    aria-label="Search businesses"
+                  />
+                </label>
 
-                {/* BUSINESS INFORMATION */}
+                <select
+                  name="category"
+                  defaultValue={category}
+                  aria-label="Category"
+                >
+                  <option value="">All categories</option>
 
-                <div className="grid gap-3 p-6">
-                  <small>{shop.category || "Local business"}</small>
+                  {category && !categories.includes(category) && (
+                    <option value={category}>
+                      {category}
+                    </option>
+                  )}
 
-                  <strong className="text-3xl tracking-tight">
-                    {shop.name}
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+
+                <button type="submit">
+                  Search
+                </button>
+              </form>
+
+              {!error && (
+                <div className="dxResults" role="status">
+                  <strong>
+                    {shops.length}{" "}
+                    {shops.length === 1
+                      ? "business"
+                      : "businesses"}
                   </strong>
 
-                  {!slug && <p>{shop.locations.join(" · ")}</p>}
-
-                  {slug && <p>{shop.description}</p>}
-
-                  {!slug && <div>{shop.offerings.join(" · ")}</div>}
-
-                  {/* BRANCH AND SERVICE SELECTION */}
-
-                  {slug ? (
-                    <BranchMenu
-                      slug={shop.public_slug}
-                      branch={params.branch}
-                      service={params.service}
-                    />
-                  ) : (
-                    <Link
-                      className="btn accent"
-                      href={"/discover?shop=" + shop.public_slug}
-                    >
-                      View profile →
+                  {(q || category) && (
+                    <Link href="/discover">
+                      Clear filters
                     </Link>
                   )}
                 </div>
-              </article>
-            );
-          })}
+              )}
+            </>
+          )}
+
+          {/* EMPTY AND ERROR STATES */}
+
+          {error ? (
+            <p role="alert">
+              Could not load businesses. Please refresh.
+            </p>
+          ) : !shops.length ? (
+            <p className="dxEmpty">
+              {slug
+                ? "This profile is unavailable."
+                : q || category
+                  ? "No matches. Try another service or area, or clear your filters."
+                  : "No businesses have published yet."}
+            </p>
+          ) : null}
+
+          {/* BUSINESS CARDS */}
+
+          <div className={slug ? "dxProfile" : "dxGrid"}>
+            {shops.map((shop, index) => {
+              const cat = label(shop);
+
+              const photo =
+                /barber/i.test(cat)
+                  ? "barber"
+                  : /hair|beauty|salon|nail/i.test(cat)
+                    ? "beauty"
+                    : /spa|wellness|massage/i.test(cat)
+                      ? "wellness"
+                      : "local";
+
+              const href =
+                "/discover?" +
+                new URLSearchParams({
+                  ...Object.fromEntries(filter),
+                  shop: shop.public_slug,
+                });
+
+              return (
+                <article key={shop.id} className="dxCard">
+
+                  <div
+                    className="dxPhoto"
+                    style={{
+                      backgroundImage:
+                        "url(/images/brand/category-" +
+                        photo +
+                        ".webp)",
+                    }}
+                  >
+                    <Suspense fallback={null}>
+                      <SignedPhoto
+                        covers={covers}
+                        path={shop.id + "/cover.webp"}
+                        first={index === 0}
+                      />
+                    </Suspense>
+
+                    <span>{cat}</span>
+                  </div>
+
+                  <div className="dxBody">
+                    {slug ? (
+                      <h1>{shop.name}</h1>
+                    ) : (
+                      <h2>{shop.name}</h2>
+                    )}
+
+                    {!!shop.locations.length && (
+                      <div className="dxPlace">
+                        <MapPin size={17} aria-hidden />
+
+                        {shop.locations.join(" / ")}
+                      </div>
+                    )}
+
+                    {slug ? (
+                      <>
+                        {shop.description && (
+                          <p>{shop.description}</p>
+                        )}
+
+                        <BranchMenu
+                          filters={filter.toString()}
+                          slug={shop.public_slug}
+                          branch={params.branch}
+                          service={params.service}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <div className="dxTags">
+                          {shop.offerings.slice(0, 3).map(
+                            (item) => (
+                              <span key={item}>
+                                {item}
+                              </span>
+                            )
+                          )}
+
+                          {shop.offerings.length > 3 && (
+                            <span>
+                              +{shop.offerings.length - 3}
+                            </span>
+                          )}
+                        </div>
+
+                        <Link
+                          className="dxOpen"
+                          href={href}
+                          prefetch={false}
+                          aria-label={
+                            "View profile for " + shop.name
+                          }
+                        >
+                          View profile
+
+                          <ArrowRight size={18} aria-hidden />
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </main>
       {user && <AppNavigation />}
     </div>
   );
+}
+
+
+async function SignedPhoto({
+  covers,
+  path,
+  first,
+}: {
+  covers: Promise<Map<string, string>>;
+  path: string;
+  first: boolean;
+}) {
+  const url = (await covers).get(path);
+
+  return url ? (
+    <Cover key={url} url={url} first={first} />
+  ) : null;
 }

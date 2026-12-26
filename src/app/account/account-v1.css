@@ -460,11 +460,11 @@
 .dla-mode-card,
 .dla-quick-card,
 .dla-panel {
-  animation: dla-enter 280ms ease-out both;
+  animation: dla-enter 150ms ease-out both;
 }
 
 @keyframes dla-enter {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: .92; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -988,3 +988,70 @@
   }
 }
 
+/* Dayloop home and business workspace */
+.dl-account .dla-content {
+  container:account / inline-size;
+  grid-template-columns:minmax(0,1fr);
+  padding-bottom:calc(116px + env(safe-area-inset-bottom));
+}
+.dl-account .dla-welcome {
+  padding:clamp(20px,4cqi,34px);
+  min-height:0;
+  background:radial-gradient(ellipse at top right,#263863,transparent 70%),#0f1b3d;
+  border-radius:22px;
+}
+.dl-account .dla-welcome h1 { margin:0 0 7px; font-size:clamp(27px,5cqi,40px); color:white; letter-spacing:-.045em }
+.dl-account .dla-welcome p { color:#dce4f5; font-size:15px }
+.dl-account .dla-connected { margin-top:14px }
+.dl-account .dla-welcome-art { width:104px; height:104px; border-radius:26px }
+.dlNow,.dl-account .dla-quick-grid,.dl-account .dla-business-list {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0;
+}
+.dl-account .dlNowCard,.dlNowPlaceholder {
+  display:grid; min-width:0; align-content:start; gap:6px;
+  background:var(--dl-surface); border:1px solid var(--dl-border);
+  border-radius:18px; padding:18px; box-shadow:0 3px 9px #0f1b3d04;
+}
+.dlNowPlaceholder { min-height:122px; background:var(--dl-surface) linear-gradient(var(--dl-border),var(--dl-border)) 18px 22px / 38% 12px no-repeat }
+.dlNowCard > span { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:650; color:var(--dl-muted) }
+.dlNowCard > span svg:last-child { margin-left:auto }
+.dlNowCard > strong { font-weight:750; letter-spacing:-.025em; font-size:clamp(18px,3cqi,23px); line-height:1.25; font-variant-numeric:tabular-nums }
+.dlNowCard > small { font-size:14px; color:var(--dl-muted) }
+.dl-account .dlNowCard[data-called="true"] { border-color:var(--dl-success) }
+.dlNowCard[data-called="true"] strong { color:var(--dl-success) }
+.dl-account a.dlExploreAction { background:#ff3d8b; color:#0f1b3d; min-height:52px; border-radius:15px; font-size:16px; font-weight:750 }
+.dl-account .dla-quick-card,.dl-account .dla-account-menu-item { min-width:0; grid-template-columns:auto minmax(0,1fr) auto }
+.dl-account .dla-quick-card > span:nth-child(2) { min-width:0 }
+.dl-account .dla-hub-back { min-height:44px; align-items:center }
+.dl-account .dla-panel :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea) {
+  max-width:100%; min-width:0; min-height:48px; font-size:16px;
+}
+.dl-account .dlInboxPanel { padding:clamp(15px,3cqi,26px); overflow-wrap:anywhere }
+.dlInboxPanel :is(button,summary) { min-height:44px; max-width:100% }
+.dl-account .dlInboxPanel :is(article,li) { min-width:0; line-height:1.55 }
+.dl-account .dla-business-open svg,.dl-account .dla-business-location svg,.dl-account .dlExploreAction svg { color:inherit; stroke:currentColor }
+.dl-account .dla-content :is(button,a,summary,input,select) { scroll-margin-block:92px 120px }
+@container account (min-width:620px) {
+  .dl-account .dlNow,.dl-account .dla-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+  .dl-account .dlNowCard { padding:22px; gap:10px }
+}
+@container account (min-width:800px) {
+  .dl-account .dla-business-list { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .dl-account .dla-business-item:only-child { grid-column:1/-1 }
+  .dla-content[data-screen="overview"] .dlExploreAction { justify-self:start; min-width:240px }
+  .dla-content:is([data-screen="menu"],[data-screen="settings"],[data-screen="notifications"]) > :is(.dla-panel,.dla-page-heading) {
+    width:100%; max-width:820px; justify-self:center;
+  }
+}
+@container account (max-width:619px) {
+  .dl-account .dla-welcome-art { display:none }
+  .dl-account .dlNowCard { padding:15px 16px; gap:5px }
+}
+@media(max-width:639px) {
+  .dl-account .dla-content[data-screen="overview"] { gap:14px }
+  .dl-account .dla-section-heading h2 { margin-top:10px; font-size:20px }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .dl-account .dlNowCard { transition:transform 160ms ease,border-color 160ms ease }
+  .dl-account .dlNowCard:hover { transform:translateY(-2px); border-color:var(--dl-muted) }
+}

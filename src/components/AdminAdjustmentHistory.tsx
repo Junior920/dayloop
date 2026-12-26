@@ -57,7 +57,7 @@ export default function AdminAdjustmentHistory({
       {result && !result.error && (
         <div className="mt-5" aria-live="polite">
           <p className="text-sm opacity-70">
-            Latest 20 adjustments · Ghana time
+            Latest 20 adjustments · GMT
           </p>
 
           {result.records.length === 0 ? (

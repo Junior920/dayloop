@@ -93,7 +93,7 @@ export default function AdminBusinessControl({
 
               <p>
                 {current.ends_at
-                  ? "Ends · " + date(current.ends_at) + " · Ghana time"
+                  ? "Ends · " + date(current.ends_at) + " · GMT"
                   : "Indefinite suspension"}
               </p>
 
@@ -237,7 +237,7 @@ export default function AdminBusinessControl({
               Suspension history
             </summary>
 
-            <p className="my-3 opacity-70">Latest 10 records · Ghana time</p>
+            <p className="my-3 opacity-70">Latest 10 records · GMT</p>
 
             {!controls.history.length && <p>No suspensions recorded.</p>}
 

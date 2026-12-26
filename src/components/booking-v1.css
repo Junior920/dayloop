@@ -439,3 +439,907 @@
 
 }
 
+
+
+/* DAYLOOP REVIEW V3 */
+
+.drReview,
+.drSuccess {
+  min-width: 0;
+  color: var(--dl-text);
+  margin: 16px 0 42px;
+  overflow-wrap: anywhere;
+}
+
+.drReview *,
+.drSuccess * {
+  box-sizing: border-box;
+}
+
+.drReview svg,
+.drSuccess svg {
+  flex-shrink: 0;
+}
+
+.drHeading {
+  margin-bottom: 24px;
+}
+
+.drHeading h2,
+.drSuccess h2 {
+  margin: 0;
+  color: var(--dl-text);
+  font-size: clamp(27px, 4vw, 37px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+
+.drHeading p,
+.drSuccess > p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--dl-muted);
+}
+
+.drLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.drReview .drSummary,
+.drReview .drForm {
+  min-width: 0;
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface);
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 28px);
+  box-shadow: 0 5px 24px rgba(15,27,61,.035);
+}
+
+.drBusiness {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--dl-border);
+}
+
+.drBusinessIcon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+  border-radius: 16px;
+}
+
+.drBusiness > div {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.drBusiness strong {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.drBusiness > div > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--dl-muted);
+}
+
+.drDetails {
+  display: grid;
+  gap: 19px;
+  margin: 24px 0;
+}
+
+.drDetails > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.drDetails dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--dl-muted);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.drDetails dd {
+  margin: 0;
+  text-align: right;
+  color: var(--dl-text);
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.drPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--dl-border);
+}
+
+.drPrice span {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.drPrice strong {
+  color: var(--dl-text);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.drReview .drMuted {
+  margin: 12px 0 0;
+  color: var(--dl-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.drReview .drForm {
+  display: block;
+  margin: 0;
+}
+
+.drForm h2 {
+  margin: 0;
+  color: var(--dl-text);
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.drFields {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0;
+}
+
+.drFields label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--dl-text);
+  font-weight: 650;
+}
+
+.drReview .drFields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.drReview .drFields input:focus {
+  outline: none;
+  border-color: var(--dl-text);
+  box-shadow: 0 0 0 3px #8795ac25;
+}
+
+.drReview .drPrivacy {
+  margin: 0 0 20px;
+  color: var(--dl-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.drReview .drConfirm,
+.drSuccess .drView {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 55px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: #ff3d8b;
+  color: #0f1b3d;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.drReview .drConfirm:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+.drNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--dl-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.drNotice svg {
+  margin-top: 2px;
+}
+
+.drSuccess {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: clamp(22px, 4vw, 36px);
+  border-radius: 26px;
+  background: var(--dl-surface);
+  border: 1px solid var(--dl-border);
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(15,27,61,.05);
+}
+
+.drSuccessIcon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.drSuccess h2 {
+  font-size: clamp(25px, 4vw, 32px);
+}
+
+.drSuccess > p {
+  margin: 0;
+}
+
+.drSuccessTicket {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 18px;
+  margin-top: 8px;
+  border: 1px dashed var(--dl-border);
+  border-radius: 18px;
+  background: var(--dl-surface-soft);
+}
+
+.drSuccessTicket > div,
+.drSuccessDate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.drSuccessTicket strong {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.drSuccessDate {
+  color: var(--dl-muted);
+  margin: 4px 0;
+}
+
+.drSuccess .drView {
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+}
+
+.dl-booking-record {
+  scroll-margin-top: 100px;
+}
+
+.dayloop-dark .drSuccessIcon {
+  background: #153d2d;
+  color: #86efac;
+}
+
+.drReview button:focus-visible,
+.drSuccess a:focus-visible {
+  outline: 3px solid #ff3d8b;
+  outline-offset: 4px;
+}
+
+@media (min-width: 900px) {
+  .drLayout {
+    grid-template-columns:
+      minmax(0, 1.05fr)
+      minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .drReview .drSummary,
+  .drReview .drForm {
+    padding: 15px;
+    border-radius: 19px;
+  }
+
+  .drDetails dt,
+  .drDetails dd {
+    font-size: 13px;
+  }
+
+  .drDetails > div {
+    gap: 10px;
+  }
+
+  .drBusinessIcon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .drBusiness strong {
+    font-size: 17px;
+  }
+
+  .drSuccessTicket {
+    justify-content: center;
+  }
+}
+
+@media (hover: hover) {
+  .drReview .drConfirm:not(:disabled):hover,
+  .drSuccess .drView:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px #0f1b3d18;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drSuccess {
+    animation: drEnter .35s ease both;
+  }
+
+  .drSuccessIcon {
+    animation: drCheck .45s ease both;
+  }
+
+  .drSpinner {
+    animation: drSpin .75s linear infinite;
+  }
+
+  @keyframes drEnter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes drCheck {
+    0% { transform: scale(.7); opacity: 0; }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes drSpin {
+    to { transform: rotate(360deg); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drReview *,
+  .drSuccess * {
+    transition: none !important;
+  }
+}
+
+
+/* DAYLOOP CUSTOMER TICKET V4 */
+
+.dl-booking-record > .dtAppointment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+  margin: 18px 0;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--dl-border);
+  border-radius: 24px;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  box-shadow: 0 5px 22px rgba(15,27,61,.04);
+  overflow-wrap: anywhere;
+}
+
+.dtAppointment * {
+  box-sizing: border-box;
+}
+
+.dtAppointment svg {
+  flex-shrink: 0;
+}
+
+.dtAppointment .dtTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dtAppointment .dl-booking-status {
+  padding: 8px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dtAppointment .dl-booking-status[data-status="confirmed"] {
+  background: #e5f7ed;
+  color: #166534;
+}
+
+.dayloop-dark .dtAppointment
+.dl-booking-status[data-status="confirmed"] {
+  background: #153d2d;
+  color: #86efac;
+}
+
+.dtCountdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dl-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dtBusiness {
+  min-width: 0;
+  padding-bottom: 19px;
+  border-bottom: 1px solid var(--dl-border);
+}
+
+.dtBusiness > * {
+  margin-block: 0;
+}
+
+.dtBusiness h2,
+.dtBusiness h3,
+.dtBusiness h4 {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+  color: var(--dl-text);
+}
+
+.dtAppointment .dtInfo {
+  display: grid;
+  gap: 17px;
+  margin: 0;
+}
+
+.dtInfo > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dtInfo dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  color: var(--dl-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dtInfo dd {
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  color: var(--dl-text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dtAppointment .dtPhone {
+  display: block;
+  padding-top: 5px;
+  color: var(--dl-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.dtInfo .dtPrice {
+  padding-top: 18px;
+  border-top: 1px dashed var(--dl-border);
+  align-items: center;
+}
+
+.dtPrice dt {
+  color: var(--dl-text);
+  font-weight: 650;
+  font-size: 15px;
+}
+
+.dtPrice dd {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.dtAppointment .dtTicket {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--dl-surface-soft);
+  border: 1px dashed var(--dl-border);
+}
+
+.dtTicket > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--dl-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dtTicket > strong {
+  color: var(--dl-text);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.dtAppointment > form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.dtAppointment > form:not(:has(button, p)) {
+  display: none;
+}
+
+.dtAppointment > form > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--dl-muted);
+}
+
+.dtAppointment .btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 18px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.dtAppointment .btn.outline {
+  color: var(--dl-text);
+  background: transparent;
+  border: 1px solid var(--dl-border);
+}
+
+.dtAppointment .btn.accent {
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+  border: 1px solid transparent;
+}
+
+.dtAppointment > details {
+  border-top: 1px solid var(--dl-border);
+  padding-top: 6px;
+  min-width: 0;
+}
+
+.dtAppointment > details > summary {
+  padding: 14px 0;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #b42332;
+}
+
+.dayloop-dark .dtAppointment > details > summary {
+  color: #fda4af;
+}
+
+.dtAppointment details form {
+  display: grid;
+  margin-top: 10px;
+  gap: 12px;
+}
+
+.dtAppointment details button[name="cancel"] {
+  color: #b42332;
+  border-color: #e5a7ad;
+}
+
+.dayloop-dark .dtAppointment details button[name="cancel"] {
+  color: #fda4af;
+}
+
+.dtAppointment #move {
+  min-width: 0;
+  scroll-margin-top: 110px;
+}
+
+.dtAppointment #move input,
+.dtAppointment #move select {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  min-height: 50px;
+  border-radius: 14px;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  border-color: var(--dl-border);
+}
+
+.dtAppointment :is(a, button, summary):focus-visible {
+  outline: 3px solid #ff3d8b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 380px) {
+  .dl-booking-record > .dtAppointment {
+    padding: 15px;
+    gap: 17px;
+    border-radius: 20px;
+  }
+
+  .dtInfo dt,
+  .dtInfo dd {
+    font-size: 13px;
+  }
+
+  .dtInfo dt {
+    gap: 6px;
+  }
+
+  .dtInfo .dtPrice dd {
+    font-size: 21px;
+  }
+
+  .dtCountdown {
+    font-size: 12px;
+  }
+
+  .dtAppointment .dtTicket {
+    padding: 14px;
+    gap: 9px;
+  }
+
+  .dtTicket > div {
+    font-size: 13px;
+  }
+
+  .dtTicket > strong {
+    font-size: 23px;
+  }
+}
+
+@media (min-width: 768px) {
+  .dtAppointment .dtInfo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+    row-gap: 24px;
+  }
+
+  .dtInfo .dtPrice {
+    grid-column: 1 / -1;
+  }
+
+  .dtAppointment > .btn,
+  .dtAppointment > form > .btn {
+    width: fit-content;
+    min-width: 180px;
+  }
+}
+
+@media (hover: hover) {
+  .dtAppointment .btn.outline:hover {
+    background: var(--dl-surface-soft);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dtAppointment .btn {
+    transition:
+      background .2s ease,
+      transform .2s ease;
+  }
+
+  .dtAppointment .btn:active {
+    transform: scale(.98);
+  }
+}
+
+
+/* DAYLOOP CUSTOMER POLISH V4 */
+
+.dl-booking-customer-content .drReview {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.drReview .drSummary,
+.drReview .drForm,
+.dl-booking-customer-content .drSuccess {
+  border-radius: 22px;
+  min-width: 0;
+}
+
+.drReview .drFields input {
+  font-size: 16px;
+  min-height: 50px;
+}
+
+.drReview .drConfirm,
+.drSuccess .drView {
+  min-height: 54px;
+  border-radius: 16px;
+}
+
+.drSuccess .drSuccessTicket {
+  border-radius: 16px;
+}
+
+.dtAppointment .dtInfo,
+.dtAppointment .dtPrice,
+.dtAppointment .dtTicket {
+  font-variant-numeric: tabular-nums;
+}
+
+.dtAppointment .dtTop {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 639px) {
+  .drReview .drSummary,
+  .drReview .drForm,
+  .dl-booking-customer-content .drSuccess {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .drReview .drLayout {
+    gap: 16px;
+  }
+
+  .drReview .drHeading {
+    margin-bottom: 18px;
+  }
+}
+
+/* Dayloop responsive workspace */
+.dlVisitGrid {
+  display:grid;
+  gap:18px;
+  grid-template-columns:minmax(0,1fr);
+  align-items:start;
+  container:visits / inline-size;
+}
+.dlVisitGrid:empty { display:none }
+.dlVisitGrid > :is(article,.dl-booking-record),
+.dlVisitGrid .dl-booking-record > section.dtAppointment {
+  margin:0 !important;
+  min-width:0;
+  scroll-margin-block:90px 120px;
+}
+.dlVisitGrid .dl-booking-record > section.dtAppointment {
+  padding:clamp(16px,3cqi,24px);
+  border-radius:20px;
+  gap:16px;
+  align-content:start;
+}
+.dlVisitGrid .dtAppointment .dtInfo {
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+}
+.dlVisitGrid .dtInfo > div { flex-wrap:wrap; gap:6px 12px }
+.dlVisitGrid .dtInfo dd { min-width:0; margin-left:auto; overflow-wrap:anywhere }
+.dlVisitGrid .dtTicket { flex-wrap:wrap }
+.dlVisitGrid .dtTicket strong { margin-left:auto }
+.dlVisitGrid .dtAppointment details summary { cursor:pointer; min-height:44px; align-content:center }
+.dlVisitGrid .dtAppointment form:has(>input[type="hidden"]):not(:has(button,p,select)) { display:none }
+.dlVisitGrid .dl-record-details { display:grid; gap:8px }
+.dlVisitGrid .dl-record-business { color:var(--dl-text); font-weight:750; font-size:18px; letter-spacing:-.025em }
+.dlVisitGrid .dl-record-detail { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--dl-muted) }
+.dlVisitGrid .dl-record-detail svg { width:17px; height:17px; color:inherit; flex:none }
+.dl-owner-bookings .dl-booking-owner-tabs {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));
+  overflow:visible;
+}
+.dl-owner-bookings .dl-booking-owner-tabs a {
+  min-width:0;
+  padding:9px 5px;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.3;
+}
+.dl-owner-bookings .dl-booking-owner-tabs a:focus-visible { outline:2px solid var(--dl-selection) }
+.dl-owner-bookings, .dl-booking-customer-content { container:booking / inline-size; min-width:0 }
+@container booking (min-width: 800px) {
+  .dlVisitGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px }
+  .dlVisitGrid > :has(#move) { grid-column:1/-1 }
+}
+@container booking (max-width: 480px) {
+  .dl-owner-bookings .dl-booking-owner-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .dlVisitGrid .dtAppointment .btn { width:100%; min-width:0 }
+  .dlVisitGrid .dtInfo dd { font-size:14px }
+}
+.dlVisitGrid .dtTop .dl-booking-status[data-outcome="pending"] {
+  background:#fff1cf; color:#754000; text-transform:none;
+}
+.dayloop-dark .dlVisitGrid .dtTop .dl-booking-status[data-outcome="pending"] {
+  background:#48351e; color:#ffe1a8;
+}
+.dlVisitGrid .dtInfo .dtPhone { text-decoration:underline; text-underline-offset:3px }

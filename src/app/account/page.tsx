@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AccountDeletion from "@/components/AccountDeletion";
 import AppNavigation from "@/components/AppNavigation";
 import ClaimWalkIn from "@/components/ClaimWalkIn";
@@ -13,7 +14,6 @@ import { client, currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
-  ArrowUpRight,
   ArrowRight,
   Bell,
   CalendarDays,
@@ -28,6 +28,62 @@ import {
 import "./account-v1.css";
 
 export const dynamic = "force-dynamic";
+
+async function VisitSnapshot({ userId }: { userId: string }) {
+  const db = await client();
+  const [appointments, queue] = await Promise.allSettled([
+    db.from("appointments")
+      .select("starts_at,summary,serving_at,checked_in_at")
+      .eq("customer_id", userId)
+      .is("customer_hidden_at", null)
+      .eq("status", "confirmed")
+      .or("ends_at.gt." + new Date().toISOString() + ",serving_at.not.is.null")
+      .order("starts_at", { ascending: true })
+      .limit(1),
+    db.rpc("family_progress"),
+  ]);
+
+  const bookingOK = appointments.status === "fulfilled" && !appointments.value.error;
+  const visit = bookingOK ? appointments.value.data?.[0] : null;
+  const time = visit && new Date(visit.starts_at);
+  const stamp = time && Number.isFinite(time.getTime())
+    ? new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Accra", day: "numeric", month: "short",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      }).format(time) + " GMT" : "";
+  const business = visit?.summary?.split("·")[0]?.trim();
+  const queueOK = queue.status === "fulfilled" && !queue.value.error &&
+    Array.isArray(queue.value.data);
+  const tickets: {status: string; ticket_no: number}[] = queueOK ? queue.value.data : [];
+  const active = tickets.filter(t => ["waiting","called","serving"].includes(t.status));
+  const called = active.find(t => t.status === "called");
+  const ticket = called ?? active.find(t => t.status === "serving") ?? active[0];
+  const code = ticket ? "A" + String(ticket.ticket_no).padStart(3,"0") : "";
+  const checked = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Africa/Accra",
+  }).format(new Date());
+  const status = ticket?.status === "called" ? "Called" :
+    ticket?.status === "serving" ? "In service" : "Waiting";
+
+  return (
+    <section className="dlNow" aria-label="Your visits">
+      <Link href="/bookings" className="dlNowCard">
+        <span><CalendarDays size={18} aria-hidden /> My bookings <ChevronRight size={17} aria-hidden /></span>
+        <strong>{!bookingOK ? "View bookings" : !visit ? "No upcoming visits" :
+          visit.serving_at ? "In service" : visit.checked_in_at ? "Checked in" :
+          stamp || "View appointment"}</strong>
+        <small>{visit ? business || "Appointment details" :
+          bookingOK ? "View booking history" : "Open bookings to check"}</small>
+      </Link>
+      <Link href="/queue" className="dlNowCard" data-called={!!called}>
+        <span><Ticket size={18} aria-hidden /> My tickets <ChevronRight size={17} aria-hidden /></span>
+        <strong>{!queueOK ? "View tickets" : ticket ? code + " · " + status : "No active tickets"}</strong>
+        <small>{ticket ? (active.length > 1 ? active.length + " active tickets · " : "") +
+          "As of " + checked + " GMT" : queueOK ? "View your tickets" : "Open tickets to check"}</small>
+      </Link>
+    </section>
+  );
+}
 
 export default async function Account({
   searchParams,
@@ -104,7 +160,7 @@ export default async function Account({
       <div className="dla-layout">
         
 
-        <main className="dla-content">
+        <main className="dla-content" data-screen={view}>
           {params.error === "logout" && (
             <p role="alert">Could not sign out. Please try again.</p>
           )}
@@ -113,11 +169,11 @@ export default async function Account({
             <>
               <section className="dla-welcome">
                 <div>
-                  <span className="dla-eyebrow">Your Dayloop account</span>
+                  
                   <h1>
-                    Welcome{firstName ? `, ${firstName}` : ""}.
+                    Welcome{firstName ? `, ${firstName}` : ""}
                   </h1>
-                  <p>Make more time for what matters today.</p>
+                  <p>Less waiting. More living.</p>
                   <span className="dla-connected">
                     <ShieldCheck size={17} />
                     Signed in securely
@@ -128,34 +184,20 @@ export default async function Account({
                 </div>
               </section>
 
-              <div className="dla-section-heading">
-                <h2>Make the most of your day</h2>
-                <p>Choose how you want to use Dayloop.</p>
-              </div>
+              <Suspense fallback={
+                <div className="dlNow" role="status" aria-label="Loading your visits">
+                  <div className="dlNowPlaceholder" />
+                  <div className="dlNowPlaceholder" />
+                </div>
+              }>
+                <VisitSnapshot userId={user.id} />
+              </Suspense>
 
-              <div className="dla-mode-grid">
-                <article className="dla-mode-card">
-                  <span className="dla-feature-icon">
-                    <Compass size={27} />
-                  </span>
-                  <h3>Personal</h3>
-                  <p>Discover local businesses, book appointments and join queues from anywhere.</p>
-                  <Link href="/discover" className="dla-primary">
-                    Explore businesses <ArrowRight size={18} />
-                  </Link>
-                </article>
-
-                <article className="dla-mode-card">
-                  <span className="dla-feature-icon">
-                    <Store size={27} />
-                  </span>
-                  <h3>Business</h3>
-                  <p>Manage your business, organize your team and deliver a better customer experience.</p>
-                  <Link href="/account?view=business" className="dla-secondary">
-                    Business workspace <ArrowUpRight size={18} />
-                  </Link>
-                </article>
-              </div>
+              <Link href="/discover" className="dla-primary dlExploreAction">
+                <Compass size={21} aria-hidden />
+                Find a service
+                <ArrowRight size={18} aria-hidden />
+              </Link>
 
               <div className="dla-section-heading">
                 <h2>Quick access</h2>
@@ -163,8 +205,8 @@ export default async function Account({
 
               <div className="dla-quick-grid">
                 {[
-                  { label: "My bookings", detail: "Manage your appointments", icon: CalendarDays, href: "/bookings" },
-                  { label: "My tickets", detail: "Track or claim a ticket", icon: Ticket, href: "/account?view=tickets" },
+                  { label: "Business workspace", detail: "Businesses and team roles", icon: Store, href: "/account?view=business" },
+                  { label: "Claim a ticket", detail: "Add a walk-in ticket", icon: Ticket, href: "/account?view=tickets" },
                   { label: "Notifications", detail: "Stay up to date", icon: Bell, href: "/account?view=notifications" },
                   { label: "Account settings", detail: "Profile and security", icon: Settings, href: "/account?view=settings" },
                 ].map(({ label, detail, icon: Icon, href }) => (
@@ -218,8 +260,8 @@ export default async function Account({
           {view === "tickets" && (
             <>
               <div className="dla-page-heading">
-                <h1>My tickets</h1>
-                <p>Keep track of your place in the queue.</p>
+                <h1>Claim a ticket</h1>
+                <p>Add a walk-in ticket to your account.</p>
               </div>
 
               <section className="dla-panel">
@@ -243,7 +285,7 @@ export default async function Account({
                 <p>Your updates, reminders and activity.</p>
               </div>
 
-              <section className="dla-panel">
+              <section className="dla-panel dlInboxPanel">
                 <Notifications key={user.id} />
               </section>
             </>

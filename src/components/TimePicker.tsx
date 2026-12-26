@@ -1,6 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Clock3,
+  CheckCircle2,
+  LoaderCircle,
+} from "lucide-react";
 import { loadSlots, type Slot } from "@/app/slots";
 
 // GHANA TIME FORMAT
@@ -18,17 +25,6 @@ const dateLabel = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
 });
-
-// SELECTED AND UNSELECTED BUTTON STYLES
-
-function style(active: boolean) {
-  return (
-    "shrink-0 rounded-xl border px-4 py-3 text-sm font-bold motion-safe:transition-colors " +
-    (active
-      ? "border-[#B9165D] bg-[#B9165D] text-white"
-      : "border-stone-400/50 hover:border-[var(--accent)]")
-  );
-}
 
 export default function TimePicker({
   service,
@@ -55,10 +51,24 @@ export default function TimePicker({
 
   const [choice, setChoice] = useState<Slot | null>(null);
 
-  // CHECK AVAILABLE APPOINTMENT TIMES
+  const [period, setPeriod] = useState("");
+  const request = useRef(0);
+  const groups = ["Morning", "Afternoon", "Evening"].map((label, index) => ({
+    label,
+    times: slots.filter((slot) => {
+      const hour = new Date(slot.starts_at).getUTCHours();
+      return (hour < 12 ? 0 : hour < 17 ? 1 : 2) === index;
+    }),
+  })).filter((group) => group.times.length > 0);
+  const current = groups.find((group) => group.label === period) ?? groups[0];
+
+  // Ignore stale results when a customer changes days quickly.
 
   async function check(date: string) {
+    if (state === "loading" && date === day) return;
+    const id = ++request.current;
     setDay(date);
+    setPeriod("");
 
     setChoice(null);
 
@@ -68,6 +78,7 @@ export default function TimePicker({
 
     try {
       const result = await loadSlots(service, worker, date);
+      if (id !== request.current) return;
 
       if (typeof result === "string") {
         setState(result);
@@ -78,121 +89,189 @@ export default function TimePicker({
 
       setState(result.length ? "ready" : "empty");
     } catch {
-      setState("error");
+      if (id === request.current) setState("error");
     }
   }
 
+
   return (
-    <section
-      className="
-        grid min-w-0 gap-3
-        border-t border-stone-400/30
-        pt-5
-      "
-    >
-      {/* DATE SELECTION */}
+    <section className="dvTime">
+      
+      <div className="dvDateControls">
+        <div>
+          <h2>Choose a date</h2>
+          <p className="dvHint">
+            Times in GMT
+          </p>
+        </div>
 
-      <strong className="text-xl">Choose a date</strong>
+        <div className="dvDateArrows">
+          {[-1, 1].map((direction) => (
+            <button
+              key={direction}
+              type="button"
+              aria-label={
+                direction === -1
+                  ? "Show earlier dates"
+                  : "Show later dates"
+              }
+              onClick={(event) => {
+                const strip = event.currentTarget
+                  .closest(".dvTime")
+                  ?.querySelector(".dvDays");
 
-      <p className="text-sm">Ghana time · Scroll for more dates</p>
+                if (!strip) return;
 
-      <div
-        className="
-          flex min-w-0 gap-2
-          overflow-x-auto p-1 pb-3
-        "
-      >
-        {days.map((date) => (
-          <button
-            type="button"
-            key={date}
-            disabled={state === "loading"}
-            aria-pressed={date === day}
-            className={style(date === day)}
-            onClick={() => check(date)}
-          >
-            {dateLabel.format(new Date(date))}
-          </button>
-        ))}
+                strip.scrollBy({
+                  left: direction * strip.clientWidth * 0.8,
+                  behavior: window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                  ).matches ? "instant" : "smooth",
+                });
+              }}
+            >
+              {direction === -1 ? "\u2190" : "\u2192"}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* AVAILABILITY MESSAGES */}
+      <div className="dvDays">
+        {days.map((date, index) => {
+          const value = new Date(date);
 
-      <div role="status">
-        {state === "loading" && "Checking availability…"}
+          return (
+            <button
+              type="button"
+              key={date}
+              aria-busy={state === "loading" && date === day}
+              aria-pressed={date === day}
+              aria-label={dateLabel.format(value)}
+              className="dvDay"
+              onClick={(event) => {
+                event.currentTarget.scrollIntoView({ block: "nearest", inline: "center" });
+                void check(date);
+              }}
+            >
+              <span>
+                {index === 0
+                  ? "Today"
+                  : value.toLocaleDateString("en-GB", {
+                      weekday: "short",
+                      timeZone: "Africa/Accra",
+                    })}
+              </span>
 
-        {state === "empty" && "No times available. Try another day or worker."}
+              <strong>{value.getUTCDate()}</strong>
 
-        {state === "error" && "Couldn’t load times. Select a date to retry."}
+              <span>
+                {value.toLocaleDateString("en-GB", {
+                  month: "short",
+                  timeZone: "Africa/Accra",
+                })}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div role="status" className="dvMessage">
+        {state === "loading" && (
+          <div className="dvLoading">
+            <LoaderCircle size={19} />
+            Checking available times…
+          </div>
+        )}
+
+        {state === "empty" && (
+          <p>No available times. Try another date or worker.</p>
+        )}
+
+        {state === "error" && (
+          <div className="dvRetry">
+            <span>Could not load times for this day.</span>
+            <button type="button" onClick={() => check(day)}>Try again</button>
+          </div>
+        )}
 
         {state === "signin" && (
-          <a className="underline" href="/sign-in">
+          <a href="/sign-in" className="underline">
             Sign in to see available times
           </a>
         )}
       </div>
 
-      {/* MORNING, AFTERNOON AND EVENING */}
-
-      {["Morning", "Afternoon", "Evening"].map((label, i) => {
-        const group = slots.filter((slot) => {
-          const hour = new Date(slot.starts_at).getUTCHours();
-
-          return (hour < 12 ? 0 : hour < 17 ? 1 : 2) === i;
-        });
-
-        return (
-          group.length > 0 && (
-            <div key={label}>
-              <strong>{label}</strong>
-
-              <div
-                className="
-                    mt-2 flex flex-wrap gap-2
-                  "
-              >
-                {group.map((slot) => (
-                  <button
-                    key={slot.starts_at}
-                    type="button"
-                    aria-pressed={choice === slot}
-                    className={style(choice === slot)}
-                    onClick={() => setChoice(slot)}
-                  >
-                    {clock.format(new Date(slot.starts_at))}
-                  </button>
-                ))}
-              </div>
+      {current && (
+        <>
+          <div className="dvTimeHeading">
+            <h2>Choose a time</h2>
+            <span role="status">{dateLabel.format(new Date(day))} · {slots.length} {slots.length === 1 ? "time" : "times"}</span>
+          </div>
+          {groups.length > 1 && (
+            <div className="dvFilters" role="group" aria-label="Time of day">
+              {groups.map((group) => (
+                <button
+                  key={group.label}
+                  type="button"
+                  aria-pressed={current.label === group.label}
+                  onClick={() => {
+                    if (group.label !== current.label) {
+                      setPeriod(group.label);
+                      setChoice(null);
+                    }
+                  }}
+                >
+                  {group.label}
+                  <span>{group.times.length}</span>
+                </button>
+              ))}
             </div>
-          )
-        );
-      })}
-
-      {/* APPOINTMENT PREVIEW */}
+          )}
+          <div className="dvPeriod">
+            <div className="dvSlots" role="group" aria-label={current.label + " in GMT"}>
+              {current.times.map((slot) => (
+                <button
+                  key={slot.starts_at}
+                  type="button"
+                  aria-pressed={choice === slot}
+                  onClick={() => setChoice(slot)}
+                >
+                  {clock.format(new Date(slot.starts_at))}
+                </button>
+              ))}
+            </div>
+          </div>
+          {!choice && <p className="dvHint">Choose a time to review your visit. Nothing is reserved yet.</p>}
+        </>
+      )}
 
       {choice && (
-        <div
-          role="status"
-          className="
-            rounded-2xl
-            bg-[var(--soft)]
-            p-4
-          "
-        >
-          <strong>
-            {name}
-            {" · "}
-            {dateLabel.format(new Date(day))}
-          </strong>
+        <div className="dvPreview" role="status">
+          <div className="dvPreviewTitle">
+            <CheckCircle2 size={21} />
+            Selected time
+          </div>
+
+          <strong>{name}</strong>
 
           <div>
+            <CalendarDays size={17} />
+            {dateLabel.format(new Date(day))}
+          </div>
+
+          <div>
+            <Clock3 size={17} />
             {clock.format(new Date(choice.starts_at))}
             {" – "}
             {clock.format(new Date(choice.ends_at))}
           </div>
 
+          <p className="dvHint">
+            Your time is reserved only after you confirm on the next screen.
+          </p>
+
           <a
-            className="btn accent mt-3"
+            className="dvPrimary"
             href={
               "/bookings?" +
               new URLSearchParams({
@@ -204,6 +283,7 @@ export default function TimePicker({
             }
           >
             Review appointment
+            <ArrowRight size={19} />
           </a>
         </div>
       )}

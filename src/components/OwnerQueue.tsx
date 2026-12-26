@@ -186,7 +186,7 @@ export default function OwnerQueue({
 
   return (
     <section
-      className="
+      className="dlDesk
         rounded-2xl
         border border-stone-400/30
         bg-[#F8FAFC]
@@ -233,7 +233,7 @@ export default function OwnerQueue({
         </button>
       </div>
 
-      <p className="my-4 text-sm">Ghana time · Updates every 30 seconds</p>
+      <p className="my-4 text-sm">GMT · Updates every 30 seconds</p>
 
       {/* ACTION FEEDBACK */}
 
@@ -255,18 +255,14 @@ export default function OwnerQueue({
         <>
           {/* QUEUE SUMMARY */}
 
-          <div
-            className="
-              mb-5 flex flex-wrap
-              gap-4 font-semibold
-            "
-          >
-            <span>Waiting · {count("waiting")}</span>
-
-            <span>Called · {count("called")}</span>
-
-            <span>Serving · {count("serving")}</span>
-          </div>
+          <dl className="dlDeskStats">
+            {(["waiting", "called", "serving"] as const).map((state) => (
+              <div key={state}>
+                <dt>{state[0].toUpperCase() + state.slice(1)}</dt>
+                <dd>{count(state)}</dd>
+              </div>
+            ))}
+          </dl>
 
           {/* EMPTY QUEUE */}
 
@@ -274,9 +270,10 @@ export default function OwnerQueue({
 
           {/* CUSTOMER TICKETS */}
 
+          <div className="dlDeskGrid">
           {list.map((ticket) => (
             <article
-              key={ticket.id}
+              key={ticket.id} data-stage={ticket.status}
               className="
                 grid gap-2
                 border-t border-stone-400/30
@@ -408,6 +405,7 @@ export default function OwnerQueue({
               </button>
             </article>
           ))}
+          </div>
         </>
       )}
     </section>

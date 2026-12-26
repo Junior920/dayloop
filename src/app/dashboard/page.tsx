@@ -382,26 +382,10 @@ status: typeof status === "string" ? status : "all",
         >
           <strong className="text-xl">Branch directory</strong>
 
-          {/* OWNER ACTIVITY HISTORY */}
-
-          <OwnerActivity
-            key={"history-" + active.id}
-            shop={active.id}
-            branches={active.branches.map(({ id, name }) => ({
-              id,
-              name,
-            }))}
-          />
-
-          <BranchStaff
-            key={active.id}
-            shop={active.id}
-            branches={active.branches}
-          />
-
+          <div className="dlBranchGrid">
           {active.branches.map((branch) => (
             <div
-              key={branch.id}
+              key={branch.id} data-branch-card=""
               className="
                 flex items-center gap-3
                 border-b border-[#E2E7F0]
@@ -422,13 +406,13 @@ status: typeof status === "string" ? status : "all",
               />
             </div>
           ))}
-
+          </div>
           {/* ADD BRANCH FORM */}
 
           <form
             key={"add-branch-" + active.id}
             action={addBranch}
-            className="mt-7"
+            className="dlBranchCreate"
           >
             <input type="hidden" name="shop" value={active.id} />
 
@@ -464,6 +448,22 @@ status: typeof status === "string" ? status : "all",
               {messages.get(result ?? "")}
             </div>
           </form>
+          {/* OWNER ACTIVITY HISTORY */}
+
+          <OwnerActivity
+            key={"history-" + active.id}
+            shop={active.id}
+            branches={active.branches.map(({ id, name }) => ({
+              id,
+              name,
+            }))}
+          />
+
+          <BranchStaff
+            key={active.id}
+            shop={active.id}
+            branches={active.branches}
+          />
         </div>
       )}
 

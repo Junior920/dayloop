@@ -78,7 +78,7 @@ async function save(shop: string, ref: string) {
       (order.amount_pesewas / 100).toFixed(2) +
       ". Test period ends " +
       date +
-      " Ghana time."
+      " GMT."
     );
   } catch (error) {
     if (error instanceof TestPaymentStatus) {

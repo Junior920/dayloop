@@ -25,7 +25,7 @@ export default function TestAccess({
         "
       >
         <label>
-          Preview date · Ghana time
+          Preview date · GMT
           <input
             className="block rounded-xl border p-2"
             name="day"

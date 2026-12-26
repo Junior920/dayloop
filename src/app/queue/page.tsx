@@ -1,7 +1,21 @@
+import LeaveQueue, { ConfirmTickets } from "@/components/LeaveQueue";
+import "./queue-v1.css";
+import {
+  Ticket as TicketIcon,
+  UsersRound,
+  Clock3,
+  BellRing,
+  CircleCheck,
+  UserRound,
+  Radio,
+  Plus,
+  Timer,
+  Info,
+} from "lucide-react";
 import CustomerRecordCard from "@/components/CustomerRecordCard";
 import CustomerRecordDetails from "@/components/CustomerRecordDetails";
 import "@/components/customer-records.css";
-import RemoveTicket from "@/components/RemoveTicket";
+
 import AppNavigation from "@/components/AppNavigation";
 import CustomerHeader from "@/components/CustomerHeader";
 import FamilyNames from "@/components/FamilyNames";
@@ -183,123 +197,157 @@ function TicketCard({
 
   const elapsed = t.elapsed ?? 0;
 
-  const statusStyle =
-    t.status === "called"
-      ? "rounded-xl bg-[#B9165D] p-4 text-white"
-      : "text-lg";
 
   return (
     <>
-      {/* CUSTOMER NAME AND TICKET NUMBER */}
+      <div className="dqHeader">
+        <span className="dqBadge" data-state={t.status}>
+          {t.status === "called" ? (
+            <BellRing size={16} />
+          ) : t.status === "serving" ? (
+            <CircleCheck size={16} />
+          ) : (
+            <Clock3 size={16} />
+          )}
 
-      <div
-        className="
-          border-y border-dashed
-          border-stone-400
-          py-5 text-center
-        "
-      >
-        <div className="text-lg font-bold">{t.customer_name}</div>
+          {t.status === "waiting"
+            ? "Waiting"
+            : t.status === "called"
+              ? "Your turn"
+              : t.status === "serving"
+                ? "In service"
+                : labels[t.status]}
+        </span>
 
-        <div
-          className="
-            mt-2 text-6xl
-            font-bold
-            text-[var(--accent)]
-          "
-        >
-          {code(t.ticket_no)}
+        <span className="dqRefresh">
+          <Radio size={15} />
+          Updates every 15s
+        </span>
+      </div>
+
+      <div className="dqIdentity">
+        <div>
+          <span className="dqTicketLabel">
+            <TicketIcon size={18} />
+            Your ticket
+          </span>
+
+          <strong className="dqNumber">
+            {code(t.ticket_no)}
+          </strong>
+        </div>
+
+        <div className="dqCustomer">
+          <UserRound size={18} />
+          <strong>{t.customer_name}</strong>
         </div>
       </div>
 
-      {/* CUSTOMER STATUS */}
+      {t.status === "called" && (
+        <div className="dqCalled" role="alert">
+          <BellRing size={27} />
 
-      <output className={"text-center font-bold " + statusStyle}>
-        {labels[t.status]}
-      </output>
+          <div>
+            <strong>It is your turn!</strong>
 
-      {/* SERVICE DETAILS */}
-
-      <CustomerRecordDetails summary={t.summary} />
-
-      <div className="dl-record-price">
-        <span>Service price</span>
-        <strong>{money(t.price_pesewas)}</strong>
-      </div>
-
-      {active(t) && <p className="text-sm">Updates every 15 seconds</p>}
-
-      {/* WAITING CUSTOMER */}
+            <p>
+              Please check in with the business now.
+            </p>
+          </div>
+        </div>
+      )}
 
       {t.status === "waiting" && (
         <>
-          <div
-            className="
-              grid grid-cols-2
-              gap-3 border-y
-              border-stone-400/40
-              py-4
-            "
-          >
+          <div className="dqMetrics">
             <div>
-              People ahead
-              <div className="text-2xl font-bold">{t.ahead}</div>
+              <UsersRound size={20} />
+
+              <span>People ahead</span>
+
+              <strong>{t.ahead ?? "N/A"}</strong>
             </div>
 
             <div>
-              Estimated wait
-              <div className="text-xl font-bold">{waitText(t.eta)}</div>
+              <Clock3 size={20} />
+
+              <span>Estimated wait</span>
+
+              <strong>
+                {waitText(t.eta)}
+              </strong>
             </div>
           </div>
 
-          <p>
-            Now serving · {t.serving ? code(t.serving) : "No active service"}
-          </p>
+          <div className="dqServing">
+            <span>
+              {t.serving != null && <span className="dqDot" />}
+              Now serving
+            </span>
 
-          <p className="text-sm">
-            For your chosen worker only. Timing may change.
+            <strong>
+              {t.serving != null
+                ? code(t.serving)
+                : "No one yet"}
+            </strong>
+          </div>
+
+          <p className="dqHint">
+            Wait times may change as the queue moves.
           </p>
         </>
       )}
 
-      {/* SERVICE IN PROGRESS */}
-
       {t.status === "serving" && (
-        <div>
-          <p>
-            {elapsed} min elapsed
-            {" · "}
-            {t.minutes} min scheduled
-          </p>
+        <div className="dqProgress">
+          <div>
+            <strong>
+              <Timer size={19} />
+              Service in progress
+            </strong>
 
-          <progress
-            aria-label="Scheduled time elapsed"
-            className="
-              mt-2 w-full
-              accent-[#B9165D]
-            "
-            value={Math.min(elapsed, t.minutes)}
-            max={t.minutes}
-          />
+            <span>{elapsed} min elapsed</span>
+          </div>
 
-          <p className="text-sm">
-            The business will confirm when your service is complete.
+          {t.minutes > 0 && (
+            <progress
+              aria-label="Scheduled time elapsed"
+              value={Math.min(
+                Math.max(elapsed, 0),
+                t.minutes
+              )}
+              max={t.minutes}
+            />
+          )}
+
+          <p className="dqHint">
+            Scheduled duration: {t.minutes} min.
+            The business will confirm completion.
           </p>
         </div>
       )}
 
-      {/* INDIVIDUAL CANCELLATION */}
+      <div className="dqBusiness">
+        <CustomerRecordDetails summary={t.summary} />
+      </div>
+
+      <div className="dqPrice">
+        <span>Service price</span>
+
+        <strong>
+          {money(t.price_pesewas)}
+        </strong>
+      </div>
+
+            {/* INDIVIDUAL CANCELLATION */}
 
       {t.status === "waiting" && (
-        <details>
-          <summary>Leave queue · {t.customer_name}</summary>
-
-          <form action={submit}>
-            <button className="btn outline mt-3" name="leave" value={t.id}>
-              Yes, leave queue
-            </button>
-          </form>
-        </details>
+        <LeaveQueue
+    id={t.id}
+    name={t.customer_name}
+    ticket={code(t.ticket_no)}
+    action={submit}
+  />
       )}
     </>
   );
@@ -324,16 +372,28 @@ function JoinForm({
   }
 
   return (
-    <form action={submit} className="grid gap-4">
-      <p>{summary}</p>
+    
+<form action={submit} className="dqJoin">
+  <div className="dqJoinSummary">
+    <CustomerRecordDetails summary={summary} />
 
-      <p>
-        {money(offer.price_pesewas)}
-        {" · "}
-        Waiting list only. No appointment time reserved.
-      </p>
+    <div className="dqPrice">
+      <span>Price per person</span>
+      <strong>{money(offer.price_pesewas)}</strong>
+    </div>
+  </div>
 
-      <input type="hidden" name="service" value={service} />
+  <div className="dqNotice">
+    <Info size={19} />
+    <span>
+      You are joining a live queue.
+      No appointment time will be reserved.
+    </span>
+  </div>
+
+  
+
+  <input type="hidden" name="service" value={service} />
 
       <input type="hidden" name="worker" value={worker} />
 
@@ -365,7 +425,7 @@ function JoinForm({
         number.
       </p>
 
-      <button className="btn accent">Confirm tickets</button>
+      <ConfirmTickets />
     </form>
   );
 }
@@ -382,44 +442,64 @@ function LoadError() {
 
 // DISPLAY ALL OF TODAY'S TICKETS
 
+
 function Today({
   tickets,
 }: Readonly<{
   tickets: Ticket[];
 }>) {
   return (
-    <>
-      <div
-        className="
-          flex flex-wrap
-          justify-between gap-2
-        "
-      >
-        <Link href="/discover" className="font-bold underline">
-          Add another ticket
-        </Link>
+    <div className="dqDirectory">
+      <div className="dqToolbar">
+        <span>
+          {tickets.length}{" "}
+          {tickets.length === 1
+            ? "active ticket"
+            : "active tickets"}
+        </span>
 
         {tickets.some(active) && <TicketRefresh />}
       </div>
 
-      {!tickets.length && (
-        <p>No active tickets today. Choose a service in Discover.</p>
-      )}
+      {!tickets.length ? (
+        <div className="dqEmpty">
+          <span className="dqEmptyIcon">
+            <TicketIcon size={32} strokeWidth={1.7} />
+          </span>
 
-      {tickets.map((ticket) => (
-        <article
-          id={"visit-" + ticket.id}
-          key={ticket.id}
-          className="
-            grid gap-4
-            rounded-2xl border
-            border-stone-400/30 p-4
-          "
-        >
-          <TicketCard ticket={ticket} />
-        </article>
-      ))}
-    </>
+          <h2>No active tickets</h2>
+
+          <p>
+            Join a business queue and follow your
+            position from here.
+          </p>
+
+          <Link href="/discover" className="dqPrimary">
+            Explore businesses
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="dqList">
+            {tickets.map((ticket) => (
+              <article
+                id={"visit-" + ticket.id}
+                key={ticket.id}
+                className="dqCard"
+                data-state={ticket.status}
+              >
+                <TicketCard ticket={ticket} />
+              </article>
+            ))}
+          </div>
+
+          <Link href="/discover" className="dqAdd">
+            <Plus size={19} />
+            Add another ticket
+          </Link>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -430,13 +510,21 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
     return (
       <div className="dl-ticket-empty">
         <strong>No past tickets</strong>
-        <p>Completed, cancelled and missed tickets will appear here.</p>
+        <p>Your completed, cancelled and missed queue tickets will appear here.</p>
       </div>
     );
   }
 
   return (
-    <div className="dl-ticket-history">
+    <div className="dqHistory">
+      <div className="dqToolbar">
+        <span>
+          {tickets.length}{" "}
+          {tickets.length === 1 ? "past ticket" : "past tickets"}
+        </span>
+      </div>
+
+      <div className="dl-ticket-history">
       {tickets.map((ticket) => (
         <CustomerRecordCard
           key={ticket.id}
@@ -462,6 +550,7 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
         />
       ))}
     </div>
+    </div>
   );
 }
 
@@ -472,7 +561,7 @@ const errors = new Map(
     remove: "Unable to remove this ticket. Refresh your history and try again.",
     paused: "This business is temporarily unable to accept new queue entries.",
     duplicate:
-      "Repeated name or active ticket for that name. No new tickets added.",
+      "A name was entered twice or already has an active ticket. Check your tickets before trying again.",
 
     invalid: "Check the names and Ghana phone number.",
 

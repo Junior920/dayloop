@@ -187,3 +187,26 @@
     display: none;
   }
 }
+
+/* Dayloop responsive workspace */
+.dl-loading-page .dl-sk-explore {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.dl-sk-grid > .dl-sk-card { min-width:0 }
+.dl-sk-explore .dl-sk-cover { aspect-ratio:16/9 }
+@media (max-width:639px) {
+  .dl-sk-explore .dl-sk-cover { aspect-ratio:5/4 }
+  .dl-sk-explore .dl-sk-body { padding:12px; gap:10px }
+  .dl-sk-explore .dl-sk-footer > * { max-width:40% }
+}
+@media (min-width:1024px) {
+  .dl-loading-page:has(.dl-sk-records) { padding-left:248px; padding-top:70px }
+  .dl-loading-page:has(.dl-sk-records)::before {
+    content:""; position:fixed; inset:0 auto 0 0; width:248px;
+    background:linear-gradient(var(--dl-border),var(--dl-border)) 22px 32px / 128px 24px no-repeat, linear-gradient(var(--dl-surface-soft),var(--dl-surface-soft)) 16px 110px / 216px 48px no-repeat, var(--dl-surface); border-right:1px solid var(--dl-border); pointer-events:none;
+  }
+}
+@media (min-width:1120px) {
+  .dl-loading-page .dl-sk-records { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

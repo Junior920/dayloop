@@ -227,11 +227,9 @@ export default async function Workers({
 
             {[...team, null].map((worker) => (
               <details
-                key={worker?.id ?? "new"}
+                key={worker?.id ?? "new"} data-active={worker?.active}
                 className="
-                  border-t
-                  border-stone-400/30
-                  py-4
+                  dlEditor
                 "
               >
                 <summary
@@ -256,7 +254,7 @@ export default async function Workers({
                       {worker.job_title}
                       {" · "}
                       {worker.active ? "Active" : "Paused"}
-                      {" · Edit"}
+                      
                     </span>
                   )}
                 </summary>

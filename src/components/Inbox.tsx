@@ -173,7 +173,7 @@ export default function Inbox({ initial, load }: Props) {
           key={item.id}
           className="grid gap-2 border-t border-current/20 py-4 wrap-anywhere"
         >
-          <small>{item.stamp} Ghana time</small>
+          <small>{item.stamp} GMT</small>
 
           <strong>{item.title}</strong>
 

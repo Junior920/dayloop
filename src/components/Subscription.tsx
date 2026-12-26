@@ -172,7 +172,7 @@ export default async function Subscription({
 
   return (
     <section
-      className="
+      className="dlPlanOverview 
         rounded-2xl
         border border-stone-400/30
         p-5 sm:p-7
@@ -250,7 +250,7 @@ export default async function Subscription({
 
                   <dd>
                     {date.format(new Date(value))}
-                    {" · Ghana time"}
+                    {" · GMT"}
                   </dd>
                 </div>
               ),
@@ -317,9 +317,9 @@ export default async function Subscription({
       ) : !plans.data.length ? (
         <p>Plans and free trials aren’t available yet.</p>
       ) : (
-        <ul className="divide-y divide-stone-400/30">
+        <ul className="dlPlanGrid">
           {plans.data.map((p) => (
-            <li key={p.code} className="py-4">
+            <li key={p.code} data-selected={p.code === s.plan_code}>
               {/* PLAN NAME AND PRICE */}
 
               <div
@@ -328,7 +328,7 @@ export default async function Subscription({
                   justify-between gap-2
                 "
               >
-                <strong>{p.name}</strong>
+                <strong>{p.name}{p.code === s.plan_code && <span className="dlPlanLabel">Assigned plan</span>}</strong>
 
                 {p.custom_quote ? (
                   <span>Custom quote</span>

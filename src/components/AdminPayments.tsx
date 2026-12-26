@@ -250,7 +250,7 @@ export default async function AdminPayments() {
           "
           >
             Latest test payment · {date.format(new Date(p.latest_payment))}
-            {" · Ghana time"}
+            {" · GMT"}
           </p>
         )}
       </section>

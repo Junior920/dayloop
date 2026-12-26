@@ -172,7 +172,7 @@ export default function AdminCustomerActivity({
 
       {result && !result.error && (
         <p className="mt-4 text-xs opacity-75">
-          Ghana time · Replacement tickets are included in total queue records.
+          GMT · Replacement tickets are included in total queue records.
         </p>
       )}
     </div>

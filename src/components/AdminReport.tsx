@@ -81,7 +81,7 @@ export default function AdminReport({
             : period === "month"
               ? "Last 12 months"
               : "Last 7 days"}
-        {" · Ghana time"}
+        {" · GMT"}
       </p>
 
       {growth ? (

@@ -70,7 +70,7 @@ export default function AdminTrial({ name, end, extendAction }: Props) {
         {newEnd && (
           <p className="text-sm font-semibold">
             New expiry · {date.format(newEnd)}
-            {" · Ghana time"}
+            {" · GMT"}
           </p>
         )}
 

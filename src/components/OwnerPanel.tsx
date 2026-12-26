@@ -108,7 +108,7 @@ export default function OwnerPanel({
     >
       {/* SIDEBAR */}
 
-      <aside
+      <aside data-compact={mini}
         className={
           "shrink-0 bg-[#141412] text-[#FFFFFF] transition-all " +
           (mini ? "md:w-20" : "md:w-56")
@@ -129,8 +129,8 @@ export default function OwnerPanel({
 
             <button
               className="hidden md:flex p-2"
-              aria-label="Collapse sidebar"
-              aria-pressed={mini}
+              aria-label={mini ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={!mini}
               onClick={() => collapse(!mini)}
             >
               <PanelLeft size={19} />
@@ -291,7 +291,7 @@ export default function OwnerPanel({
 
               <p className="mt-2">
                 {suspensionEnd
-                  ? `Access will be restored automatically on ${suspensionEnd} Ghana time.`
+                  ? `Access will be restored automatically on ${suspensionEnd} GMT.`
                   : "This suspension remains in effect until Dayloop restores access."}
               </p>
             </div>

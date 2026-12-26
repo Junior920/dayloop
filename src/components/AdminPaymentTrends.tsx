@@ -97,7 +97,7 @@ export default function AdminPaymentTrends({ trends }: { trends: Trend[] }) {
         Payment trends
       </h2>
 
-      <p className="mt-2 text-sm opacity-75">{description} · Ghana time</p>
+      <p className="mt-2 text-sm opacity-75">{description} · GMT</p>
 
       {/* PERIOD SELECTOR */}
 

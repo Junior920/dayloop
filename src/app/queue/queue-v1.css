@@ -1,0 +1,1204 @@
+
+
+/* DAYLOOP LIVE QUEUE V1 */
+
+.dqDirectory,
+.dqList,
+.dqJoin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+
+.dqDirectory *,
+.dqJoin * {
+  box-sizing: border-box;
+}
+
+.dqDirectory svg,
+.dqJoin svg {
+  flex-shrink: 0;
+}
+
+.dqToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--dl-muted);
+  font-size: 14px;
+}
+
+.dqToolbar button {
+  min-height: 44px;
+}
+
+.dl-customer-records .dqCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: 18px;
+  padding: clamp(17px, 3vw, 26px);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  border: 1px solid var(--dl-border);
+  border-radius: 24px;
+  box-shadow: 0 5px 22px rgba(15,27,61,.04);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 100px;
+}
+
+.dqHeader,
+.dqIdentity,
+.dqServing,
+.dqPrice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dqBadge,
+.dqRefresh,
+.dqTicketLabel,
+.dqCustomer,
+.dqServing > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dqBadge {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 30px;
+  color: #1e40af;
+  background: #e8efff;
+}
+
+.dqBadge[data-state="called"],
+.dqBadge[data-state="serving"] {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.dayloop-dark .dqBadge {
+  background: #1e3a5f;
+  color: #bfdbfe;
+}
+
+.dayloop-dark .dqBadge[data-state="called"],
+.dayloop-dark .dqBadge[data-state="serving"] {
+  background: #153d2d;
+  color: #86efac;
+}
+
+.dqRefresh {
+  color: var(--dl-muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.dqIdentity {
+  padding: 20px;
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+  border-radius: 19px;
+}
+
+.dqIdentity .dqTicketLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  opacity: .85;
+}
+
+.dqIdentity .dqNumber {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(37px, 6vw, 49px);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.dqIdentity .dqCustomer {
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  font-size: 14px;
+}
+
+.dqIdentity .dqCustomer strong,
+.dqIdentity svg {
+  color: inherit;
+}
+
+.dqMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.dqMetrics > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 16px;
+  gap: 8px;
+  border-radius: 17px;
+  background: var(--dl-surface-soft);
+  border: 1px solid var(--dl-border);
+}
+
+.dqMetrics svg {
+  color: var(--dl-text);
+}
+
+.dqMetrics span {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dl-muted);
+}
+
+.dqMetrics strong {
+  margin-top: auto;
+  font-size: clamp(19px, 4.7vw, 25px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -.035em;
+  color: var(--dl-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dqServing {
+  font-size: 14px;
+}
+
+.dqServing > span {
+  color: var(--dl-muted);
+}
+
+.dqServing strong {
+  font-weight: 750;
+  color: var(--dl-text);
+}
+
+.dqDot {
+  width: 8px;
+  height: 8px;
+  background: #16a34a;
+  border-radius: 50%;
+}
+
+.dqCard .dqHint {
+  margin: 0;
+  color: var(--dl-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dqBusiness {
+  min-width: 0;
+  padding-top: 19px;
+  border-top: 1px solid var(--dl-border);
+}
+
+.dqPrice {
+  border-top: 1px dashed var(--dl-border);
+  padding-top: 17px;
+}
+
+.dqPrice span {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dqPrice strong {
+  color: var(--dl-text);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dqCalled {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #e5f7ed;
+  color: #166534;
+  border: 1px solid #b8e9cf;
+  border-radius: 18px;
+}
+
+.dqCalled strong {
+  color: inherit;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.dqCalled p {
+  color: inherit;
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dayloop-dark .dqCalled {
+  background: #153d2d;
+  color: #86efac;
+  border-color: #225d43;
+}
+
+.dqProgress {
+  display: grid;
+  gap: 13px;
+  padding: 17px;
+  border-radius: 18px;
+  background: var(--dl-surface-soft);
+}
+
+.dqProgress > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dqProgress strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+
+.dqProgress span {
+  font-size: 13px;
+  color: var(--dl-muted);
+}
+
+.dqProgress progress {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 30px;
+  overflow: hidden;
+  accent-color: var(--dl-selection);
+}
+
+.dqProgress progress::-webkit-progress-bar {
+  background: #8795ac35;
+  border-radius: 30px;
+}
+
+.dqProgress progress::-webkit-progress-value {
+  background: var(--dl-selection);
+  border-radius: 30px;
+}
+
+.dqCard > details {
+  min-width: 0;
+  border-top: 1px solid var(--dl-border);
+}
+
+.dqCard > details > summary {
+  padding: 15px 0 0;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b42332;
+  cursor: pointer;
+}
+
+.dayloop-dark .dqCard > details > summary {
+  color: #fda4af;
+}
+
+.dqCard button[name="leave"] {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 15px;
+  border: 1px solid #e5a7ad;
+  color: #b42332;
+  background: transparent;
+}
+
+.dayloop-dark .dqCard button[name="leave"] {
+  color: #fda4af;
+}
+
+.dqDirectory .dqAdd,
+.dqDirectory .dqPrimary,
+.dqJoin .dqPrimary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 54px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.dqDirectory .dqPrimary,
+.dqJoin .dqPrimary {
+  border: 0;
+  background: #ff3d8b;
+  color: #0f1b3d;
+}
+
+.dqDirectory .dqAdd {
+  border: 1px solid var(--dl-border);
+  color: var(--dl-text);
+  background: var(--dl-surface);
+}
+
+.dqEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 42px 20px;
+  text-align: center;
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface);
+  border-radius: 24px;
+}
+
+.dqEmptyIcon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+}
+
+.dqEmpty h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.dqEmpty p {
+  margin: 0;
+  max-width: 320px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dl-muted);
+}
+
+.dqJoin {
+  margin-top: 20px;
+  color: var(--dl-text);
+}
+
+.dqJoinSummary {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--dl-border);
+  border-radius: 20px;
+  background: var(--dl-surface-soft);
+}
+
+.dqJoin h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -.03em;
+}
+
+.dqJoin label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  min-width: 0;
+}
+
+.dqJoin input:not([type="hidden"]) {
+  min-width: 0;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.dqNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--dl-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dqNotice svg {
+  margin-top: 2px;
+}
+
+:is(.dqDirectory, .dqJoin)
+:is(a, button, summary, input):focus-visible {
+  outline: 3px solid #ff3d8b;
+  outline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .dqList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  
+
+  .dqDirectory .dqAdd {
+    width: fit-content;
+    min-width: 220px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dl-customer-records .dqCard {
+    padding: 15px;
+    gap: 16px;
+  }
+
+  .dqIdentity {
+    padding: 16px;
+  }
+
+  .dqMetrics > div {
+    padding: 12px;
+  }
+
+  .dqMetrics span {
+    font-size: 12px;
+  }
+
+  .dqMetrics strong {
+    font-size: 18px;
+  }
+
+  .dqRefresh {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dqCard[data-state="called"] .dqCalled svg {
+    animation: dqBell .5s ease 2;
+  }
+
+  .dqPrimary,
+  .dqAdd {
+    transition: transform .2s ease;
+  }
+
+  .dqPrimary:active,
+  .dqAdd:active {
+    transform: scale(.98);
+  }
+
+  @keyframes dqBell {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+  }
+}
+
+
+/* DAYLOOP QUEUE V2 */
+
+/* TICKET DIRECTORY */
+
+.dqDirectory,
+.dqHistory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+
+.dl-queue-content .dqList,
+.dl-queue-content .dl-ticket-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  min-width: 0;
+}
+
+.dl-queue-content .dqCard,
+.dl-queue-content .dl-history-card {
+  min-width: 0;
+  width: 100%;
+  border-radius: 22px;
+  box-sizing: border-box;
+}
+
+/* CONSISTENT ICONS */
+
+.dl-queue-content .dqHeader svg,
+.dl-queue-content .dqMetrics svg,
+.dl-queue-content .dqTicketLabel svg,
+.dl-queue-content .dqCustomer svg,
+.dl-queue-content .dqNotice svg,
+.dl-queue-content .dqPrimary svg,
+.dl-queue-content .dqAdd svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+.dl-queue-content .dqBadge svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.dl-queue-content .dqRefresh svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.dl-queue-content .dqMetrics svg {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+.dl-queue-content .dqIdentity svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+.dl-queue-content .dqBadge[data-state="waiting"] {
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  border: 1px solid var(--dl-border);
+}
+
+/* TICKET REFINEMENT */
+
+.dl-queue-content .dqCard {
+  gap: 16px;
+}
+
+.dl-queue-content .dqIdentity {
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.dl-queue-content .dqNumber {
+  font-size: 40px;
+  letter-spacing: -.045em;
+}
+
+.dl-queue-content .dqMetrics > div {
+  gap: 7px;
+}
+
+.dl-queue-content .dqMetrics strong {
+  font-size: 23px;
+}
+
+.dl-queue-content .dqCustomer {
+  overflow-wrap: anywhere;
+}
+
+.dl-queue-content .dqServing {
+  font-size: 14px;
+}
+
+.dl-queue-content .dqHint {
+  margin: 0;
+  color: var(--dl-muted);
+}
+
+.dl-queue-content .dqBusiness {
+  padding-top: 16px;
+}
+
+.dl-queue-content .dqPrice {
+  padding-top: 16px;
+}
+
+/* ERROR NOTIFICATIONS */
+
+.dl-queue-records-panel > p[role="alert"],
+.dl-queue-join-panel > p[role="alert"] {
+  padding: 15px 17px;
+  border-radius: 15px;
+  border: 1px solid #f2d5a4;
+  background: #fff8eb;
+  color: #854d0e;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.6;
+}
+
+.dayloop-dark .dl-queue-records-panel > p[role="alert"],
+.dayloop-dark .dl-queue-join-panel > p[role="alert"] {
+  background: #392d18;
+  border-color: #604a29;
+  color: #fde68a;
+}
+
+/* QUEUE REGISTRATION */
+
+.dl-queue-content .dqJoin {
+  gap: 17px;
+  margin-top: 10px;
+}
+
+.dqJoin fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.dqJoin fieldset legend {
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -.035em;
+  padding-bottom: 8px;
+}
+
+.dqJoin fieldset > button {
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--dl-text);
+  font-weight: 700;
+}
+
+.dqJoin fieldset output {
+  display: block;
+  padding: 15px;
+  border-radius: 14px;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  font-weight: 700;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dqJoin .dqJoinSummary {
+  gap: 14px;
+}
+
+/* DESKTOP TWO COLUMN DIRECTORY */
+
+@media (min-width: 900px) {
+
+  .dl-queue-content .dqList,
+  .dl-queue-content .dl-ticket-history {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+    align-items: start;
+  }
+
+  .dl-queue-content .dqList > .dqCard,
+  .dl-queue-content .dl-ticket-history > .dl-history-card {
+    grid-column: auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dl-queue-content .dqCard {
+    padding: 23px;
+    gap: 18px;
+  }
+
+  .dl-queue-content .dqIdentity {
+    padding: 22px;
+  }
+
+  .dl-queue-content .dqNumber {
+    font-size: 44px;
+  }
+
+  .dl-queue-content .dqMetrics > div {
+    padding: 17px;
+  }
+
+  .dl-queue-content .dqPrice strong {
+    font-size: 24px;
+  }
+
+  .dl-queue-content .dqAdd {
+    min-width: 210px;
+    justify-self: start;
+  }
+
+  .dl-queue-content .dl-queue-join-panel {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+}
+
+/* MOBILE SINGLE COLUMN */
+
+@media (max-width: 899px) {
+
+  .dl-queue-content .dqList,
+  .dl-queue-content .dl-ticket-history {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dl-queue-content .dqCard {
+    padding: 17px;
+    gap: 15px;
+  }
+
+  .dl-queue-content .dqIdentity {
+    padding: 17px;
+  }
+
+  .dl-queue-content .dqNumber {
+    font-size: 36px;
+  }
+
+  .dl-queue-content .dqMetrics strong {
+    font-size: 21px;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .dl-queue-content .dqCard {
+    padding: 14px;
+  }
+
+  .dl-queue-content .dqMetrics > div {
+    padding: 11px;
+  }
+
+  .dl-queue-content .dqMetrics strong {
+    font-size: 18px;
+  }
+
+}
+
+/* SUBTLE INTERACTIONS */
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+  .dl-queue-content .dqCard,
+  .dl-queue-content .dl-history-card {
+    transition:
+      box-shadow .22s ease,
+      border-color .22s ease;
+  }
+
+  .dl-queue-content .dqCard:hover,
+  .dl-queue-content .dl-history-card:hover {
+    box-shadow: 0 10px 30px rgba(15,27,61,.07);
+  }
+
+}
+
+
+/* DAYLOOP LEAVE QUEUE V3 */
+
+.dqLeave {
+  padding-top: 15px;
+  border-top: 1px solid var(--dl-border);
+}
+
+.dqCard .dqLeaveTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid #f1c6cc;
+  color: #b42332;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dqLeaveTrigger svg,
+.dqLeaveDialog svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+  flex-shrink: 0;
+}
+
+.dqLeaveTrigger svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.dayloop-dark .dqLeaveTrigger {
+  border-color: #71323d;
+  color: #fda4af;
+}
+
+dialog.dqLeaveDialog:not([open]) {
+  display: none;
+}
+
+dialog.dqLeaveDialog[open] {
+  display: block;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: 25px;
+  border: 1px solid var(--dl-border);
+  border-radius: 26px;
+  background: var(--dl-surface);
+  color: var(--dl-text);
+  box-sizing: border-box;
+  box-shadow: 0 24px 80px #0f1b3d30;
+  text-align: left;
+}
+
+.dqLeaveDialog::backdrop {
+  background: rgba(5, 12, 27, .52);
+  backdrop-filter: blur(6px);
+}
+
+.dqLeaveTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dqLeaveIcon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: #fce8eb;
+  color: #b42332;
+}
+
+.dayloop-dark .dqLeaveIcon {
+  background: #48232d;
+  color: #fda4af;
+}
+
+.dqLeaveDialog .dqLeaveClose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--dl-surface-soft);
+  color: var(--dl-muted);
+  cursor: pointer;
+}
+
+.dqLeaveDialog h2 {
+  margin: 22px 0 10px !important;
+  font-size: 26px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: -.04em !important;
+  color: var(--dl-text) !important;
+}
+
+.dqLeaveDialog > p {
+  margin: 0 !important;
+  color: var(--dl-muted) !important;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+}
+
+.dqLeaveTicket {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+  padding: 17px;
+  background: var(--dl-surface-soft);
+  border: 1px solid var(--dl-border);
+  border-radius: 16px;
+}
+
+.dqLeaveTicket > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.dqLeaveTicket strong {
+  font-size: 24px;
+  letter-spacing: -.04em;
+  font-weight: 800;
+  color: var(--dl-text);
+}
+
+.dqLeaveActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dqLeaveDialog .dqKeep,
+.dqLeaveDialog .dqLeaveConfirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 50px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dqLeaveDialog .dqKeep {
+  border: 1px solid var(--dl-border);
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+}
+
+.dqLeaveDialog .dqLeaveConfirm {
+  border: 1px solid #b42332;
+  background: #b42332;
+  color: white;
+}
+
+.dqLeaveDialog button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.dqLeave button:focus-visible {
+  outline: 3px solid #8795ac;
+  outline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .dqCard .dqLeaveTrigger {
+    width: fit-content;
+    min-width: 160px;
+  }
+}
+
+@media (max-width: 480px) {
+  dialog.dqLeaveDialog[open] {
+    padding: 21px;
+    border-radius: 23px;
+  }
+
+  .dqLeaveActions {
+    grid-template-columns: 1fr;
+  }
+
+  .dqLeaveDialog h2 {
+    font-size: 24px !important;
+  }
+}
+
+@media (hover: hover) {
+  .dqCard .dqLeaveTrigger:hover {
+    background: #fff1f2;
+  }
+
+  .dayloop-dark .dqLeaveTrigger:hover {
+    background: #48232d;
+  }
+
+  .dqLeaveDialog .dqLeaveConfirm:hover {
+    background: #991b2a;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dqLeaveDialog[open] {
+    animation: dqDialogEnter .22s ease both;
+  }
+
+  .dqLeaveSpinner {
+    animation: dqDialogSpin .8s linear infinite;
+  }
+
+  .dqLeave button {
+    transition: background .2s ease, transform .2s ease;
+  }
+
+  .dqLeave button:active {
+    transform: scale(.98);
+  }
+
+  @keyframes dqDialogEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes dqDialogSpin {
+    to { transform: rotate(360deg); }
+  }
+}
+
+
+/* DAYLOOP CUSTOMER POLISH V4 */
+
+.dqDirectory .dqList,
+.dqHistory .dl-ticket-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dqDirectory .dqCard {
+  min-width: 0;
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+
+.dqCard .dqHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dqCard .dqIdentity {
+  border-radius: 18px;
+}
+
+.dqCard .dqNumber {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+
+.dqCard .dqCustomer {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dqCard .dqMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dqCard .dqMetrics > div {
+  min-width: 0;
+  border-radius: 16px;
+}
+
+.dqCard .dqMetrics strong {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.dqCard .dqServing {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dqCard .dqHint {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dqJoin input:not([type="hidden"]) {
+  min-height: 50px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+
+.dqJoin .dqPrimary {
+  min-height: 54px;
+  border-radius: 16px;
+  font-weight: 750;
+}
+
+.dqHistory .dl-history-card {
+  min-width: 0;
+  border-radius: 22px;
+}
+
+.dqDirectory .dqAdd {
+  min-height: 50px;
+}
+
+@media (min-width: 900px) {
+  .dqDirectory .dqList,
+  .dqHistory .dl-ticket-history {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 639px) {
+  .dqDirectory .dqCard {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .dqCard .dqMetrics > div {
+    padding: 15px;
+  }
+
+  .dqCard .dqMetrics strong {
+    font-size: 21px;
+  }
+
+  .dqCard .dqRefresh {
+    font-size: 12px;
+  }
+
+  .dqCard .dqIdentity {
+    padding: 18px;
+  }
+
+  .dqCard .dqNumber {
+    font-size: 36px;
+  }
+}

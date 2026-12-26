@@ -119,7 +119,7 @@ export default async function AdminTransactions({
       </h2>
 
       <p className="mt-2 text-sm opacity-75">
-        Paystack test transactions · Ghana time
+        Paystack test transactions · GMT
       </p>
 
       {/* SEARCH AND FILTERS */}

@@ -257,7 +257,7 @@ export default function AdminAccountControl({
             </div>
 
             <p className="mt-4 text-xs opacity-70">
-              Latest 10 records · Ghana time
+              Latest 10 records · GMT
             </p>
           </details>
         </>

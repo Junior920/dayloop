@@ -785,7 +785,7 @@ progress {
 ====================================== */
 
 .owner-view {
-  animation: appear 0.25s ease-out;
+  animation: none;
 }
 
 .owner-view p {

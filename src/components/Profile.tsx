@@ -121,11 +121,11 @@ export default async function Profile({
       </div>
 
       <div className="p-6 pt-12 wrap-anywhere">
-        <small>{shop.category || "OWNER DASHBOARD"}</small>
+        {shop.category && <p className="dlCategory">{shop.category}</p>}
 
         <h1
           style={{
-            fontSize: "clamp(30px,4vw,52px)",
+            fontSize: "clamp(26px,3vw,38px)",
             margin: "10px 0",
           }}
         >
@@ -163,7 +163,7 @@ export default async function Profile({
         <details open={status === "failed"}>
           <summary>Edit business profile</summary>
 
-          <form action={save.bind(null, shop.id)} className="grid gap-4 my-5">
+          <form action={save.bind(null, shop.id)} className="dlShopFields grid gap-4 my-5">
             <label>
               Business name
               <input
@@ -212,7 +212,7 @@ export default async function Profile({
 
           <p>Photos save immediately. Choose a square logo and a wide cover.</p>
 
-          <div className="grid gap-4 mt-3 lg:grid-cols-2">
+          <div className="dlShopPictures grid gap-4 mt-3 lg:grid-cols-2">
             <ShopPhoto
               label="Logo"
               upload={upload.bind(null, shop.id, "logo")}

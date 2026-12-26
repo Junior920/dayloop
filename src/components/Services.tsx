@@ -82,7 +82,7 @@ function Editor({
   const input = "mt-1 w-full rounded-xl border border-stone-400 bg-white p-3";
 
   return (
-    <details className="py-4">
+    <details className="dlEditor" data-active={item?.active}>
       <summary className="flex flex-wrap items-center justify-between gap-2">
         <span className="wrap-anywhere">{item?.name ?? "+ Add a service"}</span>
 
@@ -93,7 +93,7 @@ function Editor({
             {" · "}
             {item.minutes} min
             {" · "}
-            {item.active ? "Edit" : "Paused / Edit"}
+            {item.active ? "Active" : "Paused"}
           </span>
         )}
       </summary>
