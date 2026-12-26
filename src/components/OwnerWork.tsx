@@ -82,10 +82,10 @@ export default async function OwnerWork({
         bg-[var(--soft)] p-5
       "
     >
-      <h2 className="text-xl font-bold">I also work here</h2>
+      <h2 className="text-xl font-bold">My worker profiles</h2>
 
       <p className="my-2 text-sm">
-        Link your account to your own worker profile.
+        Choose your worker profile at each branch.
       </p>
 
       {/* STATUS FEEDBACK */}
@@ -101,6 +101,7 @@ export default async function OwnerWork({
 
       {/* BRANCH ACCOUNT CONNECTIONS */}
 
+      <div className="dwProfiles">
       {branches.map((b) => {
         const team = workers.filter((w) => w.branch_id === b.id);
 
@@ -176,6 +177,7 @@ export default async function OwnerWork({
           </form>
         );
       })}
+      </div>
     </section>
   );
 }

@@ -16,6 +16,7 @@ import {
   UserRound,
   Compass,
   ChevronRight,
+  Check,
   X,
 } from "lucide-react";
 import "./owner-mobile-navigation.css";
@@ -89,6 +90,7 @@ export default function OwnerMobileNavigation({
 
         <button
           type="button"
+          aria-controls="dl-workspace-menu"
           aria-label="More business options"
           aria-expanded={open}
           aria-haspopup="dialog"
@@ -101,6 +103,7 @@ export default function OwnerMobileNavigation({
       </nav>
 
       <dialog
+        id="dl-workspace-menu"
         ref={dialog}
         className="dl-owner-sheet"
         aria-labelledby="owner-menu-title"
@@ -124,10 +127,11 @@ export default function OwnerMobileNavigation({
           </div>
 
           {links.map(({ label, href, icon: Icon }) => (
-            <Link key={label} href={href} onClick={closeMenu}>
+            <Link key={label} href={href} onClick={closeMenu}
+              aria-current={href === url(view) ? "page" : undefined}>
               <Icon size={21} />
               <span>{label}</span>
-              <ChevronRight size={17} />
+              {href === url(view) ? <Check size={19} aria-hidden /> : <ChevronRight size={17} aria-hidden />}
             </Link>
           ))}
         </div>

@@ -700,3 +700,29 @@
   animation: none !important;
 }
 
+/* Keep personal navigation available during private page loads */
+.dl-loading-page.dlWithNav { box-sizing:border-box; padding-top:0 }
+.dl-loading-page.dlWithNav::before { display:none }
+.dlWithNav .dl-loading-content { padding-bottom:calc(118px + env(safe-area-inset-bottom,0px)) }
+@media(min-width:1024px) {
+  .dl-loading-page.dlWithNav { padding-left:248px; padding-top:24px }
+  .dl-customer-sidebar .dl-customer-brand { margin-bottom:clamp(16px,5vh,42px) }
+}
+@media(max-height:680px) and (min-width:1024px) {
+  .dl-customer-sidebar nav a,.dl-customer-sidebar .dl-customer-sidebar-bottom a { min-height:44px; padding-block:9px }
+  .dl-customer-sidebar .dl-customer-sidebar-bottom { padding-top:12px }
+}
+@media(max-width:370px) {
+  .dl-customer-header .dl-customer-header-inner { padding-inline:10px; gap:6px }
+  .dl-customer-header .dl-customer-header-actions { gap:4px }
+  .dl-customer-header .dl-customer-header-actions :is(a,button) { width:44px; height:44px }
+  .dl-customer-header .dl-customer-header-brand { gap:5px; font-size:18px }
+}
+@media(max-width:300px) {
+  .dl-customer-header .dl-customer-header-brand span { display:none }
+}
+nav.dl-glass-nav > a { touch-action:manipulation; min-width:0 }
+nav.dl-glass-nav > a:focus-visible { outline:2px solid var(--dl-text); outline-offset:2px }
+@media(prefers-reduced-motion:reduce) {
+  nav.dl-glass-nav .dl-glass-indicator,nav.dl-glass-nav > a,nav.dl-glass-nav > a svg { transition:none!important }
+}

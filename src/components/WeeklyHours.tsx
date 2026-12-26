@@ -49,7 +49,29 @@ export default function WeeklyHours({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [baseline, setBaseline] = useState(week);
+  const [undo, setUndo] = useState<typeof week | null>(null);
+  const dirty = week.some((day, i) => day.on !== baseline[i].on ||
+    (day.on && day.times.some((time, j) => time !== baseline[i].times[j])));
+  const working = week.filter(day => day.on).length;
+
+  function copyHours(index: number) {
+    const source = week[index];
+    setUndo(week);
+    setWeek(week.map((day, i) =>
+      i === index || !day.on ? day : { ...day, times: [...source.times] },
+    ));
+    setMessage("Copied " + days[index] + " to the other working days. Review before saving.");
+  }
+
+  function restoreHours() {
+    setWeek(baseline);
+    setUndo(null);
+    setMessage("Unsaved edits discarded.");
+  }
+
   function change(i: number, field: number, value: string) {
+    setUndo(null);
     setMessage("");
 
     setWeek(
@@ -101,6 +123,8 @@ export default function WeeklyHours({
       const saved = await save(form);
 
       if (saved) {
+        setBaseline(week);
+        setUndo(null);
         window.dispatchEvent(new Event("dayloop-hours"));
       }
 
@@ -117,14 +141,15 @@ export default function WeeklyHours({
   }
 
   return (
-    <details className="border-t border-stone-400/30 pt-4">
+    <details className="dwHours border-t border-stone-400/30 pt-4">
       <summary className="cursor-pointer font-bold">
         Weekly working hours
+        <span className="dwCount">{working} of 7 days</span>
+        {dirty && <span className="dwUnsaved">Unsaved</span>}
       </summary>
 
-      <p className="my-3 text-sm">
-        GMT · Unchecked days are off. Leave both break fields empty for
-        no break.
+      <p className="dwNote">
+        Times in GMT. Unchecked days stay off. Leave both break times blank for no break.
       </p>
 
       <form
@@ -140,7 +165,8 @@ export default function WeeklyHours({
           {week.map((day, i) => (
             <div
               key={i}
-              className="
+              data-on={day.on}
+              className="dwDay
                 border-t
                 border-stone-400/30
                 py-3
@@ -155,6 +181,7 @@ export default function WeeklyHours({
                 />
 
                 {days[i]}
+                <span>{day.on ? "Working" : "Off"}</span>
               </label>
 
               {day.on && (
@@ -184,14 +211,38 @@ export default function WeeklyHours({
                       />
                     </label>
                   ))}
+                  {working > 1 && (
+                    <button
+                      className="dwCopy"
+                      type="button"
+                      onClick={() => copyHours(i)}
+                      aria-label={"Copy " + days[i] + " hours and break to all other working days"}
+                    >
+                      Copy to other working days
+                    </button>
+                  )}
+                  {undo && undo[i] === day && (
+                    <button type="button" className="dwReset" onClick={() => {
+                      setWeek(undo);
+                      setUndo(null);
+                      setMessage("Copy undone.");
+                    }}>Undo copy</button>
+                  )}
                 </div>
               )}
             </div>
           ))}
 
-          <button className="btn accent">
-            {busy ? "Saving…" : "Save weekly hours"}
-          </button>
+          <div className="dwActions">
+            <button className="btn accent" type="submit">
+              {busy ? "Saving…" : "Save weekly hours"}
+            </button>
+            {dirty && (
+              <button type="button" className="dwReset" onClick={restoreHours}>
+                Discard edits
+              </button>
+            )}
+          </div>
         </fieldset>
 
         <p role="status" className="mt-2">

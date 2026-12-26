@@ -25,10 +25,12 @@ const tabs = [
 ];
 
 
-export default function AppNavigation() {
+export default function AppNavigation({ loading = false }: { loading?: boolean } = {}) {
   const pathname = usePathname();
   const params = useSearchParams();
   const view = params.get("view");
+  if (loading && (!["/bookings", "/queue", "/account"].includes(pathname) ||
+      params.get("owner") === "1" || params.get("work") === "1")) return null;
 
   const business =
     pathname === "/account" &&
@@ -42,6 +44,7 @@ export default function AppNavigation() {
   const notifications =
     pathname === "/account" &&
     !business &&
+    !params.get("error")?.startsWith("claim") &&
     view === "notifications";
 
   const ticketPage =

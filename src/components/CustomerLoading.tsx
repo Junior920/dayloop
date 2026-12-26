@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import AppNavigation from "./AppNavigation";
 import "./customer-loading.css";
 
 type Props = {
@@ -10,16 +12,16 @@ export default function CustomerLoading({
   variant = "records",
 }: Props) {
   return (
-    <div
-      className="dl-loading-page"
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-    >
-      <main className="dl-loading-content">
+    <div className={variant === "explore" ? "dl-loading-page" : "dl-loading-page dlWithNav"}>
+      {variant !== "explore" && (
+        <Suspense fallback={null}>
+          <AppNavigation loading />
+        </Suspense>
+      )}
+      <main className="dl-loading-content" aria-busy="true">
         <h1>{title}</h1>
 
-        <span className="dl-loading-sr">
+        <span className="dl-loading-sr" role="status">
           Loading {title.toLowerCase()}.
         </span>
 

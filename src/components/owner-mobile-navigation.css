@@ -211,3 +211,51 @@ dialog.dl-owner-sheet:not([open]) {
     animation: none;
   }
 }
+
+/* Workspace schedule and navigation */
+html:has(dialog.dl-owner-sheet[open]) { overflow:hidden }
+dialog.dl-owner-sheet { overscroll-behavior:contain }
+.dl-owner-sheet-content > a[aria-current="page"] {
+  background:var(--dl-surface-soft); color:var(--dl-text);
+  border-radius:14px; padding-inline:12px; font-weight:750;
+}
+.dl-owner-sheet-content > a[aria-current="page"] svg:last-child { color:var(--dl-success) }
+nav.dl-owner-dock > a,nav.dl-owner-dock > button { min-width:0; touch-action:manipulation }
+#home.dl-owner #my-work { border:1px solid var(--dl-border); background:var(--dl-surface); padding:clamp(15px,2vw,24px); border-radius:20px; scroll-margin-top:90px }
+#home.dl-owner #my-work h2 { margin:0; font-size:21px; line-height:1.3 }
+#my-work .dwProfiles { display:grid; gap:14px; margin-top:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)) }
+#my-work .dwProfiles > form { margin:0; padding:16px; border-radius:16px; border:1px solid var(--dl-border); background:var(--dl-surface-soft); min-width:0; align-content:start; grid-template-columns:minmax(0,1fr) }
+#my-work .dwProfiles > form > p { margin:0; color:var(--dl-muted); min-height:44px; align-content:center }
+#my-work .dwProfiles .btn, #home .dwActions button { border-radius:13px; min-height:46px; padding:11px 16px; font-size:14px; font-weight:700 }
+#home #my-work .dwProfiles .btn.accent,#home .dwActions .btn.accent { background:var(--dl-pink); color:var(--dl-navy); border:0 }
+.dwHours { min-width:0; margin-top:12px; container:weekly / inline-size }
+.dwHours > summary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; min-height:48px }
+.dwHours > summary::-webkit-details-marker { display:none }
+.dwHours > summary::after { content:"Show"; font-size:13px; color:var(--dl-muted) }
+.dwHours[open] > summary::after { content:"Hide" }
+.dwHours .dwCount { color:var(--dl-muted); font-weight:600; font-size:13px; margin-right:auto }
+.dwHours .dwNote { font-size:14px; color:var(--dl-muted); line-height:1.6; margin:8px 0 14px }
+.dwHours .dwDay { border:1px solid var(--dl-border); border-radius:15px; margin:9px 0; padding:8px 14px; min-width:0; background:var(--dl-surface) }
+.dwHours .dwDay[data-on="true"] { background:var(--dl-surface-soft); padding-bottom:14px }
+.dwDay > label { display:flex; align-items:center; min-height:44px; font-size:15px; font-weight:700; cursor:pointer }
+.dwDay > label input[type=checkbox] { width:20px; height:20px; flex:none; accent-color:var(--dl-navy) }
+.dwDay > label > span { margin-left:auto; color:var(--dl-muted); font-size:13px; font-weight:600 }
+.dwDay[data-on="true"] > label > span { color:var(--dl-success) }
+#home .dwDay > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:8px }
+#home .dwDay input[type=time] { display:block; appearance:none; width:100%; box-sizing:border-box; min-width:0; padding:8px 6px; text-align:center; font-variant-numeric:tabular-nums }
+.dwHours .dwCopy, .dwHours .dwReset { min-height:44px; border:1px solid var(--dl-border); color:var(--dl-text); border-radius:12px; background:var(--dl-surface); padding:8px 12px; font-size:14px; font-weight:650; cursor:pointer; white-space:normal }
+.dwHours .dwCopy { grid-column:1/-1; justify-self:start }
+.dwHours .dwActions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px }
+.dwHours [role=status]:not(:empty) { font-size:14px; line-height:1.5; padding:12px; background:var(--dl-surface-soft); border-radius:12px }
+.dwHours .dwUnsaved { font-size:13px; color:var(--dl-warning); font-weight:650 }
+.dwHours fieldset:disabled button { opacity:.65; cursor:wait }
+@container weekly (min-width:660px) {
+  #home .dwDay > div { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@container weekly (max-width:310px) {
+  #home .dwDay > div { grid-template-columns:minmax(0,1fr) }
+  .dwHours .dwActions button,.dwHours .dwCopy { width:100%; justify-self:stretch }
+}
+@media(prefers-reduced-motion:reduce) {
+  nav.dl-owner-dock::before,nav.dl-owner-dock > *,dialog.dl-owner-sheet[open] { animation:none!important; transition:none!important }
+}
