@@ -137,3 +137,12 @@
   [data-op11-service] summary { padding-block:8px }
   [data-op11-service] form { grid-template-columns:minmax(0,1fr) }
 }
+
+/* Keep the owner directory in one grid at every breakpoint. */
+.dlDesk .dlDeskGrid.doGrid { grid-template-columns:minmax(0,1fr) }
+@container (min-width:740px) {
+  .dlDesk .dlDeskGrid.doGrid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+.dlDesk .doWarning { margin-block:14px; padding:14px; border-radius:14px; background:var(--dl-surface-soft); color:var(--dl-text); line-height:1.55 }
+.dlDesk .doGrid article { min-width:0; overflow-wrap:anywhere }
+.dlDesk .doGrid :is(a,button) { max-width:100%; white-space:normal }

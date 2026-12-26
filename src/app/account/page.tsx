@@ -75,11 +75,11 @@ async function VisitSnapshot({ userId }: { userId: string }) {
         <small>{visit ? business || "Appointment details" :
           bookingOK ? "View booking history" : "Open bookings to check"}</small>
       </Link>
-      <Link href="/queue" className="dlNowCard" data-called={!!called}>
+      <Link href={queueOK && !ticket ? "/queue?view=history" : "/queue"} className="dlNowCard" data-called={!!called}>
         <span><Ticket size={18} aria-hidden /> My tickets <ChevronRight size={17} aria-hidden /></span>
         <strong>{!queueOK ? "View tickets" : ticket ? code + " · " + status : "No active tickets"}</strong>
         <small>{ticket ? (active.length > 1 ? active.length + " active tickets · " : "") +
-          "As of " + checked + " GMT" : queueOK ? "View your tickets" : "Open tickets to check"}</small>
+          "As of " + checked + " GMT" : queueOK ? "View past tickets" : "Open tickets to check"}</small>
       </Link>
     </section>
   );
@@ -277,6 +277,9 @@ export default async function Account({
                 <p>Check your active tickets and queue progress.</p>
                 <Link href="/queue" className="dla-primary">
                   View live queue <ArrowRight size={18} />
+                </Link>
+                <Link className="dla-hub-back" href="/queue?view=history" prefetch={false}>
+                  View past tickets <ArrowRight size={18} />
                 </Link>
                 <ClaimWalkIn error={params.error} />
               </section>

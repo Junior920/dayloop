@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import { Trash2, X, LoaderCircle } from "lucide-react";
 import "./ticket-history.css";
 
-function RemoveButton() {
+function RemoveButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
 
   return (
@@ -15,7 +15,7 @@ function RemoveButton() {
       disabled={pending}
     >
       {pending && <LoaderCircle size={17} className="animate-spin" />}
-      {pending ? "Removing..." : "Remove ticket"}
+      {pending ? "Removing..." : "Remove " + label}
     </button>
   );
 }
@@ -23,10 +23,15 @@ function RemoveButton() {
 export default function RemoveTicket({
   id,
   action,
+  kind = "queue", ticket, date,
 }: {
+  kind?: "queue" | "appointment";
+  ticket?: string;
+  date?: string;
   id: string;
   action: (form: FormData) => Promise<void>;
 }) {
+  const label = kind === "appointment" ? "booking" : "ticket";
   const dialog = useRef<HTMLDialogElement>(null);
 
   return (
@@ -35,10 +40,10 @@ export default function RemoveTicket({
         type="button"
         className="dl-ticket-remove-trigger"
         onClick={() => dialog.current?.showModal()}
-        aria-label="Remove ticket from history"
+        aria-label={["Remove", label, ticket, "from history"].filter(Boolean).join(" ")}
       >
         <Trash2 size={17} />
-        Remove ticket
+        Remove {label}
       </button>
 
       <dialog
@@ -61,10 +66,11 @@ export default function RemoveTicket({
           </button>
         </div>
 
-        <h2 id={"remove-title-" + id}>Remove this ticket?</h2>
+        <h2 id={"remove-title-" + id}>Remove this {label}?</h2>
+        {ticket && <strong>{ticket}{date && " · " + date}</strong>}
 
         <p>
-          This ticket will be removed from your personal history.
+          This {label} will be removed from your personal history.
           The business&apos;s service records will not be affected.
         </p>
 
@@ -76,10 +82,10 @@ export default function RemoveTicket({
             className="dl-ticket-keep"
             onClick={() => dialog.current?.close()}
           >
-            Keep ticket
+            Keep {label}
           </button>
 
-          <RemoveButton />
+          <RemoveButton label={label} />
         </form>
       </dialog>
     </>

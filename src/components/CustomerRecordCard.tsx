@@ -107,7 +107,7 @@ export default function CustomerRecordCard({
       </div>
 
       <div className="dl-unified-remove">
-        <RemoveTicket id={id} action={action} />
+        <RemoveTicket id={id} action={action} kind={kind} ticket={ticket} date={date} />
       </div>
     </article>
   );

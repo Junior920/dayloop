@@ -70,17 +70,17 @@ export default function OwnerQueue({
       const result = await loadAction();
 
       if (!result) {
+        setRows([]);
+        setQueueChecked("");
         throw new Error();
       }
 
       setRows(result);
       setQueueChecked(clock.format(new Date()));
 
-      setNote("");
+      setNote(navigator.onLine ? "" : "Offline. Reconnect to update the queue.");
     } catch {
-      setRows([]);
-
-      setNote("Couldn’t load tickets. Try Refresh.");
+      setNote("Couldn’t update the queue. Refresh before managing tickets.");
     } finally {
       pending.current = false;
 
@@ -92,7 +92,9 @@ export default function OwnerQueue({
 
   useEffect(() => {
     const check = () => {
-      if (!document.hidden && navigator.onLine) {
+      if (!navigator.onLine) {
+        setNote("Offline. Reconnect to update the queue.");
+      } else if (!document.hidden) {
         void refresh();
       }
     };
@@ -103,6 +105,7 @@ export default function OwnerQueue({
 
     document.addEventListener("visibilitychange", check);
     window.addEventListener("online", check);
+    window.addEventListener("offline", check);
 
     return () => {
       clearTimeout(first);
@@ -111,13 +114,14 @@ export default function OwnerQueue({
 
       document.removeEventListener("visibilitychange", check);
       window.removeEventListener("online", check);
+      window.removeEventListener("offline", check);
     };
   }, [refresh]);
 
   // CHANGE CUSTOMER STATUS
 
   async function change(ticket: Ticket, next: string) {
-    if (pending.current) return;
+    if (pending.current || note || !navigator.onLine) return;
 
     const code = "A" + String(ticket.ticket_no).padStart(3, "0");
 
@@ -283,9 +287,10 @@ export default function OwnerQueue({
         </p>
       )}
 
-      {note ? (
-        <p role="status">{note}</p>
-      ) : (
+      {note && <p role="status" className="doWarning">
+        {note} {queueChecked && "Last updated at " + queueChecked + " GMT. Information may be outdated."}
+      </p>}
+      {(!note || rows.length > 0) && (
         <>
           {/* QUEUE SUMMARY */}
 
@@ -304,8 +309,7 @@ export default function OwnerQueue({
 
           {/* CUSTOMER TICKETS */}
 
-          <div className="dlDeskGrid">
-          <div className="doGrid">
+          <div className="dlDeskGrid doGrid">
           {list.map((ticket) => (
             <article data-op11-stage={ticket.status}
               key={ticket.id} data-stage={ticket.status}
@@ -381,7 +385,7 @@ export default function OwnerQueue({
 
                 {ticket.status === "waiting" && (
                   <button
-                    disabled={busy}
+                    disabled={busy || !!note}
                     className="btn accent"
                     onClick={() => change(ticket, "called")}
                   >
@@ -394,7 +398,7 @@ export default function OwnerQueue({
                 {ticket.status === "called" && (
                   <>
                     <button
-                      disabled={busy}
+                      disabled={busy || !!note}
                       className="btn accent"
                       onClick={() => change(ticket, "serving")}
                     >
@@ -402,7 +406,7 @@ export default function OwnerQueue({
                     </button>
 
                     <button
-                      disabled={busy}
+                      disabled={busy || !!note}
                       className="btn outline"
                       onClick={() => change(ticket, "missed")}
                     >
@@ -415,7 +419,7 @@ export default function OwnerQueue({
 
                 {ticket.status === "serving" && (
                   <button
-                    disabled={busy}
+                    disabled={busy || !!note}
                     className="btn accent"
                     onClick={() => change(ticket, "completed")}
                   >
@@ -427,7 +431,7 @@ export default function OwnerQueue({
 
               <button
                 type="button"
-                disabled={busy}
+                disabled={busy || !!note}
                 className="
                   justify-self-start
                   py-2 text-sm font-semibold
@@ -440,7 +444,6 @@ export default function OwnerQueue({
               </button>
             </article>
           ))}
-          </div>
           </div>
         </>
       )}

@@ -5,13 +5,14 @@ import { useEffect, useRef, useTransition } from "react";
 
 const REFRESH_INTERVAL = 15000;
 
-export default function TicketRefresh() {
+export default function TicketRefresh({ automatic = true }: { automatic?: boolean } = {}) {
   const router = useRouter();
   const [busy, start] = useTransition();
 
   const lastRefresh = useRef(0);
 
   useEffect(() => {
+    if (!automatic) return;
     if (!lastRefresh.current) {
       lastRefresh.current = Date.now();
     }
@@ -58,7 +59,7 @@ export default function TicketRefresh() {
       window.removeEventListener("online", reconnect);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [router, busy]);
+  }, [router, busy, automatic]);
 
   function refresh() {
     if (busy) return;
@@ -73,7 +74,7 @@ export default function TicketRefresh() {
       type="button"
       disabled={busy}
       aria-busy={busy}
-      className="underline"
+      className="min-h-11 px-2 underline"
       onClick={refresh}
     >
       {busy ? "Updating…" : "Refresh"}

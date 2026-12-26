@@ -1,3 +1,4 @@
+import HistoryGrid from "@/components/HistoryGrid";
 import LeaveQueue, { ConfirmTickets } from "@/components/LeaveQueue";
 import "./queue-v1.css";
 import {
@@ -458,7 +459,7 @@ function Today({
             : "active tickets"}
         </span>
 
-        {tickets.some(active) && <TicketRefresh />}
+        <TicketRefresh automatic={tickets.some(active)} />
       </div>
 
       {!tickets.length ? (
@@ -477,6 +478,7 @@ function Today({
           <Link href="/discover" className="dqPrimary">
             Explore businesses
           </Link>
+          <Link className="dhShortcut" href="/queue?view=history" prefetch={false}>View past tickets</Link>
         </div>
       ) : (
         <>
@@ -509,8 +511,10 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
   if (!tickets.length) {
     return (
       <div className="dl-ticket-empty">
-        <strong>No past tickets</strong>
+        <strong>No past tickets on this account</strong>
         <p>Your completed, cancelled and missed queue tickets will appear here.</p>
+        <TicketRefresh automatic={false} />
+        <Link className="dhShortcut" href="/bookings?history=past">View past bookings</Link>
       </div>
     );
   }
@@ -522,9 +526,15 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
           {tickets.length}{" "}
           {tickets.length === 1 ? "past ticket" : "past tickets"}
         </span>
+        <TicketRefresh automatic={false} />
       </div>
 
-      <div className="dl-ticket-history">
+      <HistoryGrid kind="tickets" entries={tickets.map(ticket => ({
+        id: ticket.id,
+        text: [code(ticket.ticket_no), ticket.customer_name, ticket.summary, ticket.ticket_day].join(" "),
+        status: ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1),
+        month: ticket.ticket_day?.slice(0, 7) ?? "",
+      }))}>
       {tickets.map((ticket) => (
         <CustomerRecordCard
           key={ticket.id}
@@ -549,7 +559,7 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
           action={removeTicket}
         />
       ))}
-    </div>
+      </HistoryGrid>
     </div>
   );
 }
@@ -578,11 +588,19 @@ async function queueContent({ service, worker, view }: Readonly<Params>) {
 
   if (!service) {
     if (view === "history") {
-      const { data, error } = await db.rpc("customer_ticket_history");
-
-      if (error) return <LoadError />;
-
-      return <TicketHistory tickets={data ?? []} />;
+      try {
+        const { data, error } = await db.rpc("customer_ticket_history");
+        if (!error && Array.isArray(data)) return <TicketHistory tickets={data} />;
+      } catch {
+        // Show a retry action for connection failures too.
+      }
+      return (
+        <div role="alert" className="dl-ticket-empty">
+          <strong>Couldn’t load past tickets</strong>
+          <p>Check your connection and try again.</p>
+          <TicketRefresh automatic={false} />
+        </div>
+      );
     }
 
     const { data, error } = await db.rpc("family_progress");
@@ -686,6 +704,7 @@ export default async function Queue({
 
                 <Link
                   href="/queue?view=history"
+                  prefetch={false}
                   aria-current={params.view === "history" ? "page" : undefined}
                 >
                   Past tickets

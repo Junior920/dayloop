@@ -1,3 +1,4 @@
+import HistoryGrid from "./HistoryGrid";
 import ConfirmAppointment from "./ConfirmAppointment";
 import {
   Store,
@@ -756,7 +757,7 @@ export default async function BookingContent({
 
         <div className="dl-booking-toolbar">
           <span>{visibleRows.length} {visibleRows.length === 1 ? "appointment" : "appointments"}</span>
-          {!p.service && !p.move && (owner || history !== "past") && <TicketRefresh />}
+          {!p.service && !p.move && <TicketRefresh automatic={owner || history !== "past"} />}
         </div>
 
         {!visits.error && visibleRows.length === 0 && (
@@ -784,8 +785,14 @@ export default async function BookingContent({
           </div>
         )}
 
-        <div className="dlVisitGrid">
-        {visibleRows.map((v) => {
+        {renderRecords()}
+      </div>
+      {!owner && <AppNavigation />}
+    </div>
+  );
+
+  function renderRecords() {
+    const cards = visibleRows.map((v) => {
           const mins = Math.ceil((Date.parse(v.starts_at) - now) / 60000);
 
           const live = v.status === "confirmed" && Date.parse(v.ends_at) > now;
@@ -1172,10 +1179,21 @@ export default async function BookingContent({
               </section>
             </div>
           );
-        })}
-        </div>
-      </div>
-      {!owner && <AppNavigation />}
-    </div>
-  );
+        });
+    if (owner || history !== "past" || !cards.length) {
+      return <div className="dlVisitGrid">{cards}</div>;
+    }
+    return (
+      <HistoryGrid kind="bookings" entries={visibleRows.map(v => ({
+        id: v.id,
+        text: ["B" + String(v.ticket_no).padStart(3, "0"), v.customer_name, v.summary,
+          v.starts_at.slice(0, 10)].join(" "),
+        month: new Date(v.starts_at).toISOString().slice(0, 7),
+        status: v.status === "confirmed" ? "Outcome pending" :
+          v.status.charAt(0).toUpperCase() + v.status.slice(1).replace(/_/g, " "),
+      }))}>
+        {cards}
+      </HistoryGrid>
+    );
+  }
 }

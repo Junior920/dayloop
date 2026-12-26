@@ -1,0 +1,39 @@
+.dhBrowser { min-width:0; width:100%; container-type:inline-size; overflow-wrap:anywhere }
+.dhFilters {
+  display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr));
+  background:var(--dl-surface); border:1px solid var(--dl-border);
+  border-radius:18px; padding:14px; align-items:center;
+}
+.dhFilters label { position:relative; grid-column:1/-1; min-width:0 }
+.dhFilters label svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--dl-muted); pointer-events:none }
+.dhBrowser :is(input,select,button:not([class])) {
+  box-sizing:border-box; min-width:0; width:100%; min-height:46px;
+  background:var(--dl-surface); color:var(--dl-text);
+  padding:10px; border-radius:12px; border:1px solid var(--dl-border); font:inherit; font-size:16px;
+}
+.dhBrowser .dhFilters input { padding-inline-start:40px }
+.dhBrowser :is(.dhPager,.dhFilters) button {
+  width:auto; padding:10px 14px; cursor:pointer; font-weight:700; font-size:14px;
+  color:var(--dl-selection-text); background:var(--dl-selection);
+}
+.dhFilters button { grid-column:1/-1 }
+.dhBrowser button:disabled { opacity:.55; cursor:default }
+.dhBrowser .dhResults { color:var(--dl-muted); margin:16px 0; font-size:14px; scroll-margin-top:100px }
+.dhPager { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:18px; font-size:14px }
+.dhBrowser :is(button,input,select):focus-visible { outline:2px solid var(--dl-text); outline-offset:3px }
+.dhBrowser .dl-unified-record { min-width:0; overflow-wrap:anywhere }
+.dhBrowser .dl-unified-payment { flex-wrap:wrap; gap:12px }
+.dl-customer-records .dhBrowser :is(.dl-ticket-history,.dlVisitGrid) {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:16px;
+}
+@container (max-width:365px) {
+  .dhFilters { grid-template-columns:minmax(0,1fr) }
+}
+@container (min-width:700px) {
+  .dhFilters { grid-template-columns:minmax(0,2fr) minmax(135px,1fr) minmax(165px,1fr) auto }
+  .dhFilters :is(label,button) { grid-column:auto }
+  .dl-customer-records .dhBrowser :is(.dl-ticket-history,.dlVisitGrid) {
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px;
+  }
+}
+.dl-queue-content .dhShortcut { display:inline-flex; align-items:center; min-height:46px; padding:8px 12px; text-decoration:underline; text-underline-offset:4px }
