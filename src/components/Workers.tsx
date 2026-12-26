@@ -226,20 +226,17 @@ export default async function Workers({
 
             {/* WORKERS */}
 
+            <div className="dpPeople">
             <TeamJump branch={branch.name} branchId={branch.id}
               members={team.map(({ id, name, job_title, active }) => ({
                 id, name, title: job_title ?? "", active,
               }))} />
-
-            <div className="dpPeople">
             {[null, ...team].map((worker) => (
               <details
                 key={worker?.id ?? "new"}
                 data-op11-worker=""
                 id={"do-person-" + branch.id + "-" + (worker?.id ?? "new")} data-active={worker?.active}
-                className="
-                  dlEditor
-                "
+                className={worker ? "dlEditor" : "dlEditor v21New"}
               >
                 <summary
                   className="
@@ -252,7 +249,10 @@ export default async function Workers({
                     <>
                       <b aria-hidden className="dpInitial">{Array.from((worker.name || "").trim())[0]?.toUpperCase()}</b>
                       <strong>{worker.name}</strong>
-                      <small><em>{worker.job_title || "Team member"}</em><span>{worker.active ? "Active" : "Paused"}</span></small>
+                      <span className="v21Role">
+                        <span>{worker.job_title || "Team member"}</span>
+                        <b>{worker.active ? "Active" : "Paused"}</b>
+                      </span>
                     </>
                   ) : <strong>Add worker</strong>}
                 </summary>

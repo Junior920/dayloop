@@ -376,7 +376,7 @@ a[aria-current="page"] {
 /* Shared customer and workspace dock */
 #dayloop-check, .d20dock { display:none }
 #dayloop-check:target {
-  display:block; position:fixed; z-index:200; top:6px; left:50%; transform:translateX(-50%);
+  display:block; position:fixed; z-index:200; top:auto; bottom:calc(90px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
   pointer-events:none; font:600 13px/1.4 system-ui; white-space:nowrap; border-radius:18px;
   padding:6px 12px; color:#fff; background:#0f1b3d; border:1px solid #ff85b6;
 }

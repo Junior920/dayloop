@@ -65,7 +65,7 @@ async function VisitSnapshot({ userId }: { userId: string }) {
   const status = ticket?.status === "called" ? "Called" :
     ticket?.status === "serving" ? "In service" : "Waiting";
 
-  const bookingState = visit?.serving_at ? "In service" : visit?.checked_in_at ? "Checked in" : "Next appointment";
+  const bookingState = visit?.serving_at ? "In service" : visit?.checked_in_at ? "Checked in" : "Upcoming";
   const shopName = typeof ticket?.summary === "string" ? ticket.summary.split("·")[0].trim() : "";
   const ahead = ticket?.ahead;
   const position = ticket?.status === "waiting" && typeof ahead === "number" && ahead >= 0
@@ -74,37 +74,37 @@ async function VisitSnapshot({ userId }: { userId: string }) {
 
   return (
     <section className="dlNow" aria-label="Your visits">
-      <Link href={bookingOK && !visit ? "/bookings?history=past" : "/bookings"} className="dlNowCard dvVisit">
-        <span><CalendarDays size={18} aria-hidden /> My bookings <ChevronRight size={17} aria-hidden /></span>
-        {visit ? (
-          <>
-            <strong>{business || "Your appointment"}</strong>
-            <div><span>{stamp || "View appointment details"}</span><span className="dvStatus">{bookingState}</span></div>
-            <small>View or manage your appointment →</small>
-          </>
-        ) : (
-          <>
-            <strong>{bookingOK ? "No upcoming appointments" : "Booking preview unavailable"}</strong>
-            <small>{bookingOK ? "See your booking history →" : "Open My bookings to check →"}</small>
-          </>
-        )}
+      <Link href={bookingOK && !visit ? "/bookings?history=past" : "/bookings"} className="v21Visit">
+        <div className="v21Head">
+          <span><CalendarDays size={18} aria-hidden />My bookings</span>
+          {visit && <span className="v21Pill">{bookingState}</span>}
+        </div>
+        <strong>{visit ? business || "Your appointment" : bookingOK ? "No upcoming bookings" : "Bookings unavailable"}</strong>
+        <div className="v21Detail">{visit ? stamp || "Time unavailable" :
+          bookingOK ? "Your next appointment will appear here." : "Open your bookings to try again."}</div>
+        <div className="v21Foot">
+          <span>{visit ? "Manage booking" : bookingOK ? "Past bookings" : "Open bookings"}<ArrowRight size={16} aria-hidden /></span>
+        </div>
       </Link>
-      <Link href={queueOK && !ticket ? "/queue?view=history" : "/queue"} className="dlNowCard dvVisit" data-called={!!called}>
-        <span><Ticket size={18} aria-hidden /> My tickets <ChevronRight size={17} aria-hidden /></span>
-        {ticket ? (
-          <>
-            <strong>{shopName || "Live queue"}</strong>
-            <div className="dvQueueLine">
-              <b>{code}</b><span className="dvStatus">{called ? "It’s your turn" : status}</span>
-            </div>
-            <small>Track your turn →<br />{[position, active.length > 1 ? active.length + " active tickets" : "", "As of " + checked + " GMT"].filter(Boolean).join(" · ")}</small>
-          </>
-        ) : (
-          <>
-            <strong>{queueOK ? "No active tickets" : "Queue preview unavailable"}</strong>
-            <small>{queueOK ? "See your ticket history →" : "Open My tickets to check →"}</small>
-          </>
-        )}
+      <Link href={queueOK && !ticket ? "/queue?view=history" : "/queue"} className="v21Visit" data-called={!!called}>
+        <div className="v21Head">
+          <span><Ticket size={18} aria-hidden />My tickets</span>
+          {ticket && <span className="v21Pill">{called ? "Your turn" : status}</span>}
+        </div>
+        <strong>{ticket ? shopName || "Live queue" : queueOK ? "No active tickets" : "Tickets unavailable"}</strong>
+        <div className="v21Detail">
+          {ticket ? (
+            <>
+              <b>{code}</b>
+              {position && <span>{position}</span>}
+              {active.length > 1 && <span>{active.length} active tickets</span>}
+            </>
+          ) : queueOK ? "Your ticket will appear here when you join a queue." : "Open your tickets to try again."}
+        </div>
+        <div className="v21Foot">
+          <span>{ticket ? "Track queue" : queueOK ? "Past tickets" : "Open tickets"}<ArrowRight size={16} aria-hidden /></span>
+          {ticket && <span>As of {checked} GMT</span>}
+        </div>
       </Link>
     </section>
   );
@@ -238,16 +238,16 @@ export default async function Account({
 
               <div className="dla-quick-grid">
                 {[
-                  { label: "Business workspace", detail: "Businesses and team roles", icon: Store, href: "/account?view=business" },
+                  { label: "Business workspace", detail: "Manage your business or team", icon: Store, href: "/account?view=business" },
                   { label: "Claim a ticket", detail: "Add a walk-in ticket", icon: Ticket, href: "/account?view=tickets" },
-                  { label: "Notifications", detail: "Stay up to date", icon: Bell, href: "/account?view=notifications" },
+                  { label: "Notifications", detail: "Booking and queue updates", icon: Bell, href: "/account?view=notifications" },
                   { label: "Account settings", detail: "Profile and security", icon: Settings, href: "/account?view=settings" },
                 ].map(({ label, detail, icon: Icon, href }) => (
                   <Link key={label} href={href} className="dla-quick-card">
                     <span className="dla-feature-icon"><Icon size={21} /></span>
                     <span>
                       <strong>{label}</strong>
-                      <small>{detail}</small>
+                      <span className="v21Hint">{detail}</span>
                     </span>
                     <ChevronRight size={18} />
                   </Link>
@@ -375,7 +375,7 @@ export default async function Account({
                     </span>
                     <span className="dla-menu-copy">
                       <strong>{label}</strong>
-                      <small>{detail}</small>
+                      <span className="v21Hint">{detail}</span>
                     </span>
                     <ChevronRight size={18} />
                   </Link>

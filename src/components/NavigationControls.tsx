@@ -51,8 +51,8 @@ export function GlassDock({ label, active, children, onMore }: DockProps) {
     tabs.forEach((el, i) => el.toggleAttribute("data-lit", i === Math.round(index)));
     if (status.current) {
       status.current.textContent = moving
-        ? "V20 · Dragging to " + tabs[Math.round(index)]?.textContent
-        : "V20 · Controls ready";
+        ? "V22 · Dragging to " + tabs[Math.round(index)]?.textContent
+        : "V22 · Controls ready";
     }
   }
   useEffect(() => {
@@ -114,7 +114,7 @@ export function GlassDock({ label, active, children, onMore }: DockProps) {
   }
   return (
     <>
-      <output id="dayloop-check" ref={status}>V20 · Waiting for JavaScript</output>
+      <output id="dayloop-check" ref={status}>V22 · Waiting for JavaScript</output>
       <div role="navigation" aria-label={label} className="d20dock" ref={ref}
         style={{ "--slot": active } as CSSProperties}
         onPointerDownCapture={start} onPointerMoveCapture={move} onPointerUpCapture={release}

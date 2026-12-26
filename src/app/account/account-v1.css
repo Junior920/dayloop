@@ -1207,3 +1207,34 @@
 @media(min-width:1024px) {
   body .dl-customer-sidebar .dvBrand button { display:grid!important; background:var(--dl-surface-soft); border:1px solid var(--dl-border); color:var(--dl-text); flex:none }
 }
+
+/* Visit cards use the app type scale, independent of marketing copy. */
+.dl-account .dlNow .v21Visit {
+  display:flex; flex-direction:column; align-items:stretch; gap:8px;
+  min-width:0; padding:clamp(16px,2.3cqi,23px); border-radius:20px;
+  background:var(--dl-surface); border:1px solid var(--dl-border);
+  color:var(--dl-text); text-decoration:none; box-shadow:0 4px 14px #09162d05;
+  font:600 15px/1.45 Manrope,system-ui,sans-serif; letter-spacing:normal;
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums;
+}
+.v21Visit :is(.v21Head,.v21Detail,.v21Foot) { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px }
+.v21Visit :is(.v21Head,.v21Foot) { justify-content:space-between }
+.v21Visit .v21Head { margin-bottom:4px }
+.v21Visit :is(.v21Head,.v21Foot) > span:first-child { display:inline-flex; align-items:center; gap:8px; font-weight:800 }
+.v21Visit .v21Head svg { box-sizing:content-box; padding:7px; background:var(--dl-selection); color:var(--dl-selection-text); border-radius:10px }
+.v21Visit .v21Pill { font-size:13px; padding:4px 10px; background:var(--dl-surface-soft); border:1px solid var(--dl-border); border-radius:20px; color:var(--dl-text) }
+.dl-account .dlNow .v21Visit[data-called=true] .v21Pill { color:var(--dl-success); border-color:currentColor }
+.dl-account .v21Visit > strong { font-size:clamp(19px,2.2cqi,23px); font-weight:800; letter-spacing:-.025em; line-height:1.3 }
+.v21Visit .v21Detail { color:var(--dl-muted); padding-bottom:6px; font-size:15px }
+.v21Visit .v21Detail span { white-space:normal }
+.v21Visit .v21Detail b { padding:3px 8px; color:var(--dl-text); background:var(--dl-surface-soft); border-radius:7px; font-weight:800 }
+.v21Visit .v21Foot { margin-top:auto; border-top:1px solid var(--dl-border); padding-top:12px; font-size:14px }
+.v21Visit .v21Foot > span + span { color:var(--dl-muted); font-size:13px }
+.v21Visit .v21Foot svg { flex:none }
+.dl-account .v21Visit:focus-visible { outline:2px solid var(--dl-text); outline-offset:3px }
+.dl-account :is(.dla-quick-card,.dla-account-menu-item) .v21Hint { display:block; font:600 14px/1.45 Manrope,system-ui,sans-serif; letter-spacing:normal; color:var(--dl-muted); margin-top:3px }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .v21Visit .v21Foot svg { transition:transform .18s ease }
+  .v21Visit:hover .v21Foot svg { transform:translateX(3px) }
+  .dl-account .dlNow .v21Visit:hover { border-color:var(--dl-muted) }
+}
