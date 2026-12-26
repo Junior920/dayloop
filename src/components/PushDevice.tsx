@@ -18,8 +18,8 @@ export default function PushDevice() {
     let active = true;
 
     async function check() {
-      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-        setMessage("Push is unavailable in this browser.");
+      if (!window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        setMessage("Device alerts are unavailable here. You can still check your inbox.");
 
         return;
       }
@@ -48,7 +48,9 @@ export default function PushDevice() {
 
       setWorker(reg);
       setEnabled(status === "on");
-      setMessage("");
+      setMessage(Notification.permission === "denied"
+        ? "Notifications are blocked. Allow them in site settings and reload this page."
+        : "");
     }
 
     check().catch(() => {
@@ -86,12 +88,17 @@ export default function PushDevice() {
         return;
       }
 
+      if (Notification.permission === "denied") {
+        setMessage("Allow notifications in site settings, then try again.");
+        return;
+      }
+
       // LOAD PUBLIC KEY
 
       const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
       if (!key) {
-        setMessage("Missing public key. Restart the development server.");
+        setMessage("Device alerts are not configured yet. Your inbox is still available.");
 
         return;
       }
@@ -128,17 +135,18 @@ export default function PushDevice() {
   }
 
   return (
-    <div className="my-4 grid gap-2">
+    <div className="dnDevice">
+      <strong>Browser alerts</strong>
       {worker && (
         <button
           type="button"
-          className="btn outline"
+          className="dnBtn"
+          aria-pressed={enabled}
+          aria-label="Alerts on this browser"
           disabled={busy}
           onClick={toggle}
         >
-          {enabled
-            ? "Disable alerts on this device"
-            : "Enable alerts on this device"}
+          {busy ? "Updating…" : enabled ? "Alerts on · Turn off" : "Alerts off · Turn on"}
         </button>
       )}
 

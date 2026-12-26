@@ -6,11 +6,12 @@ import { ThemeButton } from "@/components/Theme";
 import "./customer-header.css";
 
 type Props = {
+  badge?: React.ReactNode;
   name?: string | null;
   email?: string | null;
 };
 
-export default function CustomerHeader({ name, email }: Props) {
+export default function CustomerHeader({ name, email, badge }: Props) {
   const displayName =
     name?.trim() || email?.split("@")[0] || "Customer";
 
@@ -42,9 +43,11 @@ export default function CustomerHeader({ name, email }: Props) {
           <Link
             href="/account?view=notifications"
             className="dl-customer-header-icon"
-            aria-label="Notifications"
+            title="Notifications"
           >
-            <Bell size={20} strokeWidth={1.8} />
+            <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
+            <span className="sr-only">Notifications </span>
+            {badge}
           </Link>
 
           <ThemeButton />

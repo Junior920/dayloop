@@ -17,7 +17,7 @@ export default function TicketRefresh() {
     }
 
     function check() {
-      if (document.hidden || busy) return;
+      if (document.hidden || !navigator.onLine || busy) return;
 
       if (Date.now() - lastRefresh.current < REFRESH_INTERVAL) {
         return;
@@ -43,12 +43,19 @@ export default function TicketRefresh() {
       start(() => router.refresh());
     }
 
+    function reconnect() {
+      lastRefresh.current = 0;
+      check();
+    }
+
+    window.addEventListener("online", reconnect);
     const timer = window.setInterval(check, REFRESH_INTERVAL);
 
     document.addEventListener("visibilitychange", check);
 
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener("online", reconnect);
       document.removeEventListener("visibilitychange", check);
     };
   }, [router, busy]);

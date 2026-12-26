@@ -42,15 +42,8 @@ export default function NotificationTest() {
       });
 
       setMessage("Test sent. Check your device’s notification centre.");
-    } catch (error) {
-      console.error("Dayloop notification error:", error);
-
-      const reason =
-        error instanceof Error
-          ? error.name + " — " + error.message
-          : String(error);
-
-      setMessage(reason);
+    } catch {
+      setMessage("Couldn’t show a test alert. Check browser permissions and try again.");
     } finally {
       setBusy(false);
     }
@@ -58,9 +51,10 @@ export default function NotificationTest() {
 
   return (
     <div className="my-3 grid gap-2">
+      <p className="text-sm">This test shows a local notification on this browser only.</p>
       <button
         type="button"
-        className="btn outline"
+        className="dnBtn"
         disabled={busy}
         onClick={test}
       >

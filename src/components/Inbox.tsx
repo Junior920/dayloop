@@ -3,7 +3,7 @@
 import AlertOptions from "./AlertOptions";
 import PushDevice from "./PushDevice";
 import NotificationTest from "./NotificationTest";
-import { Bell } from "lucide-react";
+import { Bell, Check, Trash2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Page = {
@@ -26,194 +26,151 @@ type Props = {
   ) => Promise<Page | null>;
 };
 
+type Removal = { scope: "one" | "read" | "all"; id: string; title: string };
+
+export function UnreadCount({ initial }: { initial: number }) {
+  const [count, setCount] = useState(initial);
+  useEffect(() => {
+    const update = (event: Event) => setCount((event as CustomEvent<number>).detail);
+    window.addEventListener("dayloop:unread", update);
+    return () => window.removeEventListener("dayloop:unread", update);
+  }, []);
+  return count > 0 ? (
+    <span className="dnBadge">
+      <span aria-hidden="true">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only">{count} unread</span>
+    </span>
+  ) : null;
+}
+
 export default function Inbox({ initial, load }: Props) {
   const [page, setPage] = useState(initial);
-
-  const [before, setBefore] = useState<string | null>(null);
-
+  const [trail, setTrail] = useState<string[]>([]);
   const [failed, setFailed] = useState(!initial);
   const [busy, setBusy] = useState(false);
-
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const pending = useRef(false);
 
-  // LOAD NOTIFICATIONS
-
-  const refresh = useCallback(
-    async (
-      cursor: string | null,
-      mark: string | null = null,
-      scope?: string,
-    ) => {
-      if (pending.current) return;
-
-      pending.current = true;
-      setBusy(true);
-
-      try {
-        const result = await load(cursor, mark, scope);
-
-        if (!result) throw new Error();
-
-        setPage(result);
-        setBefore(cursor);
-        setFailed(false);
-      } catch {
-        setPage(null);
-        setFailed(true);
-      } finally {
-        pending.current = false;
-        setBusy(false);
-      }
-    },
-    [load],
-  );
-
-  // AUTOMATIC REFRESH
+  const refresh = useCallback(async (
+    path: string[], mark: string | null = null, scope?: string, move = false,
+  ) => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const result = await load(path[path.length - 1] ?? null, mark, scope);
+      if (!result || !Array.isArray(result.items)) throw new Error();
+      setPage(result);
+      setTrail(path);
+      setFailed(false);
+      window.dispatchEvent(new CustomEvent("dayloop:unread", { detail: result.unread }));
+      if (move) heading.current?.focus();
+    } catch {
+      setFailed(true);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }, [load]);
 
   useEffect(() => {
     const check = () => {
-      if (!document.hidden) void refresh(before);
+      if (!document.hidden && navigator.onLine && !dialog.current?.open) void refresh(trail);
     };
-
     const timer = window.setInterval(check, 30000);
-
+    window.addEventListener("online", check);
     document.addEventListener("visibilitychange", check);
-
     return () => {
       window.clearInterval(timer);
-
+      window.removeEventListener("online", check);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [before, refresh]);
+  }, [trail, refresh]);
 
-  // DELETE NOTIFICATIONS
+  useEffect(() => {
+    if (removal && !dialog.current?.open) dialog.current?.showModal();
+  }, [removal]);
 
-  function clear(scope: "one" | "read" | "all", id: string) {
-    const prompts = {
-      one: "Delete this notification?",
-      read: "Delete read notifications across all pages?",
-      all: "Delete all notifications across all pages, including unread ones?",
-    };
-
-    if (window.confirm(prompts[scope] + " This cannot be undone.")) {
-      void refresh(null, id, scope);
-    }
+  function ask(scope: Removal["scope"], item: Page["items"][number]) {
+    if (pending.current) return;
+    setRemoval({ scope, id: item.id, title: item.title });
   }
 
+  const first = page?.items[0];
   return (
-    <details className="my-4 rounded-2xl border border-current/20 p-4">
-      {/* NOTIFICATION HEADER */}
-
-      <summary className="cursor-pointer font-semibold">
-        <Bell size={18} className="inline" /> Notifications{" "}
-        <span aria-live="polite">
-          {!!page?.unread && (
-            <span className="rounded-full bg-[#B9165D] px-2 py-1 text-sm text-white">
-              {page.unread} unread
-            </span>
-          )}
-        </span>
-      </summary>
-
-      <PushDevice />
-
-      <AlertOptions />
-
-      <NotificationTest />
-
-      {/* REFRESH */}
-
-      <button
-        type="button"
-        className="my-3 underline"
-        disabled={busy}
-        onClick={() => refresh(null)}
-      >
-        {before ? "Back to latest" : "Refresh"}
-      </button>
-
-      {/* CLEAR NOTIFICATIONS */}
-
-      {!before && page?.items[0] && (
-        <div className="mb-3 flex flex-wrap gap-4">
-          <button
-            type="button"
-            disabled={busy}
-            className="underline"
-            onClick={() => clear("read", page.items[0].id)}
-          >
-            Clear read
-          </button>
-
-          <button
-            type="button"
-            disabled={busy}
-            className="underline"
-            onClick={() => clear("all", page.items[0].id)}
-          >
-            Clear all
-          </button>
-        </div>
-      )}
-
-      {/* ERROR MESSAGE */}
-
-      {failed && (
-        <p role="alert">Could not load notifications. Try refreshing.</p>
-      )}
-
-      {/* EMPTY INBOX */}
-
-      {page && !page.items.length && <p>No notifications yet.</p>}
-
-      {/* NOTIFICATION LIST */}
-
-      {page?.items.slice(0, 10).map((item) => (
-        <div
-          key={item.id}
-          className="grid gap-2 border-t border-current/20 py-4 wrap-anywhere"
-        >
-          <small>{item.stamp} GMT</small>
-
-          <strong>{item.title}</strong>
-
-          <p>{item.detail}</p>
-
-          {item.unread && (
-            <button
-              type="button"
-              disabled={busy}
-              className="justify-self-start underline"
-              onClick={() => refresh(before, item.id)}
-            >
-              Mark as read
-            </button>
-          )}
-
-          <button
-            type="button"
-            disabled={busy}
-            className="justify-self-start underline"
-            aria-label={"Delete notification: " + item.title}
-            onClick={() => clear("one", item.id)}
-          >
-            Delete
-          </button>
-        </div>
-      ))}
-
-      {/* PAGINATION */}
-
-      {page && page.items.length > 10 && (
-        <button
-          type="button"
-          className="btn outline"
-          disabled={busy}
-          onClick={() => refresh(page.items[9].id)}
-        >
-          Older notifications
+    <div className="dnInbox">
+      <div className="dnRow">
+        <h2 ref={heading} tabIndex={-1}>
+          Inbox <span aria-live="polite">{page && (page.unread ? page.unread + " unread" : "All caught up")}</span>
+        </h2>
+        <button className="dnBtn" type="button" disabled={busy} onClick={() => refresh(trail)}>
+          <RefreshCw size={16} aria-hidden="true" /> Refresh
         </button>
+      </div>
+      <details className="dnPrefs">
+        <summary>Notification preferences</summary>
+        <PushDevice />
+        <AlertOptions />
+        <NotificationTest />
+      </details>
+      {!!first && !trail.length && (
+        <div className="dnRow">
+          <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => ask("read", first)}>Clear read</button>
+          <button type="button" className="dnBtn dnDanger" disabled={busy || failed} onClick={() => ask("all", first)}>Clear all</button>
+        </div>
       )}
-    </details>
+      {failed && <p role="alert">Couldn’t update the inbox. {page && "These messages may be out of date. "}Refresh to try again.</p>}
+      {page && !first && !failed && (
+        <div className="dnEmpty">
+          <Bell size={25} aria-hidden="true" />
+          <strong>{trail.length ? "No older notifications" : "No notifications yet"}</strong>
+          {!trail.length && <p>Updates about bookings and tickets will appear here.</p>}
+        </div>
+      )}
+      <div aria-busy={busy}>
+        {page?.items.slice(0, 10).map(item => (
+          <article key={item.id} data-unread={item.unread}>
+            <div className="dnRow">
+              <small>{item.stamp} GMT</small>
+              {item.unread && <span className="dnNew">Unread</span>}
+            </div>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+            <div className="dnRow">
+              {item.unread && (
+                <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => refresh(trail, item.id)}>
+                  <Check size={16} aria-hidden="true" /> Mark as read
+                </button>
+              )}
+              <button type="button" className="dnBtn dnDanger" disabled={busy || failed}
+                aria-label={"Delete notification: " + item.title} onClick={() => ask("one", item)}>
+                <Trash2 size={16} aria-hidden="true" /> Delete
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+      {page && (trail.length > 0 || page.items.length > 10) && (
+        <nav aria-label="Notification pages" className="dnRow">
+          {trail.length > 0 && <button type="button" className="dnBtn" disabled={busy} onClick={() => refresh(trail.slice(0,-1), null, undefined, true)}>← Newer</button>}
+          {trail.length > 1 && <button type="button" className="dnBtn" disabled={busy} onClick={() => refresh([], null, undefined, true)}>Latest</button>}
+          {page.items.length > 10 && <button type="button" className="dnBtn" disabled={busy} onClick={() => refresh([...trail, page.items[9].id], null, undefined, true)}>Older →</button>}
+        </nav>
+      )}
+      <dialog ref={dialog} aria-labelledby="dnQuestion" aria-describedby="dnImpact" onClose={() => setRemoval(null)}>
+        <h2 id="dnQuestion">{removal?.scope === "one" ? "Delete notification?" : removal?.scope === "read" ? "Clear read notifications?" : "Clear all notifications?"}</h2>
+        <p id="dnImpact">{removal?.scope === "one" ? "“" + removal.title + "” will be deleted." : removal?.scope === "read" ? "Read notifications on every page will be deleted." : "Every notification will be deleted, including unread messages."} This cannot be undone.</p>
+        <div className="dnRow">
+          <button type="button" className="dnBtn" onClick={() => dialog.current?.close()}>Cancel</button>
+          <button type="button" className="dnBtn dnConfirm" disabled={!removal || busy} onClick={() => {
+            if (!removal || pending.current) return;
+            dialog.current?.close();
+            void refresh([], removal.id, removal.scope, true);
+          }}>Delete</button>
+        </div>
+      </dialog>
+    </div>
   );
 }

@@ -1055,3 +1055,77 @@
   .dl-account .dlNowCard { transition:transform 160ms ease,border-color 160ms ease }
   .dl-account .dlNowCard:hover { transform:translateY(-2px); border-color:var(--dl-muted) }
 }
+
+/* Account alerts and settings */
+.dl-account .dl-customer-header-icon { position:relative; overflow:visible }
+.dnBadge {
+  position:absolute; top:-5px; right:-6px; min-width:20px; padding:0 4px;
+  border:2px solid var(--dl-surface); border-radius:20px;
+  background:#ff3d8b; color:#0f1b3d; text-align:center;
+  font:800 11px/17px var(--font-sans,Arial,sans-serif);
+}
+.dl-account .dnInbox { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+.dnInbox .dnRow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px }
+.dnInbox h2 { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:21px; scroll-margin-top:100px }
+.dnInbox h2 span, .dnInbox .dnNew {
+  padding:5px 10px; background:var(--dl-selection); color:var(--dl-selection-text);
+  font-size:12px; line-height:1.4; font-weight:700; letter-spacing:normal; border-radius:24px;
+}
+.dl-account .dnBtn {
+  min-height:44px; padding:9px 12px; border:1px solid var(--dl-border); border-radius:12px;
+  background:var(--dl-surface); color:var(--dl-text); font-size:14px; font-weight:650;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
+}
+.dnBtn svg { flex-shrink:0; color:inherit; stroke:currentColor }
+.dl-account .dnBtn:disabled { opacity:.6; cursor:wait }
+.dl-account .dnBtn.dnDanger { color:var(--dl-error); margin-inline-start:auto; border-color:transparent; background:transparent }
+.dl-account .dnBtn.dnConfirm { color:white; background:#b91c1c; border-color:#b91c1c }
+.dl-account .dnSettings { justify-content:space-between; text-align:left }
+.dl-account .dnInbox .dnPrefs {
+  min-width:0; margin:0; padding:3px 14px; border-radius:14px;
+  border:1px solid var(--dl-border); background:var(--dl-surface-soft);
+}
+.dnPrefs summary { font-size:15px }
+.dnPrefs button { white-space:normal; overflow-wrap:anywhere }
+.dnInbox .dnDevice { display:grid; gap:8px; margin-block:12px; font-size:14px }
+.dnInbox .dnDevice button { justify-self:start }
+.dnInbox .dnDevice [aria-pressed=true] { color:var(--dl-success) }
+.dnInbox .dnDevice p:empty { display:none }
+.dl-account .dnInbox article {
+  padding:16px; border-radius:16px; border:1px solid var(--dl-border);
+  background:var(--dl-surface); display:grid; gap:9px; grid-template-columns:minmax(0,1fr);
+}
+.dnInbox article + article { margin-top:12px }
+.dl-account .dnInbox article[data-unread=true] {
+  background:var(--dl-surface-soft); box-shadow:inset 3px 0 var(--dl-selection);
+}
+.dnInbox small { color:var(--dl-muted); font-size:13px }
+.dl-account .dnInbox article h3 { font-size:17px; letter-spacing:-.02em; line-height:1.35; margin:0 }
+.dnInbox article p { font-size:15px; white-space:pre-line }
+.dnInbox .dnEmpty { display:grid; justify-items:center; text-align:center; gap:10px; padding:32px 12px }
+.dnInbox dialog {
+  width:min(420px,calc(100vw - 32px)); max-height:85dvh; overflow:auto;
+  border:1px solid var(--dl-border); border-radius:22px; padding:22px;
+  background:var(--dl-surface); color:var(--dl-text); margin:auto;
+  box-shadow:0 24px 80px #07112d33; overflow-wrap:anywhere;
+}
+.dnInbox dialog::backdrop { background:rgba(6,14,35,.56) }
+.dl-account .dnInbox dialog p { margin:14px 0 22px }
+.dnInbox dialog .dnBtn { flex:1 }
+.dl-account :is(.dnBtn,.dnPrefs summary):focus-visible { outline:3px solid var(--dl-text); outline-offset:2px }
+.dl-account .dla-panel .dl-auth-feedback { display:flex; gap:10px; align-items:center; padding:14px; border-radius:12px; background:var(--dl-surface-soft) }
+.dl-account .dla-panel .dl-auth-feedback svg { flex:none }
+.dl-account .dla-panel .dl-auth-feedback.is-success { color:var(--dl-success) }
+.dl-account #password-security { scroll-margin-top:100px }
+@media (hover:hover) {
+  .dl-account .dnBtn:enabled:hover, .dl-account .dnSettings:hover { border-color:currentColor }
+}
+@media (max-width:420px) {
+  .dl-account .dnInbox article { padding:13px }
+  .dl-account .dnBtn { font-size:13px; padding:9px }
+  .dnInbox h2 { font-size:18px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .dnInbox dialog[open] { animation:dnAppear .16s ease-out }
+  @keyframes dnAppear { from { opacity:0; transform:translateY(8px) } }
+}

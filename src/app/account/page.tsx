@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import AccountDeletion from "@/components/AccountDeletion";
 import AppNavigation from "@/components/AppNavigation";
 import ClaimWalkIn from "@/components/ClaimWalkIn";
-import Notifications from "@/components/Notifications";
+import Notifications, { InboxBadge } from "@/components/Notifications";
 import BranchStaff from "@/components/BranchStaff";
 import Workday from "@/components/Workday";
 import { InviteResult } from "@/components/WorkerInvite";
@@ -155,7 +155,15 @@ export default async function Account({
 
   return (
     <div className="dl-account">
-      <CustomerHeader name={name} email={user.email} />
+      <CustomerHeader
+        name={name}
+        email={user.email}
+        badge={view !== "business" && (
+          <Suspense key={user.id + "/" + view} fallback={null}>
+            <InboxBadge />
+          </Suspense>
+        )}
+      />
 
       <div className="dla-layout">
         
@@ -286,12 +294,14 @@ export default async function Account({
               </div>
 
               <section className="dla-panel dlInboxPanel">
-                <Notifications key={user.id} />
+                <Suspense fallback={<p role="status">Loading notifications…</p>}>
+                  <Notifications key={user.id} />
+                </Suspense>
               </section>
             </>
           )}
 
-                    {params.view === "menu" && (
+          {params.view === "menu" && (
             <>
               <div className="dla-page-heading">
                 <h1>My account</h1>
@@ -372,9 +382,17 @@ export default async function Account({
               </section>
 
               <section className="dla-panel">
-                <h2>Password and security</h2>
+                <h2 id="password-security">Password and security</h2>
                 <p>Set or update the password for your Dayloop account.</p>
                 <Credentials change />
+              </section>
+
+              <section className="dla-panel">
+                <h2>Notifications</h2>
+                <Link className="dnBtn dnSettings" href="/account?view=notifications">
+                  <Bell size={18} aria-hidden="true" /> Inbox and preferences
+                  <ArrowRight size={18} aria-hidden="true" />
+                </Link>
               </section>
 
               <section className="dla-panel">

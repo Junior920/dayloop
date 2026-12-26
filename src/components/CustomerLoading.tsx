@@ -18,12 +18,11 @@ export default function CustomerLoading({
           <AppNavigation loading />
         </Suspense>
       )}
+      <span className="dl-loading-sr" role="status">
+        Loading {title.toLowerCase()}.
+      </span>
       <main className="dl-loading-content" aria-busy="true">
         <h1>{title}</h1>
-
-        <span className="dl-loading-sr" role="status">
-          Loading {title.toLowerCase()}.
-        </span>
 
         <div aria-hidden="true">
           <div className="dl-sk dl-sk-description" />

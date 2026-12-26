@@ -21,7 +21,21 @@ function Password({
   login?: boolean;
 }) {
   const [show, set] = useState(false);
+  const [caps, setCaps] = useState(false);
   const [value, setValue] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const form = input.current?.form;
+    const reset = () => {
+      set(false);
+      setValue("");
+      setCaps(false);
+      input.current?.setCustomValidity("");
+    };
+    form?.addEventListener("reset", reset);
+    return () => form?.removeEventListener("reset", reset);
+  }, []);
   const strength =
     Number(value.length >= 10) +
     Number(value.length >= 14) +
@@ -33,7 +47,12 @@ function Password({
       <label htmlFor={field}>{title}</label>
       <div className="secret">
         <input
+          ref={input}
           name={field}
+          autoCapitalize="none"
+          spellCheck={false}
+          onKeyUp={event => setCaps(event.getModifierState("CapsLock"))}
+          onBlur={() => setCaps(false)}
           value={value}
           onChange={(event) => setValue(event.target.value)}
           placeholder={field === "repeat" ? "Repeat your password" : login ? "Enter your password" : "Create a secure password"}
@@ -54,6 +73,7 @@ function Password({
           </span>
         </button>
       </div>
+      {caps && <small role="status">Caps Lock is on.</small>}
       {!login && field === "password" && value.length > 0 && (
         <div className="dl-password-strength">
           <div className="dl-strength-bars" aria-hidden="true">
@@ -106,7 +126,13 @@ function AuthFeedback({
     </div>
   );
 }
-function Fields({ action }: { action: Action }) {
+function Fields({ action, email, setEmail }: {
+  action: Action;
+  email: string;
+  setEmail: (value: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [interest, setInterest] = useState("customer");
   const [message, submit, pending] = useActionState(authenticate, "");
   const login = action === "login";
   const formRef = useRef<HTMLFormElement>(null);
@@ -140,13 +166,13 @@ function Fields({ action }: { action: Action }) {
     };
   }, [action, login]);
   return (
-    <form action={submit} ref={formRef}>
+    <form action={submit} ref={formRef} aria-busy={pending}>
       <input name="action" type="hidden" value={action} />
       {action === "register" && (
         <>
           <label>
             Full name
-            <input name="name" required autoComplete="name" placeholder="Your full name" maxLength={80} />
+            <input name="name" value={name} onChange={event => setName(event.target.value)} required autoComplete="name" placeholder="Your full name" maxLength={80} />
           </label>
           <fieldset className="dl-profile-fieldset">
             <legend>Choose how to get started</legend>
@@ -157,7 +183,8 @@ function Fields({ action }: { action: Action }) {
                   type="radio"
                   name="interest"
                   value="customer"
-                  defaultChecked
+                  checked={interest === "customer"}
+                  onChange={() => setInterest("customer")}
                   required
                 />
                 <span className="dl-profile-card">
@@ -172,6 +199,8 @@ function Fields({ action }: { action: Action }) {
                   type="radio"
                   name="interest"
                   value="business"
+                  checked={interest === "business"}
+                  onChange={() => setInterest("business")}
                   required
                 />
                 <span className="dl-profile-card">
@@ -194,7 +223,12 @@ function Fields({ action }: { action: Action }) {
           <input
             name="email"
             type="email"
-            autoComplete="email" placeholder="you@example.com"
+            value={email}
+            onChange={event => setEmail(event.target.value)}
+            autoCapitalize="none"
+            spellCheck={false}
+            autoComplete={login ? "username" : "email"}
+            placeholder="you@example.com"
             required
             maxLength={254}
           />
@@ -219,6 +253,7 @@ function Fields({ action }: { action: Action }) {
   );
 }
 export default function Credentials({ change = false }: { change?: boolean }) {
+  const [email, setEmail] = useState("");
   const [action, set] = useState<Action>(change ? "change" : "login");
   return (
     <>
@@ -231,7 +266,7 @@ export default function Credentials({ change = false }: { change?: boolean }) {
           ))}
         </div>
       )}
-            {!change && (
+      {!change && (
         <div className="dl-auth-heading" key={"heading-" + action}>
           <h2>
             {action === "login"
@@ -253,7 +288,7 @@ export default function Credentials({ change = false }: { change?: boolean }) {
         <GoogleAuth />
       )}
 
-      <Fields key={"fields-" + action} action={action} />
+      <Fields key={action} action={action} email={email} setEmail={setEmail} />
       {!change && action !== "register" && (
         <button
           className="help"
