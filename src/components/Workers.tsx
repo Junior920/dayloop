@@ -211,7 +211,7 @@ export default async function Workers({
           <section
             key={branch.id}
             className="
-              mb-5 rounded-2xl
+              dpBranch mb-5 rounded-2xl
               border border-[#E2E7F0]
               bg-[#F8FAFC] p-5
             "
@@ -220,7 +220,7 @@ export default async function Workers({
 
             <p className="my-3 text-sm">
               {team.length
-                ? team.filter((worker) => worker.active).length + " active"
+                ? team.filter((worker) => worker.active).length + " active · " + team.filter((worker) => !worker.active).length + " paused"
                 : "No workers yet."}
             </p>
 
@@ -231,7 +231,8 @@ export default async function Workers({
                 id, name, title: job_title ?? "", active,
               }))} />
 
-            {[...team, null].map((worker) => (
+            <div className="dpPeople">
+            {[null, ...team].map((worker) => (
               <details
                 key={worker?.id ?? "new"}
                 data-op11-worker=""
@@ -247,24 +248,13 @@ export default async function Workers({
                     justify-between gap-2
                   "
                 >
-                  <strong className="wrap-anywhere">
-                    {worker?.name ?? "+ Add worker"}
-                  </strong>
-
-                  {worker && (
-                    <span
-                      className="
-                        text-sm
-                        text-[var(--accent)]
-                        wrap-anywhere
-                      "
-                    >
-                      {worker.job_title}
-                      {" · "}
-                      {worker.active ? "Active" : "Paused"}
-                      
-                    </span>
-                  )}
+                  {worker ? (
+                    <>
+                      <b aria-hidden className="dpInitial">{Array.from((worker.name || "").trim())[0]?.toUpperCase()}</b>
+                      <strong>{worker.name}</strong>
+                      <small>{worker.job_title || "Team member"} <span>{worker.active ? "Active" : "Paused"}</span></small>
+                    </>
+                  ) : <strong>Add worker</strong>}
                 </summary>
 
                 {/* WORKER INFORMATION */}
@@ -343,6 +333,7 @@ export default async function Workers({
                 )}
               </details>
             ))}
+            </div>
           </section>
         );
       })}

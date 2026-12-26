@@ -129,7 +129,7 @@ export default function Inbox({ initial, load }: Props) {
           {!trail.length && <p>Updates about bookings and tickets will appear here.</p>}
         </div>
       )}
-      <div aria-busy={busy}>
+      <div className="dpMessages" aria-busy={busy}>
         {page?.items.slice(0, 10).map(item => (
           <article key={item.id} data-unread={item.unread}>
             <div className="dnRow">
@@ -137,7 +137,7 @@ export default function Inbox({ initial, load }: Props) {
               {item.unread && <span className="dnNew">Unread</span>}
             </div>
             <h3>{item.title}</h3>
-            <p>{item.detail}</p>
+            <p>{item.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</p>
             <div className="dnRow">
               {item.unread && (
                 <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => refresh(trail, item.id)}>

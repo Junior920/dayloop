@@ -1,0 +1,147 @@
+/* Billing and owner directory */
+#home .dpBilling {
+  color:var(--dl-text); display:grid; gap:18px; grid-template-columns:minmax(0,1fr);
+  min-width:0; font-variant-numeric:tabular-nums; line-height:1.5;
+}
+.dpOverview,.dpLedger,.dpPeople,.dpPlans,.dpServices {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0;
+}
+#home .dpBilling :is(.dpPass,.dpUsage,.dpPlans > li,.dpLedger > *) {
+  min-width:0; margin:0; padding:clamp(16px,2.4cqi,26px);
+  border-radius:20px; border:1px solid var(--dl-border);
+  background:var(--dl-surface); box-shadow:0 5px 20px #0f1b3d07;
+}
+#home .dpBilling .dpPass {
+  background:radial-gradient(circle at 100% 0%,#364879,transparent 55%),linear-gradient(125deg,#0f1b3d,#16274f);
+  color:white; display:flex; flex-direction:column; gap:12px; border-color:#ffffff21;
+}
+.dpBilling .dpRow,.dpRow :is(span,dt),.dpFeatures span {
+  display:flex; align-items:center; gap:8px; min-width:0;
+}
+.dpBilling .dpRow { justify-content:space-between; flex-wrap:wrap; font-size:14px }
+.dpBilling svg { flex:none }
+#home .dpBilling .dpPass :is(h2,p,dd,dt,span:not(.dpBadge),strong:not(.dpBadge)) { color:inherit; margin:0 }
+#home.dl-owner .owner-view .dpBilling .dpPass h2 {
+  color:white; font-size:clamp(25px,4cqi,34px); text-transform:capitalize; letter-spacing:-.035em; margin:4px 0 0;
+}
+#home .dpBilling .dpPass p { font-size:14px; color:#e0e6f5 }
+.dpBilling .dpBadge {
+  background:var(--dl-selection); color:var(--dl-selection-text); font-weight:750;
+  font-size:12px; padding:5px 10px; border-radius:24px;
+}
+#home .dpBilling .dpPass .dpBadge { background:white; color:#0f1b3d }
+.dpRemaining { display:grid; gap:8px; margin-top:auto }
+.dpTrack { background:#ffffff35; height:7px; border-radius:8px; overflow:hidden }
+.dpTrack div { height:100%; background:#ff66a4; border-radius:inherit }
+#home .dpBilling :is(.dpPass,.dpPlans) dl { display:grid; gap:10px; margin:0; padding:0 }
+#home .dpBilling .dpPass dl:not(:empty) { border-top:1px solid #ffffff36; padding-top:14px }
+#home .dpBilling .dpPass dt { color:#d5def2 }
+.dpBilling .dpRow dd { margin:0; font-weight:650; text-align:end }
+#home .dpUsage > :first-child { margin-top:0; border-top:0; padding-top:0 }
+.dpOverview:has(> .dpUsage:empty) { grid-template-columns:minmax(0,1fr) }
+#home .dpBilling :is(.dpUsage,.dpCheckout,.dpLedger):empty { display:none }
+#home .dpBilling > h2 { margin:6px 0 0 }
+#home .dpPlans { list-style:none; padding:0; margin:0 }
+#home .dpBilling .dpPlans > li { display:flex; flex-direction:column; gap:16px }
+#home .dpBilling .dpPlans > li[data-selected=true] {
+  border-color:var(--dl-selection); box-shadow:inset 0 0 0 1px var(--dl-selection);
+}
+#home.dl-owner .owner-view .dpBilling .dpPlans h3 { font-size:21px; margin:0 }
+.dpPrices {
+  border-radius:14px; background:var(--dl-surface-soft); padding:14px;
+  display:grid; gap:5px; color:var(--dl-muted); font-size:14px;
+}
+.dpPrices strong { color:var(--dl-text); font-size:17px; letter-spacing:-.025em }
+.dpPrices > div:first-child strong,.dpPrices > strong { font-size:22px }
+.dpPrices span,.dpFeatures { color:var(--dl-success); font-size:14px; font-weight:650 }
+.dpFeatures { display:flex; flex-wrap:wrap; gap:8px 15px }
+.dpCheckout { margin-top:auto }
+#home .dpCheckout > :first-child { margin-top:0; display:flex; flex-wrap:wrap; gap:8px }
+#home .dpBilling :is(button,summary,select,.btn) {
+  min-height:46px; max-width:100%; white-space:normal; overflow-wrap:anywhere;
+}
+#home .dpBilling summary { cursor:pointer; align-content:center; padding-block:8px }
+#home .dpBilling :is(button,summary,a):focus-visible { outline:2px solid currentColor; outline-offset:3px }
+#home .dpLedger :is(h2,h3):first-child { margin-top:0 }
+#home .dpLedger :is(article,li) { min-width:0; overflow-wrap:anywhere }
+#home .dpLedger :is(a,button) { min-height:44px; display:inline-flex; align-items:center }
+@container (min-width:680px) {
+  #home .dpBilling .dpOverview:has(.dpUsage:not(:empty)),#home .dpBilling .dpPlans {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #home .dpPlans > li:only-child { grid-column:1/-1 }
+  #home .dpLedger > :is(section,div) > :is(ul,ol) {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px;
+  }
+}
+
+#home.dl-owner .owner-view :is(.dpBranch,#services) {
+  container-type:inline-size; min-width:0; padding:clamp(14px,2vw,22px);
+  background:var(--dl-surface); color:var(--dl-text); border:1px solid var(--dl-border); border-radius:20px;
+}
+#home .dpBranch h2,#home .dpBranch p { margin:0 0 6px }
+#home .dpBranch p { color:var(--dl-muted) }
+#home .dpBranch .doTeam { margin:12px 0 }
+#home .dpBranch .doSearch { flex-wrap:nowrap }
+#home .dpBranch .doSearch input { flex:1 1 0; min-width:0 }
+#home .dpBranch .doSearch button { flex:none }
+#home .dpPeople,#home .dpServices { gap:10px; align-items:start }
+#home :is(.dpPeople,.dpServices) > .dlEditor {
+  min-width:0; margin:0; padding:0 13px; background:var(--dl-surface-soft);
+  border:1px solid var(--dl-border); border-radius:14px;
+}
+#home :is(.dpPeople,.dpServices) > .dlEditor[open] {
+  grid-column:1/-1; padding-bottom:16px; background:var(--dl-surface);
+}
+#home :is(.dpPeople,.dpServices) > .dlEditor > summary::after { min-height:40px }
+#home .dpPeople .dlEditor[data-active] > summary {
+  grid-template-columns:38px minmax(0,1fr) auto; gap:3px 10px; align-items:center;
+}
+#home .dpPeople .dlEditor[data-active] > summary::after { grid-column:3 }
+#home .dpPeople .dlEditor > summary .dpInitial {
+  display:grid; place-items:center; grid-row:1/3; border-radius:50%; width:38px; height:38px;
+  color:var(--dl-selection-text); background:var(--dl-selection);
+}
+.dpPeople summary :is(strong,small) { min-width:0; overflow-wrap:anywhere }
+.dpPeople summary small { grid-column:2; color:var(--dl-muted); font-size:14px }
+.dpPeople summary small span { font-size:12px; font-weight:700; display:inline-block }
+.dpPeople [data-active=true] small span { color:var(--dl-success) }
+#home .dpPeople details:first-child { grid-column:1/-1 }
+#home .dpPeople details:first-child:not([open]) { background:var(--dl-selection) }
+#home .dpPeople details:first-child:not([open]) summary strong { color:var(--dl-selection-text) }
+#home .dpPeople details:first-child summary::after { grid-row:1 }
+#home .dpPeople summary::-webkit-details-marker { display:none }
+#home .dpPeople form > button.btn { align-self:start; justify-self:start; grid-column:1/-1 }
+#home .dpPeople form :is(label,input,select,fieldset) { min-width:0; max-width:100% }
+#home .dpPeople form input[type=checkbox] { flex:none }
+#home #my-work .dwProfiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:12px }
+#home #my-work .dwProfiles form { min-width:0; margin:0; align-content:start; padding:14px; border:1px solid var(--dl-border); border-radius:14px; background:var(--dl-surface-soft) }
+#home #my-work .dwProfiles button { align-self:end; min-height:46px }
+#home .owner-view > [role=status]:empty { display:none }
+@container (min-width:710px) {
+  #home :is(.dpPeople,.dpServices) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container (max-width:310px) {
+  #home .dpPeople .dlEditor[data-active] > summary { grid-template-columns:minmax(0,1fr) auto }
+  #home .dpPeople .dlEditor[data-active] > summary::after { grid-column:2 }
+  #home .dpPeople .dlEditor > summary .dpInitial { display:none }
+  #home .dpPeople summary small { grid-column:1 }
+}
+#home .dlVisitReport [data-dl-metrics] {
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:14px 0;
+}
+#home .dlVisitReport [data-dl-metrics] > div { padding:clamp(10px,2cqi,16px); gap:6px; overflow-wrap:anywhere }
+#home .dlVisitReport [data-dl-metrics] dd { font-size:clamp(17px,3cqi,24px); font-variant-numeric:tabular-nums }
+@container (max-width:255px) {
+  #home .dlVisitReport [data-dl-metrics] { grid-template-columns:minmax(0,1fr) }
+}
+@container (min-width:610px) {
+  #home .dlVisitReport [data-dl-metrics] { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+#home .dpBilling .dpPass .dpRow > span { flex-wrap:nowrap }
+#home .dpBilling .dpPass .dpRow > dd { margin-left:auto }
+#home .dpBilling .dpPass .dpRow > dt { color:#d5def2 }
+#home .dpPeople .dlEditor[open] > form { padding-top:12px; gap:14px }
+#home .dpPeople details:first-child[open] > summary::after { width:58px }
+#home .dpServices > .dlEditor > summary { align-content:center }
+#home .dpBranch .doSearch input { font-size:16px }

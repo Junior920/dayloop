@@ -2,6 +2,7 @@
 import { CalendarDays } from "lucide-react";
 
 import "./business-settings.css";
+import "./workspace-polish.css";
 import OwnerMobileNavigation from "./OwnerMobileNavigation";
 import { CreditCard } from "lucide-react";
 import { Ticket } from "lucide-react";

@@ -196,11 +196,13 @@ export default function Services({
               </>
             ) : "Add the first service for this branch."}
           </p>
+          <div className="dpServices">
           {b.services.map((s) => (
             <Editor key={s.id} shop={shop} branch={b.id} item={s} />
           ))}
 
           <Editor shop={shop} branch={b.id} />
+          </div>
         </div>
       ))}
     </section>

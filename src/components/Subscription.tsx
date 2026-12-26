@@ -1,4 +1,5 @@
 import "./owner-operations.css";
+import { Check, CreditCard, Store, UsersRound } from "lucide-react";
 import TestAccess from "@/components/TestAccess";
 import TestRecovery from "@/components/TestRecovery";
 import { cache } from "react";
@@ -171,123 +172,54 @@ export default async function Subscription({
     ["Grace period ends", s.grace_ends_at],
   ];
 
+  const current = plans.data?.find((plan) => plan.code === s.plan_code);
+  const running = ["trialing", "active", "grace", "complimentary"].includes(status);
+  const from = Date.parse(status === "grace" ? s.period_end : s.period_start);
+  const until = Date.parse(end);
+  const elapsed = Number.isFinite(from) && Number.isFinite(until) && until > from
+    ? Math.min(100, Math.max(0, (requestTime() - from) * 100 / (until - from)))
+    : null;
+
   return (
-    <section data-op11-billing=""
-      className="dlPlanOverview 
-        rounded-2xl
-        border border-stone-400/30
-        p-5 sm:p-7
-      "
-    >
-      {/* CURRENT BUSINESS */}
-
-      <p className="text-sm wrap-anywhere">{name}</p>
-
-      {/* SUBSCRIPTION STATUS */}
-
-      <h2 className="my-2 text-2xl font-bold">
-        {labels[status] ?? "Unknown status"}
-      </h2>
-
-      {s.plan_code && (
-        <p className="capitalize">
-          {s.plan_code}
-
-          {s.billing_cycle && " · " + s.billing_cycle}
-        </p>
-      )}
-
-      {status === "unassigned" && (
-        <p>No trial or billing period has started.</p>
-      )}
-
-      {/* TRIAL ERROR */}
-
-      {trial === "failed" && status === "unassigned" && (
-        <p role="alert">
-          Couldn’t start the trial. Refresh to check availability.
-        </p>
-      )}
-
-      {/* COMPLIMENTARY ACCESS */}
-
-      {status === "complimentary" && (
-        <div
-          className="
-      my-5 rounded-2xl
-      border border-[#B9165D]/30
-      bg-[#B9165D]/5 p-5
-    "
-        >
-          <strong>Complimentary subscription</strong>
-
-          <p className="mt-2 text-sm">
-            Dayloop has granted your business complimentary access to this plan.
-          </p>
-
-          <p className="mt-2 text-sm">
-            No payment is required during this period. Access expires
-            automatically at the end of the complimentary period.
-          </p>
-        </div>
-      )}
-
-      {/* SUBSCRIPTION DATES */}
-
-      {s.period_start && (
-        <dl className="my-4 text-sm">
-          {dates.map(
-            ([label, value]) =>
-              value && (
-                <div
-                  key={label}
-                  className="
-                    flex flex-wrap
-                    justify-between
-                    gap-2 py-1
-                  "
-                >
-                  <dt>{label}</dt>
-
-                  <dd>
-                    {date.format(new Date(value))}
-                    {" · GMT"}
-                  </dd>
-                </div>
-              ),
+    <section className="dpBilling" data-op11-billing="">
+      <div className="dpOverview">
+        <div className="dpPass">
+          <div className="dpRow">
+            <span><CreditCard size={20} aria-hidden />{name}</span>
+            <strong className="dpBadge">{labels[status] ?? "Unknown status"}</strong>
+          </div>
+          <h2>{current?.name ?? s.plan_code ?? "Choose a plan"}</h2>
+          {s.billing_cycle && <p className="capitalize">{s.billing_cycle} billing</p>}
+          {running && days > 0 && (
+            <div className="dpRemaining">
+              <div className="dpRow">
+                <span>{period} remaining</span>
+                <strong>{days === 1 ? "24 hours or less" : days + " days"}</strong>
+              </div>
+              {elapsed !== null && <div aria-hidden className="dpTrack">
+                <div style={{width: (100 - elapsed) + "%"}} />
+              </div>}
+              {days <= 7 && <p>Review your plan before this period ends.</p>}
+            </div>
           )}
-        </dl>
+          <dl>
+            {dates.map(([label, value]) => value && Number.isFinite(Date.parse(value)) ? (
+              <div key={label} className="dpRow">
+                <dt>{label}</dt><dd>{date.format(new Date(value))} GMT</dd>
+              </div>
+            ) : null)}
+          </dl>
+          {status === "complimentary" && <p>Dayloop has granted you free access until this period ends. No payment is required.</p>}
+          {status === "unassigned" && <p>No trial or billing period has started.</p>}
+          {status === "expired" && <p>Access expired. Review your plan options below.</p>}
+        </div>
+        <div className="dpUsage">
+          <PlanUsage shop={shop} status={s.current_status} plan={current} />
+        </div>
+      </div>
+      {trial === "failed" && status === "unassigned" && (
+        <p role="alert">Couldn’t start the trial. Refresh to check availability.</p>
       )}
-
-      {/* PAYSTACK CHECKOUT FEEDBACK */}
-
-      {/* SUBSCRIPTION USAGE */}
-
-      {/* SUBSCRIPTION EXPIRY WARNING */}
-
-      {["trialing", "active", "grace", "complimentary"].includes(status) &&
-        days > 0 && (
-          <p
-            className="
-        my-4 border-l-4
-        border-[#B9165D] pl-3
-      "
-          >
-            {period} ·{" "}
-            {days === 1 ? "24 hours or less left" : days + " days left"}
-            {days <= 7 && " · Review your subscription before the deadline."}
-          </p>
-        )}
-
-      {status === "expired" && (
-        <p>Access expired. Review your plan options below.</p>
-      )}
-
-      <PlanUsage
-        shop={shop}
-        status={s.current_status}
-        plan={plans.data?.find((p) => p.code === s.plan_code)}
-      />
 
       {checkout && (
         <p role="status" className="my-4 font-semibold">
@@ -301,76 +233,54 @@ export default async function Subscription({
         </p>
       )}
 
-      {/* AVAILABLE PLANS */}
-
-      <h3
-        className="
-          mt-6 border-t
-          border-stone-400/30
-          pt-5 text-lg font-bold
-        "
-      >
-        Available plans
-      </h3>
-
+      <h2>Compare plans</h2>
       {plans.error ? (
         <p role="alert">Couldn’t load plans. Refresh to retry.</p>
       ) : !plans.data.length ? (
         <p>Plans and free trials aren’t available yet.</p>
       ) : (
-        <ul data-op11-plans="" className="dlPlanGrid">
+        <ul className="dpPlans">
           {plans.data.map((p) => (
             <li key={p.code} data-selected={p.code === s.plan_code}>
-              {/* PLAN NAME AND PRICE */}
-
-              <div
-                className="
-                  flex flex-wrap
-                  justify-between gap-2
-                "
-              >
-                <strong>{p.name}{p.code === s.plan_code && <span className="dlPlanLabel">Assigned plan</span>}</strong>
-
-                {p.custom_quote ? (
-                  <span>Custom quote</span>
-                ) : (
-                  <div className="tabular-nums">
-                    {p.monthly_pesewas != null && (
-                      <div>
-                        {money(p.monthly_pesewas)}
-                        {" / month"}
-                      </div>
-                    )}
-
-                    {p.annual_pesewas != null && (
-                      <div>
-                        {money(p.annual_pesewas)}
-                        {" / year"}
-                      </div>
-                    )}
-                  </div>
+              <div className="dpRow">
+                <h3>{p.name}</h3>
+                {p.code === s.plan_code && <span className="dpBadge"><Check size={15} aria-hidden />Assigned plan</span>}
+              </div>
+              <div className="dpPrices">
+                {p.custom_quote ? <strong>Custom quote</strong> : (
+                  <>
+                    {p.monthly_pesewas != null && <div><strong>{money(p.monthly_pesewas)}</strong> / month</div>}
+                    {p.annual_pesewas != null && <div><strong>{money(p.annual_pesewas)}</strong> / year</div>}
+                    {p.annual_pesewas != null && p.monthly_pesewas != null &&
+                      p.annual_pesewas < 12 * p.monthly_pesewas && (
+                        <span>Save {money(12 * p.monthly_pesewas - p.annual_pesewas)} with annual billing</span>
+                      )}
+                    {p.monthly_pesewas == null && p.annual_pesewas == null && <span>Pricing unavailable</span>}
+                  </>
                 )}
               </div>
-
-              {/* PLAN FEATURES */}
-
-              <p className="text-sm">
-                Workers {p.max_workers ?? "by agreement"}
-                {" · "}
-                Branches {p.max_branches ?? "by agreement"}
-                {p.branch_desk && " · Branch desk"}
-                {p.advanced_reports && " · Advanced reports"}
-              </p>
+              <dl>
+                <div className="dpRow"><dt><UsersRound size={17} aria-hidden />Workers</dt><dd>{p.max_workers ?? "By agreement"}</dd></div>
+                <div className="dpRow"><dt><Store size={17} aria-hidden />Branches</dt><dd>{p.max_branches ?? "By agreement"}</dd></div>
+              </dl>
+              {(p.branch_desk || p.advanced_reports) && (
+                <div className="dpFeatures">
+                  {p.branch_desk && <span><Check size={16} aria-hidden />Branch desk</span>}
+                  {p.advanced_reports && <span><Check size={16} aria-hidden />Advanced reports</span>}
+                </div>
+              )}
 
               {/* PAYSTACK TEST CHECKOUT */}
 
               {!p.custom_quote && (
-                <TestCheckout
+                <div className="dpCheckout">
+                  <TestCheckout
                   shop={shop}
                   plan={p.code}
                   monthly={p.monthly_pesewas}
                   annual={p.annual_pesewas}
-                />
+                  />
+                </div>
               )}
 
               {/* FREE TRIAL ELIGIBILITY */}
@@ -401,14 +311,7 @@ export default async function Subscription({
           ))}
         </ul>
       )}
-      {/* PAYMENT HISTORY */}
-
-      {/* UPCOMING SUBSCRIPTION PERIODS */}
-
-      {/* PAYMENT RECOVERY */}
-
-      {/* TEST SUBSCRIPTION SIMULATOR */}
-
+      <div className="dpLedger">
       {process.env.NODE_ENV === "development" &&
         process.env.PAYSTACK_MODE === "test" && (
           <TestAccess key={shop} previewAction={preview.bind(null, shop)} />
@@ -423,6 +326,7 @@ export default async function Subscription({
       {/* PAYMENT HISTORY */}
 
       <PaymentHistory shop={shop} name={name} />
+      </div>
     </section>
   );
 }

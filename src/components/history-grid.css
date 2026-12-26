@@ -26,7 +26,7 @@
 .dl-customer-records .dhBrowser :is(.dl-ticket-history,.dlVisitGrid) {
   display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:16px;
 }
-@container (max-width:365px) {
+@container (max-width:339px) {
   .dhFilters { grid-template-columns:minmax(0,1fr) }
 }
 @container (min-width:700px) {
@@ -37,3 +37,12 @@
   }
 }
 .dl-queue-content .dhShortcut { display:inline-flex; align-items:center; min-height:46px; padding:8px 12px; text-decoration:underline; text-underline-offset:4px }
+
+.dhBrowser .dhFilters select { text-overflow:ellipsis; padding-inline:8px }
+@container (min-width:340px) and (max-width:699px) {
+  .dhBrowser .dhFilters { padding:10px; gap:8px }
+  .dhBrowser .dhFilters select { font-size:16px }
+}
+@container (min-width:700px) {
+  .dhBrowser .dhFilters:not(:has(button)) { grid-template-columns:minmax(0,2fr) minmax(135px,1fr) minmax(165px,1fr) }
+}

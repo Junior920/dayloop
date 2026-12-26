@@ -1129,3 +1129,13 @@
   .dnInbox dialog[open] { animation:dnAppear .16s ease-out }
   @keyframes dnAppear { from { opacity:0; transform:translateY(8px) } }
 }
+
+.dnInbox .dpMessages {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:14px;
+}
+.dl-account .dnInbox .dpMessages article {
+  margin:0; min-width:0; overflow-wrap:anywhere; grid-template-rows:auto auto 1fr auto;
+}
+.dnInbox .dpMessages .dnRow { flex-wrap:wrap; gap:8px }
+.dnInbox .dpMessages .dnRow:last-child { align-self:end }
+.dnInbox .dpMessages .dnDanger { margin-left:auto }

@@ -65,8 +65,8 @@ export default function HistoryGrid({ entries, children, kind }: {
             {date.format(new Date(value + "-01T12:00:00Z"))}
           </option>)}
         </select>
-        <button type="button" disabled={!search && !month && !status}
-          onClick={() => { setSearch(""); setStatus(""); setMonth(""); setPage(0); }}>Reset</button>
+        {(search || month || status) && <button type="button"
+          onClick={() => { setSearch(""); setStatus(""); setMonth(""); setPage(0); }}>Clear filters</button>}
       </div>
       <p className="dhResults" role="status" ref={results} tabIndex={-1}>
         {filtered.length ? "Showing " + (start + 1) + "–" + Math.min(start + size, filtered.length) +

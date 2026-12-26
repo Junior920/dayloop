@@ -31,7 +31,7 @@ export default function TeamJump({ branch, branchId, members }: {
         <input type="search" aria-label={"Find a worker at " + branch}
           value={term} onChange={event => setTerm(event.target.value)}
           placeholder="Find by name or role" />
-        <button type="button" onClick={() => open("new")}>+ Add worker</button>
+        {term && <button type="button" onClick={() => setTerm("")}>Clear</button>}
       </div>
       {query && (
         <>
@@ -40,7 +40,7 @@ export default function TeamJump({ branch, branchId, members }: {
             {matches.map(person => (
               <button type="button" key={person.id} onClick={() => open(person.id)}>
                 <strong>{person.name}</strong>
-                <span>{person.title} · {person.active ? "Active" : "Paused"}</span>
+                <span>{person.title && person.title + " · "}{person.active ? "Active" : "Paused"}</span>
               </button>
             ))}
           </div>
