@@ -79,13 +79,13 @@ async function VisitSnapshot({ userId }: { userId: string }) {
         {visit ? (
           <>
             <strong>{business || "Your appointment"}</strong>
-            <div>{stamp || "View appointment details"}</div>
-            <small>{bookingState}</small>
+            <div><span>{stamp || "View appointment details"}</span><span className="dvStatus">{bookingState}</span></div>
+            <small>View or manage your appointment →</small>
           </>
         ) : (
           <>
             <strong>{bookingOK ? "No upcoming appointments" : "Booking preview unavailable"}</strong>
-            <small>{bookingOK ? "View past bookings" : "Open My bookings to check"}</small>
+            <small>{bookingOK ? "See your booking history →" : "Open My bookings to check →"}</small>
           </>
         )}
       </Link>
@@ -97,12 +97,12 @@ async function VisitSnapshot({ userId }: { userId: string }) {
             <div className="dvQueueLine">
               <b>{code}</b><span className="dvStatus">{called ? "It’s your turn" : status}</span>
             </div>
-            <small>{[position, active.length > 1 ? active.length + " active tickets" : "", "As of " + checked + " GMT"].filter(Boolean).join(" · ")}</small>
+            <small>Track your turn →<br />{[position, active.length > 1 ? active.length + " active tickets" : "", "As of " + checked + " GMT"].filter(Boolean).join(" · ")}</small>
           </>
         ) : (
           <>
             <strong>{queueOK ? "No active tickets" : "Queue preview unavailable"}</strong>
-            <small>{queueOK ? "View past tickets" : "Open My tickets to check"}</small>
+            <small>{queueOK ? "See your ticket history →" : "Open My tickets to check →"}</small>
           </>
         )}
       </Link>

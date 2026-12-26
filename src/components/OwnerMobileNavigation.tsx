@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import "./liquid-glass.css";
-import { useDock } from "./NavigationControls";
+import { GlassDock } from "./NavigationControls";
 import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
@@ -29,7 +29,6 @@ export default function OwnerMobileNavigation({
   shop: string;
   view: string;
 }) {
-  const dock = useDock(openMenu);
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -77,9 +76,10 @@ export default function OwnerMobileNavigation({
 
   return (
     <>
-      <nav {...dock} className="dl-owner-dock" aria-label="Business navigation">
+      <GlassDock active={open || moreActive ? 4 : tabs.findIndex(tab => tab.key === view)} label="Business navigation" onMore={openMenu}>
         {tabs.map(({ label, key, href, icon: Icon }) => (
           <Link
+            draggable={false}
             key={key}
             href={href}
             aria-current={view === key ? "page" : undefined}
@@ -101,7 +101,7 @@ export default function OwnerMobileNavigation({
           <Menu size={22} />
           <span>More</span>
         </button>
-      </nav>
+      </GlassDock>
 
       <dialog
         id="dl-workspace-menu"

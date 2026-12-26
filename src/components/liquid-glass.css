@@ -373,3 +373,58 @@ a[aria-current="page"] {
   body nav.dl-owner-dock[data-drag]::before { transform:translateX(var(--dock-x))!important }
   body nav:is(.dl-glass-nav,.dl-owner-dock)[data-drag] > [data-hover-tab] svg { transform:none; transition:none }
 }
+/* Shared customer and workspace dock */
+#dayloop-check, .d20dock { display:none }
+#dayloop-check:target {
+  display:block; position:fixed; z-index:200; top:6px; left:50%; transform:translateX(-50%);
+  pointer-events:none; font:600 13px/1.4 system-ui; white-space:nowrap; border-radius:18px;
+  padding:6px 12px; color:#fff; background:#0f1b3d; border:1px solid #ff85b6;
+}
+@media (max-width:1023px) {
+  body .d20dock {
+    --panel:rgba(255,255,255,.95); --ink:#47566e; --pill:#0f1b3d; --on:#fff;
+    box-sizing:border-box; position:fixed; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+    left:0; right:0; bottom:calc(10px + env(safe-area-inset-bottom,0px)); margin:auto;
+    isolation:isolate; z-index:80; width:min(440px,calc(100% - 20px)); padding:6px;
+    border-radius:36px; background:var(--panel); backdrop-filter:blur(24px) saturate(160%);
+    -webkit-backdrop-filter:blur(24px) saturate(160%);
+    box-shadow:0 6px 24px #07132d25,inset 0 0 0 1px #7589ac40;
+  }
+  .dayloop-dark .d20dock, #home.dark .d20dock {
+    --panel:rgba(19,30,53,.97); --ink:#c7d4ea; --pill:#edf3ff; --on:#0f1b3d;
+  }
+  body .d20dock, body .d20dock * {
+    touch-action:none!important; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none;
+  }
+  body .d20dock > i {
+    position:absolute; inset:6px auto 6px 6px; width:calc((100% - 12px)/5); border-radius:30px;
+    background:var(--pill); pointer-events:none; transform:translate3d(calc(var(--slot)*100%),0,0);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1); box-shadow:0 3px 9px #07132d16;
+  }
+  body .d20dock[data-moving] > i {
+    transition:none; transform:translate3d(calc(var(--slot)*100%),0,0) scale(1.04);
+    box-shadow:0 4px 16px #07132d40,inset 0 0 0 2px #8496bd66;
+  }
+  body .d20dock > :is(a,button) {
+    display:flex; position:relative; z-index:1; flex-direction:column; justify-content:center; align-items:center;
+    padding:4px 0; margin:0; gap:4px; min-width:0; min-height:56px; background:none!important;
+    color:var(--ink)!important; border:none; border-radius:30px; text-decoration:none;
+    font:650 clamp(10px,2.8vw,12px)/1.2 Manrope,system-ui,sans-serif; -webkit-tap-highlight-color:transparent;
+  }
+  body .d20dock > :is(a,button) * { pointer-events:none; color:inherit!important }
+  body .d20dock > :is(a,button) svg { stroke:currentColor!important; width:22px; height:22px }
+  body .d20dock > [data-lit],body .d20dock:not(:has([data-lit])) > :is([aria-current=page],[data-active=true]) { color:var(--on)!important }
+  body .d20dock[data-moving] > [data-lit] svg { transform:scale(1.12) }
+  body .d20dock :focus-visible { outline:2px solid var(--dl-text); outline-offset:2px }
+  html:has(.d20dock) { scroll-padding-bottom:calc(105px + env(safe-area-inset-bottom,0px)) }
+  body :is(.dl-account,.dl-customer-page,.dl-explore-page,.dl-owner):has(.d20dock) { overflow:visible; transform:none }
+  body .dl-account:has(.d20dock) .dla-content,
+  #home:has(.d20dock) > :is(main,.dl-booking-customer-content) { padding-bottom:calc(110px + env(safe-area-inset-bottom,0px)) }
+  body .dl-account .dl-customer-header, #home:has(.d20dock) > :is(.dl-customer-header,aside:not(.dl-customer-sidebar)) {
+    position:sticky!important; top:0; z-index:55;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  body .d20dock > i { transition:none }
+  body .d20dock[data-moving] > [data-lit] svg { transform:none }
+}

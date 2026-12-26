@@ -16,7 +16,7 @@ import {
 
 import "./liquid-glass.css";
 import "./app-navigation.css";
-import { useDock, useRail } from "./NavigationControls";
+import { GlassDock, useRail } from "./NavigationControls";
 
 const tabs = [
   { label: "Home", href: "/account", icon: House },
@@ -28,7 +28,6 @@ const tabs = [
 
 
 export default function AppNavigation({ loading = false }: { loading?: boolean } = {}) {
-  const dock = useDock();
   const [mini, collapse] = useRail();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -134,20 +133,10 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
         </div>
       </aside>
 
-      <nav
-        {...dock} className="dl-glass-nav"
-        aria-label="Customer navigation"
-      >
-        <span
-          className="dl-glass-indicator"
-          aria-hidden="true"
-          style={{
-            transform: `translateX(${active * 100}%)`,
-          }}
-        />
-
+      <GlassDock active={active} label="Customer navigation">
         {tabs.map(({ label, href, icon: Icon }, index) => (
           <Link
+            draggable={false}
             key={label}
             href={href}
             aria-current={active === index ? "page" : undefined}
@@ -159,7 +148,7 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
             <span>{label}</span>
           </Link>
         ))}
-      </nav>
+      </GlassDock>
     </>
   );
 }

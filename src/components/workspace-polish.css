@@ -6,7 +6,7 @@
 .dpOverview,.dpLedger,.dpPeople,.dpPlans,.dpServices {
   display:grid; grid-template-columns:minmax(0,1fr); gap:16px; min-width:0;
 }
-#home .dpBilling :is(.dpPass,.dpUsage,.dpPlans > li,.dpLedger > *) {
+#home .dpBilling :where(.dpPass,.dpUsage,.dpPlans > li,.dpLedger > *) {
   min-width:0; margin:0; padding:clamp(16px,2.4cqi,26px);
   border-radius:20px; border:1px solid var(--dl-border);
   background:var(--dl-surface); box-shadow:0 5px 20px #0f1b3d07;
@@ -216,4 +216,34 @@
   #home .dpPeople .dlEditor[data-active] > summary .dpInitial { display:none }
   #home .dpPeople .dlEditor[data-active] > summary :is(strong,small) { grid-column:1 }
   #home .dpPeople .dlEditor[data-active] > summary::after { grid-column:2 }
+}
+/* The pass always has white type on a navy background in both themes. */
+#home.dl-owner .owner-view .dpBilling .dpOverview > .dpPass {
+  background:#0f1b3d radial-gradient(ellipse at top right,#324572,transparent 68%);
+  color:#fff; border:1px solid #445780; border-radius:22px; padding:clamp(18px,3cqi,28px);
+}
+#home.dl-owner .dpBilling .dpPass :is(h2,strong,dd,span,p,dt):not(.dpBadge) { color:#fff }
+#home.dl-owner .dpBilling .dpPass .dpRow dt { color:#d9e4fc }
+#home.dl-owner .dpBilling .dpPass .dpBadge { color:#0f1b3d; background:white; font-size:13px }
+#home.dl-owner .dpBilling .dpRemaining .dpRow strong { font-size:20px; font-weight:800 }
+#home.dl-owner .dpBilling .dpUsage,#home.dl-owner .dpBilling .dpLedger > * {
+  color:var(--dl-text); background-color:var(--dl-surface);
+}
+#home.dl-owner .dpBilling :is(.dpLedger,.dpUsage) :is(h2,h3,strong,dt,dd,small,p):not([role="alert"]) {
+  color:var(--dl-text); opacity:1;
+}
+#home.dl-owner .dpBilling .dpPlans .dpPrices { color:var(--dl-muted); font-size:15px }
+#home.dl-owner .dpBilling .dpPlans .dpPrices span { color:var(--dl-success) }
+#home.dl-owner .dpBilling .dpPlans .dpBadge { color:var(--dl-selection-text); background:var(--dl-selection) }
+#home.dl-owner .dpBilling .dpPlans > li[data-selected=true] { box-shadow:inset 0 0 0 1px var(--dl-selection) }
+#home.dl-owner .dpBilling .dpPlans > li[data-selected=true] h3 { text-decoration:underline; text-decoration-color:#ff3d8b; text-underline-offset:6px }
+#home.dl-owner .dpPeople .dlEditor[data-active] > summary small {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:start; justify-items:start; gap:6px;
+}
+#home.dl-owner .dpPeople .dlEditor[data-active] > summary small span {
+  padding:3px 9px; border-radius:18px; border:1px solid var(--dl-border);
+  line-height:1.45; max-width:100%; height:auto; margin:0; transform:none;
+}
+#home.dl-owner .dpPeople .dlEditor[data-active] > summary small em {
+  display:block; max-width:100%; font-style:normal; line-height:1.45; overflow-wrap:anywhere;
 }

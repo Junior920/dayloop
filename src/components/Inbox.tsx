@@ -141,12 +141,15 @@ export default function Inbox({ initial, load }: Props) {
               <small>{item.stamp} GMT</small>
               {item.unread && <span className="dnNew">Unread</span>}
             </div>
-            <h3><button type="button" className="dvRead" aria-haspopup="dialog"
+            <button type="button" className="d20read" aria-haspopup="dialog"
               onClick={() => {
                 setMessage(item);
                 if (item.unread && !pending.current) void refresh(trail, item.id);
-              }}>{item.title}</button></h3>
-            <p>{item.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</p>
+              }}>
+              <strong>{item.title}</strong>
+              <span>{item.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</span>
+              <b>Read message →</b>
+            </button>
             <div className="dnRow">
               {item.unread && (
                 <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => refresh(trail, item.id)}>

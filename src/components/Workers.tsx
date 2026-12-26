@@ -252,7 +252,7 @@ export default async function Workers({
                     <>
                       <b aria-hidden className="dpInitial">{Array.from((worker.name || "").trim())[0]?.toUpperCase()}</b>
                       <strong>{worker.name}</strong>
-                      <small>{worker.job_title || "Team member"} <span>{worker.active ? "Active" : "Paused"}</span></small>
+                      <small><em>{worker.job_title || "Team member"}</em><span>{worker.active ? "Active" : "Paused"}</span></small>
                     </>
                   ) : <strong>Add worker</strong>}
                 </summary>

@@ -1182,3 +1182,28 @@
 .dl-account .dlNow .dvQueueLine b { font-size:19px; letter-spacing:.02em }
 .dl-account .dlNow .dvVisit > small { font-size:14px; color:var(--dl-muted); line-height:1.5 }
 .dl-account .dlNow .dvVisit:focus-visible { outline:3px solid var(--dl-text); outline-offset:3px }
+.dl-account .dlNow .dlNowCard.dvVisit {
+  display:flex; flex-direction:column; align-items:stretch; gap:8px;
+  border-radius:20px; background:var(--dl-surface); padding:18px; color:var(--dl-text);
+}
+.dl-account .dlNow .dvVisit > span:first-child { font-size:18px; color:var(--dl-text); font-weight:800 }
+.dl-account .dlNow .dvVisit > strong { font-size:17px; letter-spacing:-.015em; line-height:1.4 }
+.dl-account .dlNow .dvVisit > small { margin-top:auto; border-top:1px solid var(--dl-border); padding-top:12px; font-size:14px; color:var(--dl-muted) }
+.dl-account .dlNow .dvVisit > div {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between;
+  background:var(--dl-surface-soft); padding:12px; border-radius:14px; color:var(--dl-text); gap:6px;
+}
+.dl-account .dlNow .dvVisit .dvStatus { color:var(--dl-selection-text); background:var(--dl-selection) }
+.dl-account .dlNow .dvVisit .dvQueueLine b { font-size:23px; letter-spacing:-.025em }
+.dl-account .dnInbox .dpMessages article { grid-template-rows:auto 1fr auto }
+.dl-account .dnInbox .dpMessages article .d20read {
+  display:flex; flex-direction:column; width:100%; align-items:flex-start; gap:8px; border:0; padding:0;
+  text-align:left; color:var(--dl-text); background:none; white-space:normal; overflow-wrap:anywhere;
+}
+.d20read strong { font-size:17px; line-height:1.35 }
+.d20read > span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:15px; color:var(--dl-muted); line-height:1.5 }
+.d20read > b { font-size:14px; text-decoration:underline; text-underline-offset:3px }
+.dl-account .dnInbox .dpMessages article .d20read:focus-visible { outline:2px solid var(--dl-text); outline-offset:3px }
+@media(min-width:1024px) {
+  body .dl-customer-sidebar .dvBrand button { display:grid!important; background:var(--dl-surface-soft); border:1px solid var(--dl-border); color:var(--dl-text); flex:none }
+}
