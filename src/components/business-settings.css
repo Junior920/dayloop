@@ -110,7 +110,7 @@
   color: #FCA5A5;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .dl-owner > aside {
     border-radius: 0 0 24px 24px;
   }
@@ -133,7 +133,7 @@
 
 /* DAYLOOP OWNER MOBILE WORKSPACE */
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   #home.owner.dl-owner {
     display: flex;
     flex-direction: column;
@@ -205,7 +205,7 @@
 }
 
 /* Dayloop responsive workspace */
-@media (min-width:768px) {
+@media (min-width:1024px) {
   #home.dl-owner > aside > div { overflow-y:auto; overflow-x:hidden }
   #home.dl-owner > aside[data-compact="true"] .logo,
   #home.dl-owner > aside[data-compact="true"] .grid > a > span { display:none !important }
@@ -306,7 +306,7 @@
   .dlDeskStats dt { font-size:12px }
   #home .dlDeskGrid > article { padding:14px }
 }
-@media (max-width:767px) {
+@media (max-width:1023px) {
   #home.dl-owner .owner-view :is(input,select,button,summary,a) { scroll-margin-block:85px calc(120px + env(safe-area-inset-bottom)) }
   #home.dl-owner > main { padding-bottom:calc(125px + env(safe-area-inset-bottom)) }
 }

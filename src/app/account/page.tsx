@@ -67,19 +67,20 @@ async function VisitSnapshot({ userId }: { userId: string }) {
 
   return (
     <section className="dlNow" aria-label="Your visits">
-      <Link href="/bookings" className="dlNowCard">
+      <Link href={bookingOK && !visit ? "/bookings?history=past" : "/bookings"} className="dlNowCard">
         <span><CalendarDays size={18} aria-hidden /> My bookings <ChevronRight size={17} aria-hidden /></span>
-        <strong>{!bookingOK ? "View bookings" : !visit ? "No upcoming visits" :
+        <strong>{!bookingOK ? "View bookings" : !visit ? "No upcoming bookings" :
           visit.serving_at ? "In service" : visit.checked_in_at ? "Checked in" :
           stamp || "View appointment"}</strong>
-        <small>{visit ? business || "Appointment details" :
-          bookingOK ? "View booking history" : "Open bookings to check"}</small>
+        <small>{visit ? [business, (visit.serving_at || visit.checked_in_at) && stamp].filter(Boolean).join(" · ") || "Appointment details" :
+          bookingOK ? "View booking history" : "Check your appointments"}</small>
       </Link>
       <Link href={queueOK && !ticket ? "/queue?view=history" : "/queue"} className="dlNowCard" data-called={!!called}>
         <span><Ticket size={18} aria-hidden /> My tickets <ChevronRight size={17} aria-hidden /></span>
-        <strong>{!queueOK ? "View tickets" : ticket ? code + " · " + status : "No active tickets"}</strong>
+        <strong>{!queueOK ? "View tickets" : ticket ? code : "No active tickets"}</strong>
+        {ticket && <span className="dvStatus">{called ? "It’s your turn" : status}</span>}
         <small>{ticket ? (active.length > 1 ? active.length + " active tickets · " : "") +
-          "As of " + checked + " GMT" : queueOK ? "View past tickets" : "Open tickets to check"}</small>
+          "Updated " + checked + " GMT" : queueOK ? "View past tickets" : "Check your queue position"}</small>
       </Link>
     </section>
   );

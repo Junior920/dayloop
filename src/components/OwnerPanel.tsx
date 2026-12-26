@@ -3,6 +3,7 @@ import { CalendarDays } from "lucide-react";
 
 import "./business-settings.css";
 import "./workspace-polish.css";
+import { useRail } from "./NavigationControls";
 import OwnerMobileNavigation from "./OwnerMobileNavigation";
 import { CreditCard } from "lucide-react";
 import { Ticket } from "lucide-react";
@@ -10,7 +11,7 @@ import { useTheme } from "@/components/Theme";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import {
   LayoutDashboard,
@@ -81,7 +82,7 @@ export default function OwnerPanel({
   suspensionEnd,
   accessUnknown,
 }: Props) {
-  const [mini, collapse] = useState(false);
+  const [mini, collapse] = useRail();
   const [dark, theme] = useTheme();
 
   const router = useRouter();
@@ -105,19 +106,19 @@ export default function OwnerPanel({
   return (
     <div
       id="home"
-      className={"owner dl-owner flex flex-col md:flex-row " + (dark ? "dark" : "")}
+      className={"owner dl-owner flex flex-col lg:flex-row " + (dark ? "dark" : "")}
     >
       {/* SIDEBAR */}
 
       <aside data-compact={mini}
         className={
           "shrink-0 bg-[#141412] text-[#FFFFFF] transition-all " +
-          (mini ? "md:w-20" : "md:w-56")
+          (mini ? "lg:w-20" : "lg:w-56")
         }
       >
-        <div className="md:sticky md:top-0 md:h-dvh flex flex-col p-3">
-          <div className="flex items-center justify-between p-2 mb-2 md:mb-9">
-            <Link href="/" className={"logo " + (mini ? "md:hidden" : "")}>
+        <div className="lg:sticky lg:top-0 lg:h-dvh flex flex-col p-3">
+          <div className="flex items-center justify-between p-2 mb-2 lg:mb-9">
+            <Link href={url("overview")} className={"logo " + (mini ? "lg:hidden" : "")}>
               <Image
                 src="/icon.svg"
                 width={30}
@@ -129,7 +130,7 @@ export default function OwnerPanel({
             </Link>
 
             <button
-              className="hidden md:flex p-2"
+              className="hidden lg:flex p-2"
               aria-label={mini ? "Expand sidebar" : "Collapse sidebar"}
               aria-expanded={!mini}
               onClick={() => collapse(!mini)}
@@ -137,20 +138,21 @@ export default function OwnerPanel({
               <PanelLeft size={19} />
             </button>
 
-            <Link href="/account" className="md:hidden" aria-label="My account">
-              <UserRound />
-            </Link>
+            <button type="button" className="dvTheme lg:hidden" aria-label="Dark mode"
+              aria-pressed={dark} onClick={() => theme(!dark)}>
+              {dark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
           </div>
 
           {!mini && (
-            <div className="hidden md:flex text-xs tracking-widest text-stone-400 px-4 mb-4">
+            <div className="hidden lg:flex text-xs tracking-widest text-stone-400 px-4 mb-4">
               WORKSPACE
             </div>
           )}
 
           {/* NAVIGATION */}
 
-          <div className="grid grid-cols-3 md:grid-cols-1 gap-1">
+          <div className="grid grid-cols-3 lg:grid-cols-1 gap-1">
             {tabs.map(([key, label, Icon]) => (
               <Link
                 key={key}
@@ -159,10 +161,10 @@ export default function OwnerPanel({
                 title={label}
                 aria-current={view === key ? "page" : undefined}
                 className="
-                  flex flex-col md:flex-row
+                  flex flex-col lg:flex-row
                   gap-3 items-center
-                  rounded-xl md:px-4 py-3
-                  text-xs md:text-sm
+                  rounded-xl lg:px-4 py-3
+                  text-xs lg:text-sm
                   text-stone-300
                   hover:bg-white/10
                   aria-[current=page]:bg-[#B9165D]
@@ -171,7 +173,7 @@ export default function OwnerPanel({
               >
                 <Icon size={19} />
 
-                <span className={mini ? "md:hidden" : ""}>{label}</span>
+                <span className={mini ? "lg:hidden" : ""}>{label}</span>
               </Link>
             ))}
           </div>
@@ -181,7 +183,7 @@ export default function OwnerPanel({
             aria-label="My account"
             title="My account"
             className="
-              mt-auto hidden md:flex
+              mt-auto hidden lg:flex
               gap-3 items-center p-4
               border-t border-white/15
               text-sm
@@ -203,17 +205,6 @@ export default function OwnerPanel({
         "
       >
         {/* TOP BAR */}
-
-        <Link
-          href="/discover"
-          className="
-            mt-4 inline-block
-            text-sm font-bold
-            text-[var(--accent)]
-          "
-        >
-          Customer mode →
-        </Link>
 
         <div className="flex gap-3 items-center justify-between py-5">
           <b className="text-xl tracking-tight">
@@ -245,7 +236,7 @@ export default function OwnerPanel({
           <button
             aria-label="Dark mode"
             aria-pressed={dark}
-            className={card + " p-3"}
+            className={card + " p-3 dvWideTheme"}
             onClick={() => theme(!dark)}
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}

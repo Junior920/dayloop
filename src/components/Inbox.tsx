@@ -49,6 +49,11 @@ export default function Inbox({ initial, load }: Props) {
   const [failed, setFailed] = useState(!initial);
   const [busy, setBusy] = useState(false);
   const [removal, setRemoval] = useState<Removal | null>(null);
+  const [message, setMessage] = useState<Page["items"][number] | null>(null);
+  const reader = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (message && !reader.current?.open) reader.current?.showModal();
+  }, [message]);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pending = useRef(false);
@@ -77,7 +82,7 @@ export default function Inbox({ initial, load }: Props) {
 
   useEffect(() => {
     const check = () => {
-      if (!document.hidden && navigator.onLine && !dialog.current?.open) void refresh(trail);
+      if (!document.hidden && navigator.onLine && !dialog.current?.open && !reader.current?.open) void refresh(trail);
     };
     const timer = window.setInterval(check, 30000);
     window.addEventListener("online", check);
@@ -136,7 +141,11 @@ export default function Inbox({ initial, load }: Props) {
               <small>{item.stamp} GMT</small>
               {item.unread && <span className="dnNew">Unread</span>}
             </div>
-            <h3>{item.title}</h3>
+            <h3><button type="button" className="dvRead" aria-haspopup="dialog"
+              onClick={() => {
+                setMessage(item);
+                if (item.unread && !pending.current) void refresh(trail, item.id);
+              }}>{item.title}</button></h3>
             <p>{item.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</p>
             <div className="dnRow">
               {item.unread && (
@@ -159,6 +168,14 @@ export default function Inbox({ initial, load }: Props) {
           {page.items.length > 10 && <button type="button" className="dnBtn" disabled={busy} onClick={() => refresh([...trail, page.items[9].id], null, undefined, true)}>Older →</button>}
         </nav>
       )}
+      <dialog ref={reader} aria-labelledby="dvSubject" className="dvReader"
+        onClose={() => setMessage(null)}>
+        <small>{message?.stamp} GMT</small>
+        <h2 id="dvSubject">{message?.title}</h2>
+        <p>{message?.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</p>
+        {failed && <p role="alert">Read status could not be synced. Refresh your inbox to retry.</p>}
+        <form method="dialog"><button className="dnBtn">Close</button></form>
+      </dialog>
       <dialog ref={dialog} aria-labelledby="dnQuestion" aria-describedby="dnImpact" onClose={() => setRemoval(null)}>
         <h2 id="dnQuestion">{removal?.scope === "one" ? "Delete notification?" : removal?.scope === "read" ? "Clear read notifications?" : "Clear all notifications?"}</h2>
         <p id="dnImpact">{removal?.scope === "one" ? "“" + removal.title + "” will be deleted." : removal?.scope === "read" ? "Read notifications on every page will be deleted." : "Every notification will be deleted, including unread messages."} This cannot be undone.</p>

@@ -145,3 +145,75 @@
 #home .dpPeople details:first-child[open] > summary::after { width:58px }
 #home .dpServices > .dlEditor > summary { align-content:center }
 #home .dpBranch .doSearch input { font-size:16px }
+
+/* Plan comparison, independent of the legacy owner section background. */
+#home.dl-owner .owner-view > .dpBilling { background:transparent; border:0; padding:0; color:var(--dl-text) }
+#home.dl-owner.dark .dpBilling {
+  color-scheme:dark; --dl-surface:#101a30; --dl-surface-soft:#1a2842;
+  --dl-border:#384963; --dl-text:#f7faff; --dl-muted:#c4cee0;
+  --dl-success:#7ce4af; --dl-selection:#eef4ff; --dl-selection-text:#101a30;
+}
+#home.dl-owner .dpBilling .dpPlans > li {
+  gap:18px; background:var(--dl-surface); color:var(--dl-text); overflow-wrap:anywhere;
+}
+#home.dl-owner .dpBilling .dpPlans > li[data-selected=true] {
+  background:linear-gradient(145deg,var(--dl-surface),var(--dl-surface-soft));
+  border-color:var(--dl-selection);
+}
+#home.dl-owner .dpBilling .dpPlans > li > .dpRow { min-height:36px }
+#home.dl-owner .dpBilling .dpPlans :is(h3,dd,strong) { color:var(--dl-text) }
+#home.dl-owner .dpBilling .dpPlans dt { color:var(--dl-muted) }
+#home.dl-owner .dpBilling .dpBadge { color:var(--dl-selection-text); background:var(--dl-selection) }
+#home.dl-owner .dpBilling .dpPass .dpBadge { color:#0f1b3d; background:#fff }
+#home.dl-owner .dpBilling .dpPrices {
+  background:transparent; color:var(--dl-muted); padding:0 0 18px;
+  border-radius:0; border-bottom:1px solid var(--dl-border); align-content:start;
+}
+#home.dl-owner .dpBilling .dpPrices > div:first-child strong,
+#home.dl-owner .dpBilling .dpPrices > strong {
+  font-size:clamp(25px,3.4cqi,34px); line-height:1.24; letter-spacing:-.045em;
+}
+#home.dl-owner .dpBilling :is(.dpUsage,.dpLedger > *) { color:var(--dl-text); background:var(--dl-surface) }
+#home.dl-owner.dark .dpBilling :is(.dpUsage,.dpLedger) :is(p,small,dt,dd,h2,h3,strong) { color:inherit }
+#home.dl-owner.dark .dpBilling :is(.dpUsage,.dpLedger) :is(.bg-white,.bg-stone-50,.bg-gray-50) {
+  background:var(--dl-surface-soft); color:var(--dl-text);
+}
+#home.dl-owner .dpBilling .dpCheckout :is(button,.btn) {
+  padding:12px; border-radius:12px; line-height:1.35; font-size:14px;
+  border:1px solid var(--dl-border); color:var(--dl-text); background:var(--dl-surface-soft);
+}
+#home.dl-owner .dpBilling .dpCheckout :is(button,.btn):enabled:hover {
+  background:var(--dl-selection); color:var(--dl-selection-text);
+}
+#home.dl-owner .dpBilling .dpCheckout :is(button,.btn):disabled { opacity:.65 }
+#home.dl-owner .dpBilling .dpPlans details .btn.accent { background:#ff3d8b; color:#0f1b3d }
+#home .dpBilling .dpCheckout > * { align-items:stretch }
+#home .dpBilling .dpCheckout > * > form { flex:1 1 140px; min-width:0 }
+#home .dpBilling .dpCheckout form button { width:100% }
+#home .dpBilling .dpPlans :is(.dpRow,.dpFeatures) svg { flex-shrink:0 }
+
+/* Give names, roles, and the editor toggle explicit, separate tracks. */
+#home.dl-owner .dpPeople .dlEditor[data-active] > summary {
+  display:grid; grid-template-columns:38px minmax(0,1fr) 58px; grid-template-rows:auto auto;
+  gap:5px 10px; padding:14px 0; line-height:1.4; min-height:72px;
+}
+#home .dpPeople .dlEditor[data-active] > summary .dpInitial { grid-column:1; grid-row:1/3 }
+#home .dpPeople .dlEditor[data-active] > summary strong { grid-column:2; grid-row:1; white-space:normal }
+#home .dpPeople .dlEditor[data-active] > summary small {
+  grid-column:2; grid-row:2; display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; white-space:normal;
+}
+#home .dpPeople .dlEditor[data-active] > summary small span {
+  display:inline-flex; align-items:center; gap:5px; position:static;
+  font-weight:700; font-size:12px; color:var(--dl-muted); white-space:normal;
+}
+#home .dpPeople .dlEditor[data-active=true] > summary small span { color:var(--dl-success) }
+#home .dpPeople .dlEditor[data-active] > summary small span::before {
+  content:""; width:6px; height:6px; background:currentColor; border-radius:50%; flex:none;
+}
+#home .dpPeople .dlEditor[data-active] > summary::after { grid-column:3; grid-row:1/3; min-height:44px }
+@container (max-width:360px) {
+  #home.dl-owner .dpPeople .dlEditor[data-active] > summary { grid-template-columns:minmax(0,1fr) 58px }
+  #home .dpPeople .dlEditor[data-active] > summary .dpInitial { display:none }
+  #home .dpPeople .dlEditor[data-active] > summary :is(strong,small) { grid-column:1 }
+  #home .dpPeople .dlEditor[data-active] > summary::after { grid-column:2 }
+}

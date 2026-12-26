@@ -914,3 +914,17 @@ progress {
   outline: 3px solid var(--accent, #B9165D);
   outline-offset: 4px;
 }
+
+/* Low-profile scroll thumbs, with native scrolling and high contrast fallback. */
+@media (forced-colors:none) {
+  html, body * { scrollbar-width:thin; scrollbar-color:rgba(111,128,156,.58) transparent }
+  html:has(.dayloop-dark), .dayloop-dark * { scrollbar-color:rgba(174,190,216,.5) transparent }
+  ::-webkit-scrollbar { width:6px; height:6px }
+  ::-webkit-scrollbar-track { background:transparent }
+  ::-webkit-scrollbar-thumb { background:rgba(117,134,161,.6); border-radius:20px }
+  ::-webkit-scrollbar-thumb:hover { background:rgba(117,134,161,.85) }
+}
+@media(max-width:1023px) {
+  #home.workday > main > nav:first-child { position:sticky; top:0; z-index:45; background:var(--bg); padding-block:8px }
+  body #home > header:first-child { position:sticky; top:0; z-index:45 }
+}

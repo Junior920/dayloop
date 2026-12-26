@@ -1139,3 +1139,33 @@
 .dnInbox .dpMessages .dnRow { flex-wrap:wrap; gap:8px }
 .dnInbox .dpMessages .dnRow:last-child { align-self:end }
 .dnInbox .dpMessages .dnDanger { margin-left:auto }
+
+.dl-account .dlNow .dlNowCard {
+  grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 12px;
+  border-radius:20px; color:var(--dl-text); padding:clamp(16px,2vw,22px); overflow-wrap:anywhere;
+  background:linear-gradient(125deg,var(--dl-surface) 60%,var(--dl-surface-soft));
+}
+.dlNow .dlNowCard > :is(span:first-child, small, strong:only-of-type:not(:has(+ .dvStatus))) { grid-column:1/-1 }
+.dlNow .dlNowCard > span:first-child { color:var(--dl-text); font-size:16px; font-weight:750 }
+.dlNow .dlNowCard > span:first-child svg:first-child {
+  box-sizing:content-box; padding:8px; color:var(--dl-selection-text); background:var(--dl-selection); border-radius:11px;
+}
+.dlNow .dlNowCard > strong { font-size:clamp(19px,2.3vw,25px); line-height:1.3 }
+.dlNow .dlNowCard > small { line-height:1.45; font-size:14px; color:var(--dl-muted) }
+.dlNow .dlNowCard .dvStatus {
+  background:var(--dl-surface-soft); border:1px solid var(--dl-border); color:var(--dl-text);
+  border-radius:24px; padding:5px 10px; font-size:13px;
+}
+.dlNow .dlNowCard[data-called=true] .dvStatus { color:var(--dl-success) }
+.dl-account .dnInbox .dpMessages article { position:relative; grid-template-rows:auto auto 1fr auto }
+.dl-account .dnInbox .dpMessages article > p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden }
+.dl-account .dnInbox h3 .dvRead {
+  position:static; background:none; padding:0; border:0; color:inherit; text-align:left; font:inherit; cursor:pointer; overflow-wrap:anywhere;
+}
+.dvRead::after { content:""; position:absolute; inset:0; border-radius:16px; z-index:1 }
+.dvRead:focus-visible::after { outline:2px solid var(--dl-text); outline-offset:3px }
+.dnInbox .dpMessages article .dnBtn { position:relative; z-index:2 }
+.dl-account .dnInbox .dvReader { width:min(520px,calc(100vw - 30px)); max-height:80dvh; overscroll-behavior:contain }
+.dl-account .dnInbox .dvReader h2 { font-size:22px; margin-top:12px; line-height:1.3 }
+.dl-account .dnInbox .dvReader p { font-size:16px; white-space:pre-wrap; line-height:1.65; user-select:text }
+.dl-account .dnInbox .dvReader .dnBtn { width:100%; justify-content:center; background:var(--dl-selection); color:var(--dl-selection-text) }

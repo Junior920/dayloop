@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
+  PanelLeft,
   House,
   Compass,
   CalendarDays,
@@ -15,6 +16,7 @@ import {
 
 import "./liquid-glass.css";
 import "./app-navigation.css";
+import { useDock, useRail } from "./NavigationControls";
 
 const tabs = [
   { label: "Home", href: "/account", icon: House },
@@ -26,6 +28,8 @@ const tabs = [
 
 
 export default function AppNavigation({ loading = false }: { loading?: boolean } = {}) {
+  const dock = useDock();
+  const [mini, collapse] = useRail();
   const pathname = usePathname();
   const params = useSearchParams();
   const view = params.get("view");
@@ -68,7 +72,8 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
 
   return (
     <>
-      <aside className="dl-customer-sidebar">
+      <aside className="dl-customer-sidebar" data-compact={mini}>
+        <div className="dvBrand">
         <Link href="/account" className="dl-customer-brand">
           <Image
             src="/icon.svg"
@@ -79,6 +84,12 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
           <span>Dayloop</span>
         </Link>
 
+          <button type="button" aria-expanded={!mini} onClick={() => collapse(!mini)}
+            aria-label={mini ? "Expand sidebar" : "Collapse sidebar"}
+            title={mini ? "Expand sidebar" : "Collapse sidebar"}>
+            <PanelLeft size={19} aria-hidden />
+          </button>
+        </div>
         <span className="dl-customer-sidebar-label">
           PERSONAL
         </span>
@@ -90,7 +101,7 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
 
             return (
               <Link
-                key={label}
+                key={label} title={label} aria-label={label}
                 href={href}
                 aria-current={selected ? "page" : undefined}
               >
@@ -104,7 +115,7 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
           })}
 
           <Link
-            href="/account?view=notifications"
+            href="/account?view=notifications" title="Notifications" aria-label="Notifications"
             aria-current={notifications ? "page" : undefined}
           >
             <Bell size={21} strokeWidth={1.8} />
@@ -114,7 +125,7 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
 
         <div className="dl-customer-sidebar-bottom">
           <Link
-            href="/account?view=business"
+            href="/account?view=business" title="Business workspace" aria-label="Business workspace"
             aria-current={business ? "page" : undefined}
           >
             <Store size={21} strokeWidth={1.8} />
@@ -124,7 +135,7 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
       </aside>
 
       <nav
-        className="dl-glass-nav"
+        {...dock} className="dl-glass-nav"
         aria-label="Customer navigation"
       >
         <span

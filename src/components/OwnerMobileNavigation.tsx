@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import "./liquid-glass.css";
+import { useDock } from "./NavigationControls";
 import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
@@ -13,7 +14,7 @@ import {
   MapPin,
   Scissors,
   CreditCard,
-  UserRound,
+
   Compass,
   ChevronRight,
   Check,
@@ -28,6 +29,7 @@ export default function OwnerMobileNavigation({
   shop: string;
   view: string;
 }) {
+  const dock = useDock();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -46,8 +48,7 @@ export default function OwnerMobileNavigation({
     { label: "Branches", href: url("branches"), icon: MapPin },
     { label: "Services and pricing", href: url("services"), icon: Scissors },
     { label: "Subscription", href: url("subscription"), icon: CreditCard },
-    { label: "Personal account", href: "/account", icon: UserRound },
-    { label: "Customer mode", href: "/discover", icon: Compass },
+    { label: "Customer mode", href: "/account", icon: Compass },
   ];
 
   const moreActive = !tabs.some((tab) => tab.key === view);
@@ -63,7 +64,7 @@ export default function OwnerMobileNavigation({
   }
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
+    const media = window.matchMedia("(min-width: 1024px)");
     const change = () => {
       if (media.matches) {
         dialog.current?.close();
@@ -76,7 +77,7 @@ export default function OwnerMobileNavigation({
 
   return (
     <>
-      <nav className="dl-owner-dock" aria-label="Business navigation">
+      <nav {...dock} className="dl-owner-dock" aria-label="Business navigation">
         {tabs.map(({ label, key, href, icon: Icon }) => (
           <Link
             key={key}
