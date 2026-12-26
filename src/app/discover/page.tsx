@@ -35,6 +35,7 @@ export default async function Discover({
   searchParams: Promise<{
     q?: string;
     category?: string;
+    area?: string;
     shop?: string;
     branch?: string;
     service?: string;
@@ -80,6 +81,11 @@ export default async function Discover({
     new Set(all.map(label))
   ).sort();
 
+  const area = typeof params.area === "string" ? params.area.trim() : "";
+  const areas = Array.from(new Set(all.flatMap(shop =>
+    shop.locations.map(place => place.trim()).filter(Boolean)
+  ))).sort((a, b) => a.localeCompare(b, "en"));
+
   const normalize = (value: string) =>
     value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -100,6 +106,7 @@ export default async function Discover({
 
     return (
       (!category || category === label(shop)) &&
+      (!area || shop.locations.some(place => place.trim() === area)) &&
       words.every((word) => text.includes(word))
     );
   });
@@ -109,6 +116,7 @@ export default async function Discover({
   if (q) filter.set("q", q);
 
   if (category) filter.set("category", category);
+  if (area) filter.set("area", area);
 
   const back =
     "/discover" + (filter.size ? "?" + filter : "");
@@ -185,6 +193,7 @@ export default async function Discover({
           ) : (
             <>
               <h1>Find a service</h1>
+              <p className="v25Intro">Choose a business to book a visit or join a queue.</p>
 
               <form
                 action="/discover"
@@ -224,6 +233,12 @@ export default async function Discover({
                   ))}
                 </select>
 
+                <select name="area" defaultValue={area} aria-label="Location">
+                  <option value="">All locations</option>
+                  {area && !areas.includes(area) && <option value={area}>{area}</option>}
+                  {areas.map(place => <option value={place} key={place}>{place}</option>)}
+                </select>
+
                 <button type="submit">
                   Search
                 </button>
@@ -238,7 +253,7 @@ export default async function Discover({
                       : "businesses"}
                   </strong>
 
-                  {(q || category) && (
+                  {(q || category || area) && (
                     <Link href="/discover">
                       Clear filters
                     </Link>
@@ -258,7 +273,7 @@ export default async function Discover({
             <p className="dxEmpty">
               {slug
                 ? "This profile is unavailable."
-                : q || category
+                : q || category || area
                   ? "No matches. Try another service or area, or clear your filters."
                   : "No businesses have published yet."}
             </p>
@@ -269,6 +284,8 @@ export default async function Discover({
           <div className={slug ? "dxProfile" : "dxGrid"}>
             {shops.map((shop, index) => {
               const cat = label(shop);
+              const locations = Array.from(new Set(shop.locations.map(place => place.trim()).filter(Boolean)));
+              const featured = area && locations.includes(area) ? area : locations[0];
 
               const photo =
                 /barber/i.test(cat)
@@ -316,11 +333,15 @@ export default async function Discover({
                       <h2>{shop.name}</h2>
                     )}
 
-                    {!!shop.locations.length && (
+                    {!!locations.length && (
                       <div className="dxPlace">
                         <MapPin size={17} aria-hidden />
 
-                        {shop.locations.join(" / ")}
+                        <span>{slug ? locations.join(" · ") : featured}
+                          {!slug && locations.length > 1 && (
+                            <span className="v25Extra"> +{locations.length - 1} more</span>
+                          )}
+                        </span>
                       </div>
                     )}
 
@@ -360,10 +381,10 @@ export default async function Discover({
                           href={href}
                           prefetch={false}
                           aria-label={
-                            "View profile for " + shop.name
+                            "View services at " + shop.name
                           }
                         >
-                          View profile
+                          View services
 
                           <ArrowRight size={18} aria-hidden />
                         </Link>

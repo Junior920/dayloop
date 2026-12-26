@@ -570,9 +570,16 @@ export default async function BookingContent({
     </section>
   )}
 
-  <h1 style={{ fontSize: owner ? 26 : 36 }}>
-          {owner ? "Business appointments" : "My bookings"}
-        </h1>
+        {owner ? (
+          <h1 style={{ fontSize: 26 }}>Business appointments</h1>
+        ) : (
+          <div className="v25Title">
+            <h1>My bookings</h1>
+            {!p.service && !p.move && visibleRows.length > 0 && (
+              <Link href="/discover">New booking</Link>
+            )}
+          </div>
+        )}
         {owner && (
           <>
             <p className="dl-booking-description">
@@ -646,7 +653,7 @@ export default async function BookingContent({
         {!owner && (
           <>
             <p className="dl-booking-description">
-              Manage your appointments and booking history.
+              {history === "past" ? "Find a previous visit by business, service or date." : "Check your visit time or manage an appointment."}
             </p>
 
             <nav className="dl-booking-tabs" aria-label="Booking history">
@@ -890,7 +897,13 @@ export default async function BookingContent({
         )}
       </div>
 
-      <div className="dtBusiness">
+      <div className={owner ? "dtBusiness" : "dtBusiness v25Business"}>
+        {!owner && (
+          <time dateTime={v.starts_at} className="v25Date" aria-hidden="true">
+            <span>{new Date(v.starts_at).toLocaleDateString("en-GB", {month:"short",timeZone:"Africa/Accra"})}</span>
+            <b>{new Date(v.starts_at).toLocaleDateString("en-GB", {day:"numeric",timeZone:"Africa/Accra"})}</b>
+          </time>
+        )}
         <CustomerRecordDetails summary={v.summary} />
       </div>
 
@@ -1188,6 +1201,7 @@ export default async function BookingContent({
         id: v.id,
         text: ["B" + String(v.ticket_no).padStart(3, "0"), v.customer_name, v.summary,
           v.starts_at.slice(0, 10)].join(" "),
+        when: v.starts_at,
         month: new Date(v.starts_at).toISOString().slice(0, 7),
         status: v.status === "confirmed" ? "Outcome pending" :
           v.status.charAt(0).toUpperCase() + v.status.slice(1).replace(/_/g, " "),

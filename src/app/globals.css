@@ -928,3 +928,216 @@ progress {
   #home.workday > main > nav:first-child { position:sticky; top:0; z-index:45; background:var(--bg); padding-block:8px }
   body #home > header:first-child { position:sticky; top:0; z-index:45 }
 }
+
+/* Explore and customer visits */
+#home.dl-explore-page .dx > h1,
+#home.dl-customer-page .v25Title h1 {
+  margin: 0;
+  color: var(--dl-text);
+  font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.16;
+}
+#home.dl-explore-page .dx .v25Intro,
+#home.dl-customer-page .v25Title + :is(.dl-booking-description,.dl-ticket-description) {
+  margin: 8px 0 20px;
+  font: inherit;
+  font-size: .9375rem;
+  line-height: 1.5;
+  color: var(--dl-muted);
+}
+#home.dl-explore-page .dx .dxSearch {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: stretch;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px;
+  border: 1px solid var(--dl-border);
+  border-radius: 20px;
+  background: var(--dl-surface);
+}
+#home.dl-explore-page .dxSearch > :is(label,select,button) {
+  grid-column: 1/-1;
+  border-radius: 12px;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  font-family: inherit;
+  letter-spacing: normal;
+}
+#home.dl-explore-page .dxSearch > :is(select,label) {
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  border: 1px solid var(--dl-border);
+  padding-inline: 10px;
+}
+#home.dl-explore-page .dxSearch select { text-overflow: ellipsis; }
+#home.dl-explore-page .dxSearch label input { width: 100%; color: inherit; background: transparent; }
+#home.dl-explore-page .dxSearch button,
+#home.dl-customer-page .v25Title a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--dl-pink);
+  color: var(--dl-navy);
+  padding: 10px 16px;
+  min-height: 44px;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 800;
+  font-size: .9rem;
+}
+#home.dl-explore-page .dxGrid > article.dxCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  box-shadow: 0 5px 18px #0f1b3d08;
+}
+#home.dl-explore-page .dxGrid .dxBody { flex: 1; }
+#home.dl-explore-page .dxGrid .dxPlace { display: flex; align-items: flex-start; }
+#home.dl-explore-page .dxGrid .dxPlace svg { flex: none; }
+#home.dl-explore-page .dxGrid .v25Extra { display: inline-block; color: var(--dl-text); font-weight: 700; }
+#home.dl-explore-page .dxGrid .dxOpen { line-height: 1.3; font-weight: 750; }
+#home.dl-explore-page .dxGrid .dxOpen svg { flex: none; }
+@media (min-width: 400px) {
+  #home.dl-explore-page .dxSearch > select { grid-column: auto; }
+}
+@media (min-width: 940px) {
+  #home.dl-explore-page .dx .dxSearch {
+    grid-template-columns: minmax(0,1.7fr) repeat(2,minmax(0,1fr)) auto;
+  }
+  #home.dl-explore-page .dxSearch > :is(label,button) { grid-column: auto; }
+}
+
+#home.dl-customer-page .v25Title,
+#home.dl-customer-page .v25ResultRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#home.dl-customer-page :is(.dl-ticket-tabs,.dl-booking-tabs) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  background: var(--dl-surface-soft);
+  border: 1px solid var(--dl-border);
+  padding: 4px;
+  border-radius: 17px;
+  gap: 4px;
+}
+#home.dl-customer-page :is(.dl-ticket-tabs,.dl-booking-tabs) > a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  min-height: 44px;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+  font-size: clamp(.8125rem,2vw,.9375rem);
+  border-radius: 13px;
+  background: transparent;
+  color: var(--dl-muted);
+}
+#home.dl-customer-page :is(.dl-ticket-tabs,.dl-booking-tabs) > a[aria-current="page"] {
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+}
+#home.dl-customer-page .dl-booking-tabs a span {
+  padding: 2px 6px;
+  border-radius: 12px;
+  color: inherit;
+  background: color-mix(in srgb,currentColor 12%,transparent);
+  font: inherit;
+  font-size: .8125rem;
+}
+#home.dl-customer-page .v25Business {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: start;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+#home.dl-customer-page .v25Date {
+  display: grid;
+  width: 3.3rem;
+  text-align: center;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--dl-surface-soft);
+  color: var(--dl-text);
+  border: 1px solid var(--dl-border);
+}
+#home.dl-customer-page .v25Date span {
+  background: var(--dl-selection);
+  color: var(--dl-selection-text);
+  padding: 4px;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 700;
+}
+#home.dl-customer-page .v25Date b { font-size: 1.42rem; line-height: 1.5; }
+#home.dl-customer-page .v25Business .dl-record-business { font-size: 1.125rem; line-height: 1.35; }
+#home.dl-customer-page .dqDirectory .dqCard .dqIdentity {
+  background: radial-gradient(ellipse at top right,#24406a,transparent 68%),#0f1b3d;
+  color: white;
+  border-radius: 17px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  padding: clamp(14px,2vw,22px);
+  overflow-wrap: anywhere;
+}
+#home.dl-customer-page .dqIdentity .dqCustomer {
+  border-left: 1px dashed #ffffff66;
+  padding-left: 12px;
+  min-height: 54px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: none;
+}
+#home.dl-customer-page .dqIdentity :is(.dqNumber,.dqTicketLabel,.dqCustomer,strong,svg) { color: white; }
+#home.dl-customer-page .dqIdentity .dqNumber { font-size: clamp(1.7rem,6vw,2.75rem); }
+#home.dl-customer-page .dqCard .dqMetrics > div {
+  background: var(--dl-surface-soft);
+  border: 1px solid var(--dl-border);
+  padding: clamp(12px,1.5vw,18px);
+  overflow-wrap: anywhere;
+}
+#home.dl-customer-page .dqCard .dqRefresh { font-size: .8125rem; color: var(--dl-muted); }
+#home.dl-customer-page .dhBrowser .v25ResultRow { margin: 14px 0; }
+#home.dl-customer-page .dhBrowser .dhResults { margin: 0; font-size: .9rem; color: var(--dl-muted); }
+#home.dl-customer-page .dhBrowser select.v25Sort {
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  color: var(--dl-text);
+  background-color: var(--dl-surface);
+  font-size: 1rem;
+}
+#home.dl-customer-page .dhBrowser .dl-unified-record {
+  border: 1px solid var(--dl-border);
+  border-radius: 20px;
+  box-shadow: 0 5px 18px #0f1b3d06;
+}
+#home :is(.v25Title,.dhBrowser,.dxSearch) :is(a,button,input,select):focus-visible {
+  outline: 2px solid var(--dl-text);
+  outline-offset: 2px;
+}
+@media (hover:hover) {
+  #home.dl-customer-page .v25Title a:hover,
+  #home.dl-explore-page .dxSearch button:hover { background: var(--dl-pink-hover); }
+}

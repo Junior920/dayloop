@@ -9,7 +9,6 @@ import {
   CircleCheck,
   UserRound,
   Radio,
-  Plus,
   Timer,
   Info,
 } from "lucide-react";
@@ -222,7 +221,11 @@ function TicketCard({
 
         <span className="dqRefresh">
           <Radio size={15} />
-          Updates every 15s
+          {Number.isFinite(Date.parse(t.checked_at))
+            ? "Updated " + new Date(t.checked_at).toLocaleTimeString("en-GB", {
+                timeZone:"Africa/Accra", hour:"2-digit", minute:"2-digit", hourCycle:"h23",
+              }) + " GMT"
+            : "Live queue"}
         </span>
       </div>
 
@@ -294,7 +297,7 @@ function TicketCard({
           </div>
 
           <p className="dqHint">
-            Wait times may change as the queue moves.
+            Your wait may change as the queue moves.
           </p>
         </>
       )}
@@ -475,9 +478,6 @@ function Today({
             position from here.
           </p>
 
-          <Link href="/discover" className="dqPrimary">
-            Explore businesses
-          </Link>
           <Link className="dhShortcut" href="/queue?view=history" prefetch={false}>View past tickets</Link>
         </div>
       ) : (
@@ -495,10 +495,7 @@ function Today({
             ))}
           </div>
 
-          <Link href="/discover" className="dqAdd">
-            <Plus size={19} />
-            Add another ticket
-          </Link>
+
         </>
       )}
     </div>
@@ -533,6 +530,7 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
         id: ticket.id,
         text: [code(ticket.ticket_no), ticket.customer_name, ticket.summary, ticket.ticket_day].join(" "),
         status: ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1),
+        when: ticket.ticket_day ?? "",
         month: ticket.ticket_day?.slice(0, 7) ?? "",
       }))}>
       {tickets.map((ticket) => (
@@ -679,19 +677,19 @@ export default async function Queue({
         )}
 
         <section className={params.service ? "dl-queue-join-panel" : "dl-queue-records-panel"}>
-          <h1
-            style={{
-              fontSize: 26,
-              letterSpacing: "-0.03em",
-            }}
-          >
-            {params.service ? "Join queue" : "My tickets"}
-          </h1>
+          {params.service ? (
+            <h1 style={{ fontSize: 26, letterSpacing: "-0.03em" }}>Join queue</h1>
+          ) : (
+            <div className="v25Title">
+              <h1>My tickets</h1>
+              <Link href="/discover">Join a queue</Link>
+            </div>
+          )}
 
           {!params.service && (
             <>
               <p className="dl-ticket-description">
-                Track your turn and manage your ticket history.
+                {params.view === "history" ? "Find a previous queue ticket by name, number or date." : "Follow your place in line for each visit."}
               </p>
 
               <nav className="dl-ticket-tabs" aria-label="Ticket history">
