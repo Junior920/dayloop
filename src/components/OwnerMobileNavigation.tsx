@@ -29,7 +29,7 @@ export default function OwnerMobileNavigation({
   shop: string;
   view: string;
 }) {
-  const dock = useDock();
+  const dock = useDock(openMenu);
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 

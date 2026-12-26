@@ -349,3 +349,27 @@ a[aria-current="page"] {
   #home.dl-owner > aside > div { overflow-y:auto }
   #home.dl-owner > aside[data-compact=true] a svg { flex:none }
 }
+
+/* Keep horizontal gestures on the five-tab dock. */
+@media(max-width:1023px) {
+  body nav:is(.dl-glass-nav,.dl-owner-dock),
+  body nav:is(.dl-glass-nav,.dl-owner-dock) > :is(a,button) {
+    touch-action:pinch-zoom!important; -webkit-touch-callout:none; -webkit-user-select:none;
+  }
+  body nav.dl-glass-nav[data-drag] > .dl-glass-indicator,
+  body nav.dl-owner-dock[data-drag]::before {
+    will-change:transform;
+    transform:translate3d(var(--dock-x),0,0) scale(1.04,1.02)!important;
+    transition:none!important;
+    box-shadow:0 3px 12px var(--dl-glass-shadow),inset 0 1px 2px var(--dl-glass-reflection);
+  }
+  body nav:is(.dl-glass-nav,.dl-owner-dock)[data-drag] > :is(a,button) { transform:none!important }
+  body nav:is(.dl-glass-nav,.dl-owner-dock)[data-drag] > [data-hover-tab] svg {
+    transform:translateY(-2px) scale(1.1); transition:transform 100ms ease-out;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  body nav.dl-glass-nav[data-drag] > .dl-glass-indicator,
+  body nav.dl-owner-dock[data-drag]::before { transform:translateX(var(--dock-x))!important }
+  body nav:is(.dl-glass-nav,.dl-owner-dock)[data-drag] > [data-hover-tab] svg { transform:none; transition:none }
+}

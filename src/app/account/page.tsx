@@ -54,7 +54,7 @@ async function VisitSnapshot({ userId }: { userId: string }) {
   const business = visit?.summary?.split("·")[0]?.trim();
   const queueOK = queue.status === "fulfilled" && !queue.value.error &&
     Array.isArray(queue.value.data);
-  const tickets: {status: string; ticket_no: number}[] = queueOK ? queue.value.data : [];
+  const tickets: {status: string; ticket_no: number; summary?: string; ahead?: number | null}[] = queueOK ? queue.value.data : [];
   const active = tickets.filter(t => ["waiting","called","serving"].includes(t.status));
   const called = active.find(t => t.status === "called");
   const ticket = called ?? active.find(t => t.status === "serving") ?? active[0];
@@ -65,22 +65,46 @@ async function VisitSnapshot({ userId }: { userId: string }) {
   const status = ticket?.status === "called" ? "Called" :
     ticket?.status === "serving" ? "In service" : "Waiting";
 
+  const bookingState = visit?.serving_at ? "In service" : visit?.checked_in_at ? "Checked in" : "Next appointment";
+  const shopName = typeof ticket?.summary === "string" ? ticket.summary.split("·")[0].trim() : "";
+  const ahead = ticket?.ahead;
+  const position = ticket?.status === "waiting" && typeof ahead === "number" && ahead >= 0
+    ? ahead === 0 ? "No one ahead" : ahead === 1 ? "1 person ahead" : ahead + " people ahead"
+    : "";
+
   return (
     <section className="dlNow" aria-label="Your visits">
-      <Link href={bookingOK && !visit ? "/bookings?history=past" : "/bookings"} className="dlNowCard">
+      <Link href={bookingOK && !visit ? "/bookings?history=past" : "/bookings"} className="dlNowCard dvVisit">
         <span><CalendarDays size={18} aria-hidden /> My bookings <ChevronRight size={17} aria-hidden /></span>
-        <strong>{!bookingOK ? "View bookings" : !visit ? "No upcoming bookings" :
-          visit.serving_at ? "In service" : visit.checked_in_at ? "Checked in" :
-          stamp || "View appointment"}</strong>
-        <small>{visit ? [business, (visit.serving_at || visit.checked_in_at) && stamp].filter(Boolean).join(" · ") || "Appointment details" :
-          bookingOK ? "View booking history" : "Check your appointments"}</small>
+        {visit ? (
+          <>
+            <strong>{business || "Your appointment"}</strong>
+            <div>{stamp || "View appointment details"}</div>
+            <small>{bookingState}</small>
+          </>
+        ) : (
+          <>
+            <strong>{bookingOK ? "No upcoming appointments" : "Booking preview unavailable"}</strong>
+            <small>{bookingOK ? "View past bookings" : "Open My bookings to check"}</small>
+          </>
+        )}
       </Link>
-      <Link href={queueOK && !ticket ? "/queue?view=history" : "/queue"} className="dlNowCard" data-called={!!called}>
+      <Link href={queueOK && !ticket ? "/queue?view=history" : "/queue"} className="dlNowCard dvVisit" data-called={!!called}>
         <span><Ticket size={18} aria-hidden /> My tickets <ChevronRight size={17} aria-hidden /></span>
-        <strong>{!queueOK ? "View tickets" : ticket ? code : "No active tickets"}</strong>
-        {ticket && <span className="dvStatus">{called ? "It’s your turn" : status}</span>}
-        <small>{ticket ? (active.length > 1 ? active.length + " active tickets · " : "") +
-          "Updated " + checked + " GMT" : queueOK ? "View past tickets" : "Check your queue position"}</small>
+        {ticket ? (
+          <>
+            <strong>{shopName || "Live queue"}</strong>
+            <div className="dvQueueLine">
+              <b>{code}</b><span className="dvStatus">{called ? "It’s your turn" : status}</span>
+            </div>
+            <small>{[position, active.length > 1 ? active.length + " active tickets" : "", "As of " + checked + " GMT"].filter(Boolean).join(" · ")}</small>
+          </>
+        ) : (
+          <>
+            <strong>{queueOK ? "No active tickets" : "Queue preview unavailable"}</strong>
+            <small>{queueOK ? "View past tickets" : "Open My tickets to check"}</small>
+          </>
+        )}
       </Link>
     </section>
   );
