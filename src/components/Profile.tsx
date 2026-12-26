@@ -1,3 +1,5 @@
+import { ProfileDescription, SettingsSave } from "./SettingsFields";
+import "./owner-operations.css";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/auth";
@@ -199,15 +201,10 @@ export default async function Profile({
 
             <label>
               About
-              <textarea
-                className={field}
-                name="description"
-                defaultValue={shop.description ?? ""}
-                maxLength={400}
-              />
+              <ProfileDescription initial={shop.description ?? ""} />
             </label>
 
-            <button className="btn accent">Save profile</button>
+            <SettingsSave label="Save profile" />
           </form>
 
           <p>Photos save immediately. Choose a square logo and a wide cover.</p>

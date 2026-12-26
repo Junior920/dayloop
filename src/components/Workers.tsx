@@ -1,3 +1,4 @@
+import TeamJump from "./TeamJump";
 import WorkerCapacity, { type Capacity } from "./WorkerCapacity";
 import WorkerInvite from "./WorkerInvite";
 import OwnerWork from "./OwnerWork";
@@ -225,9 +226,16 @@ export default async function Workers({
 
             {/* WORKERS */}
 
+            <TeamJump branch={branch.name} branchId={branch.id}
+              members={team.map(({ id, name, job_title, active }) => ({
+                id, name, title: job_title ?? "", active,
+              }))} />
+
             {[...team, null].map((worker) => (
               <details
-                key={worker?.id ?? "new"} data-active={worker?.active}
+                key={worker?.id ?? "new"}
+                data-op11-worker=""
+                id={"do-person-" + branch.id + "-" + (worker?.id ?? "new")} data-active={worker?.active}
                 className="
                   dlEditor
                 "

@@ -13,12 +13,12 @@ export default function StaffForm({ save, children }: Props) {
   const [message, submit, pending] = useActionState(save, "");
 
   return (
-    <form action={submit}>
+    <form action={submit} aria-busy={pending} data-dl-staff="">
       <fieldset disabled={pending} className="grid min-w-0 gap-3">
         {children}
       </fieldset>
 
-      <p role="status">{pending ? "Saving…" : message}</p>
+      <p role="status" aria-atomic="true">{pending ? "Saving…" : message}</p>
     </form>
   );
 }

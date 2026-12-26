@@ -1,3 +1,5 @@
+import { SettingsSave } from "./SettingsFields";
+import "./owner-operations.css";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/auth";
 
@@ -82,7 +84,7 @@ function Editor({
   const input = "mt-1 w-full rounded-xl border border-stone-400 bg-white p-3";
 
   return (
-    <details className="dlEditor" data-active={item?.active}>
+    <details data-op11-service={item ? (item.active ? "active" : "paused") : "new"} className="dlEditor" data-active={item?.active}>
       <summary className="flex flex-wrap items-center justify-between gap-2">
         <span className="wrap-anywhere">{item?.name ?? "+ Add a service"}</span>
 
@@ -117,7 +119,7 @@ function Editor({
 
         <label>
           Price (GH₵)
-          <input
+          <input inputMode="decimal"
             className={input}
             name="price"
             type="number"
@@ -130,7 +132,7 @@ function Editor({
 
         <label>
           Duration (minutes)
-          <input
+          <input inputMode="numeric"
             className={input}
             name="minutes"
             type="number"
@@ -150,7 +152,7 @@ function Editor({
           Active service
         </label>
 
-        <button className="btn accent">Save service</button>
+        <SettingsSave label="Save service" />
       </form>
     </details>
   );
@@ -186,6 +188,14 @@ export default function Services({
         <div key={b.id} className="mt-6">
           <div className="mb-3 font-bold wrap-anywhere">{b.name}</div>
 
+          <p className="op11Counts">
+            {b.services.length ? (
+              <>
+                <span>{b.services.filter(service => service.active).length} active</span>
+                <span>{b.services.filter(service => !service.active).length} paused</span>
+              </>
+            ) : "Add the first service for this branch."}
+          </p>
           {b.services.map((s) => (
             <Editor key={s.id} shop={shop} branch={b.id} item={s} />
           ))}

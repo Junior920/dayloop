@@ -1,3 +1,4 @@
+import "./owner-operations.css";
 import TestAccess from "@/components/TestAccess";
 import TestRecovery from "@/components/TestRecovery";
 import { cache } from "react";
@@ -171,7 +172,7 @@ export default async function Subscription({
   ];
 
   return (
-    <section
+    <section data-op11-billing=""
       className="dlPlanOverview 
         rounded-2xl
         border border-stone-400/30
@@ -317,7 +318,7 @@ export default async function Subscription({
       ) : !plans.data.length ? (
         <p>Plans and free trials aren’t available yet.</p>
       ) : (
-        <ul className="dlPlanGrid">
+        <ul data-op11-plans="" className="dlPlanGrid">
           {plans.data.map((p) => (
             <li key={p.code} data-selected={p.code === s.plan_code}>
               {/* PLAN NAME AND PRICE */}

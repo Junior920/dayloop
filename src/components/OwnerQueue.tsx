@@ -1,5 +1,6 @@
 "use client";
 
+import "./owner-operations.css";
 import { advanceTicket } from "@/app/queue/actions";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -42,6 +43,9 @@ export default function OwnerQueue({
   loadAction: () => Promise<Ticket[] | null>;
 }) {
   const [branch, setBranch] = useState("");
+  const [query, setQuery] = useState("");
+  const [stage, setStage] = useState("");
+  const [queueChecked, setQueueChecked] = useState("");
 
   const [rows, setRows] = useState<Ticket[]>([]);
 
@@ -70,6 +74,7 @@ export default function OwnerQueue({
       }
 
       setRows(result);
+      setQueueChecked(clock.format(new Date()));
 
       setNote("");
     } catch {
@@ -87,7 +92,7 @@ export default function OwnerQueue({
 
   useEffect(() => {
     const check = () => {
-      if (!document.hidden) {
+      if (!document.hidden && navigator.onLine) {
         void refresh();
       }
     };
@@ -97,6 +102,7 @@ export default function OwnerQueue({
     const timer = window.setInterval(check, 30000);
 
     document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
 
     return () => {
       clearTimeout(first);
@@ -104,6 +110,7 @@ export default function OwnerQueue({
       clearInterval(timer);
 
       document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("online", check);
     };
   }, [refresh]);
 
@@ -177,15 +184,23 @@ export default function OwnerQueue({
 
   // FILTER BY BRANCH
 
-  const list = rows.filter((ticket) => !branch || ticket.branch_id === branch);
+  const branchRows = rows.filter(ticket => !branch || ticket.branch_id === branch);
+  const term = query.trim().toLowerCase();
+  const list = branchRows.filter(ticket =>
+    (!stage || ticket.status === stage) &&
+    (!term || [
+      "A" + String(ticket.ticket_no).padStart(3, "0"),
+      ticket.customer_name, ticket.service_name, ticket.worker_name,
+    ].some(value => String(value ?? "").toLowerCase().includes(term)))
+  );
 
   // QUEUE STATISTICS
 
   const count = (state: string) =>
-    list.filter((ticket) => ticket.status === state).length;
+    branchRows.filter((ticket) => ticket.status === state).length;
 
   return (
-    <section
+    <section data-op11-live="live"
       className="dlDesk
         rounded-2xl
         border border-stone-400/30
@@ -233,7 +248,26 @@ export default function OwnerQueue({
         </button>
       </div>
 
-      <p className="my-4 text-sm">GMT · Updates every 30 seconds</p>
+      <p className="doStamp">
+        {queueChecked && !note ? "Updated " + queueChecked + " GMT · " : ""}
+        Checks every 30 seconds while visible
+      </p>
+      <div className="doSearch">
+        <input type="search" aria-label="Find a ticket by number, customer, service or worker"
+          placeholder="Ticket, customer, service or worker"
+          value={query} onChange={event => setQuery(event.target.value)} />
+        <select aria-label="Ticket status" value={stage} onChange={event => setStage(event.target.value)}>
+          <option value="">All statuses</option>
+          <option value="waiting">Waiting</option>
+          <option value="called">Called</option>
+          <option value="serving">Serving</option>
+        </select>
+        <button type="button" disabled={!query && !stage && !branch}
+          onClick={() => { setQuery(""); setStage(""); setBranch(""); }}>Reset</button>
+      </div>
+      {!note && <p className="doResult" role="status">
+        Showing {list.length} of {branchRows.length} tickets · {branch ? "Selected branch" : "All branches"}
+      </p>}
 
       {/* ACTION FEEDBACK */}
 
@@ -266,13 +300,14 @@ export default function OwnerQueue({
 
           {/* EMPTY QUEUE */}
 
-          {!list.length && <p>No active tickets here today.</p>}
+          {!list.length && <p>{branchRows.length ? "No matching tickets. Try another search or reset the filters." : "No active tickets here today."}</p>}
 
           {/* CUSTOMER TICKETS */}
 
           <div className="dlDeskGrid">
+          <div className="doGrid">
           {list.map((ticket) => (
-            <article
+            <article data-op11-stage={ticket.status}
               key={ticket.id} data-stage={ticket.status}
               className="
                 grid gap-2
@@ -405,6 +440,7 @@ export default function OwnerQueue({
               </button>
             </article>
           ))}
+          </div>
           </div>
         </>
       )}

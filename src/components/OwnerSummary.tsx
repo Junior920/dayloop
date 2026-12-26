@@ -1,5 +1,6 @@
 "use client";
 
+import "./owner-operations.css";
 import { useState } from "react";
 
 type Report = {
@@ -65,6 +66,7 @@ type Props = {
 
 export default function OwnerSummary({ branches, initial, loadAction }: Props) {
   const [report, setReport] = useState(initial);
+  const [failed, setFailed] = useState(false);
 
   const [branchId, setBranchId] = useState("");
 
@@ -76,23 +78,24 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
   // GENERATE SELECTED REPORT
 
   async function update(form: FormData) {
+    if (busy) return;
+    const selected = String(form.get("branch") ?? "");
     setBusy(true);
-
-    setBranchId(String(form.get("branch") ?? ""));
-
+    setFailed(false);
     try {
-      setReport(
-        await loadAction(String(form.get("branch")), Number(form.get("days"))),
-      );
+      const next = await loadAction(selected, Number(form.get("days")));
+      if (!next) throw new Error();
+      setBranchId(selected);
+      setReport(next);
     } catch {
-      setReport(null);
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section
+    <section data-dl-report="visits"
       className="
         dlVisitReport my-5 rounded-2xl
         border border-stone-400/30
@@ -159,13 +162,17 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
 
       {/* BUSINESS STATISTICS */}
 
-      {!busy && report && (
+      {failed && report && (
+        <p role="alert">Couldn’t refresh. The previous report is still shown below.</p>
+      )}
+      {busy && <p role="status">Updating report…</p>}
+      {report && (
         <div aria-live="polite">
           <p className="text-sm">
             {branchName} · {report.period} · GMT
           </p>
 
-          <dl
+          <dl data-dl-metrics="visits"
             className="
               my-4 divide-y
               divide-stone-400/30

@@ -1,5 +1,6 @@
 "use client";
 
+import "./owner-operations.css";
 import { useEffect, useState, useTransition } from "react";
 
 export default function QueueControl({
@@ -46,7 +47,7 @@ export default function QueueControl({
   }
 
   return (
-    <div
+    <div data-op11-branch={open ? "open" : "closed"}
       className="
         flex min-w-0 flex-1 flex-wrap
         items-center justify-between gap-3
