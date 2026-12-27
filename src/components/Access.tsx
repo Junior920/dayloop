@@ -10,6 +10,7 @@ import {
 import { ThemeButton } from "@/components/Theme";
 import "./access.css";
 import "./auth-v1.css";
+import "./access-polish.css";
 
 export default function Access({
   children,
@@ -61,20 +62,20 @@ export default function Access({
         </Link>
 
         <div className="dl-auth-brand-content">
-          <h1>Your day.<br />On your terms.</h1>
+          <h1>Less waiting.<br />More living.</h1>
           <p>
-            Book ahead, skip the waiting room and make
-            more time for the things that matter.
+            Book an appointment or join a queue from anywhere.
+            Follow your turn as the line moves.
           </p>
 
           <div className="dl-auth-preview">
             <div className="dl-auth-preview-header">
               <Ticket size={21} />
-              <span>Your digital ticket</span>
+              <span>Sample queue ticket</span>
               <ArrowUpRight size={18} />
             </div>
 
-            <strong className="dl-auth-ticket">A-025</strong>
+            <strong className="dl-auth-ticket">A025</strong>
 
             <div className="dl-auth-preview-meta">
               <div>
@@ -99,11 +100,11 @@ export default function Access({
 
           <div className="dl-auth-preview-caption">
             <CalendarDays size={16} />
-            A preview of your Dayloop experience.
+            Prefer a set time? Book ahead.
           </div>
         </div>
 
-        <footer>Less waiting. More living.</footer>
+        <footer>Dayloop</footer>
       </aside>
 
       <section className="dl-auth-main">
@@ -120,7 +121,7 @@ export default function Access({
         </div>
 
         <footer className="dl-auth-footer">
-          Dayloop &middot; Made for everyday life.
+          <Link href="/discover">Explore services</Link>
         </footer>
       </section>
     </main>

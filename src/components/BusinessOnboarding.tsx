@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "./setup-guide.css";
 import {
   Store,
   Users,
@@ -9,37 +10,35 @@ import {
   ArrowRight,
   ArrowUpRight,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 
 const steps = [
   {
     icon: Store,
-    title: "Create your business profile",
+    title: "Add your business",
     description:
-      "Add your business details, location, logo and cover photo.",
+      "Enter your business name and branch location. Add a logo and cover photo.",
   },
   {
     icon: Users,
-    title: "Set up your services and team",
+    title: "Set prices and hours",
     description:
-      "Configure your services, prices, professionals and working hours.",
+      "List each service, its price and duration. Assign a team member and set their hours.",
   },
   {
     icon: Link2,
     title: "Publish and share",
     description:
-      "Share your business link through WhatsApp, Instagram and other channels.",
+      "Publish your profile and share your booking link with customers.",
   },
   {
     icon: LayoutDashboard,
     title: "Manage your day",
     description:
-      "Coordinate bookings, queues and your team from your dashboard.",
+      "Check in arrivals, call the next ticket and mark services complete.",
   },
 ];
 
 export default function BusinessOnboarding() {
-  const reduced = useReducedMotion();
 
   return (
     <section
@@ -50,19 +49,17 @@ export default function BusinessOnboarding() {
       <div className="wrap dl-v3-onboarding-layout">
         <div className="dl-v3-onboarding-intro">
           <h2 id="onboarding-heading">
-            Your business.
-            <br />
-            Ready for a <em>better day.</em>
+            Start taking bookings<br />
+            <em>with Dayloop</em>
           </h2>
 
           <p>
-            From creating your profile to welcoming
-            your first online booking.
+            Set up your first branch, then share one link so customers can book or join your queue.
           </p>
 
           <div className="dl-v3-onboarding-actions">
             <Link
-              href="/sign-in"
+              href="/sign-in?setup=business"
               className="btn accent"
             >
               Set up your business
@@ -86,23 +83,7 @@ export default function BusinessOnboarding() {
             const Icon = step.icon;
 
             return (
-              <motion.li
-                key={step.title}
-                initial={
-                  reduced
-                    ? false
-                    : { opacity: 0, y: 15 }
-                }
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{
-                  once: true,
-                  amount: 0.2,
-                }}
-                transition={{
-                  duration: reduced ? 0 : 0.5,
-                  delay: reduced ? 0 : index * 0.07,
-                }}
-              >
+              <li key={step.title}>
                 <div className="dl-v3-step-number">
                   {String(index + 1).padStart(2, "0")}
                 </div>
@@ -115,7 +96,7 @@ export default function BusinessOnboarding() {
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </div>
-              </motion.li>
+              </li>
             );
           })}
         </ol>

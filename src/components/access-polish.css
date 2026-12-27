@@ -1,0 +1,55 @@
+.dl-auth .dl-auth-main { background:var(--dl-surface-soft); color:var(--dl-text) }
+.dl-auth .dl-auth-form-area {
+  width:100%; max-width:490px; box-sizing:border-box; min-width:0;
+  padding:clamp(20px,3vw,34px); border:1px solid var(--dl-border);
+  background:var(--dl-surface); border-radius:24px; box-shadow:0 14px 48px #0f1b3d0a;
+}
+.dl-auth .dl-auth-header { padding-bottom:20px }
+.dl-auth .dl-auth-footer { padding-top:18px }
+.dl-auth .dl-auth-footer a,.dl-auth .help,.dl65Recovery a {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; font:700 .92rem/1.45 Manrope,system-ui,sans-serif; color:var(--dl-text);
+  text-underline-offset:4px; cursor:pointer;
+}
+.dl-auth .dl-auth-form-area .tabs { border-radius:16px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.dl-auth .tabs button { border-radius:11px; padding:6px; font-weight:700; line-height:1.3 }
+.dl-auth .dl-auth-heading { margin:22px 0 18px }
+.dl-auth .dl-auth-heading h2 { font:800 clamp(1.6rem,3vw,2rem)/1.16 Manrope,system-ui,sans-serif; letter-spacing:-.035em; color:var(--dl-text) }
+.dl-auth .dl-auth-heading p:not(:empty) { margin:8px 0 0; color:var(--dl-muted); font-size:.96rem; line-height:1.55 }
+.dl-auth .dl-profile-fieldset { min-inline-size:0; margin-block:18px 8px }
+.dl-auth .dl-profile-option .dl-profile-card { padding:15px; min-height:0; gap:7px; border-radius:15px }
+.dl-auth .dl-profile-card small { font:500 .88rem/1.45 Manrope,system-ui,sans-serif; letter-spacing:normal; color:var(--dl-muted) }
+.dl-auth .dl-profile-card strong { font:760 1rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-text) }
+.dl-auth .dl-profile-option input:checked + .dl-profile-card { background:color-mix(in srgb,var(--dl-selection) 6%,var(--dl-surface)) }
+.dl-auth .dl-auth-form-area input:is([type=email],[type=password],[type=text],:not([type])) {
+  min-width:0; width:100%; min-height:50px; font-size:1rem; border-radius:13px; box-sizing:border-box; scroll-margin-block:90px;
+}
+.dl-auth .dl-auth-form-area .secret button { min-width:44px; min-height:44px }
+.dl-auth .dl-auth-form-area .btn.accent { min-height:50px; background:#ff3d8b; color:#0f1b3d; font-weight:800; border-radius:14px }
+.dl-auth .dl-auth-form-area .btn.accent:hover:not(:disabled) { background:#ff5799; color:#0f1b3d }
+.dl-auth :is(a,button):focus-visible { outline:3px solid currentColor; outline-offset:3px }
+.dl-auth .dl65Recovery {
+  display:grid; gap:5px; margin-top:14px; padding:16px; border-radius:15px;
+  background:var(--dl-surface-soft); border:1px solid var(--dl-border); color:var(--dl-text);
+}
+.dl65Recovery a { justify-content:flex-start }
+.dl65Recovery small { font:500 .9rem/1.5 Manrope,system-ui,sans-serif; color:var(--dl-muted) }
+@media (max-width:850px) {
+  .dl-auth .dl-auth-main { padding:14px clamp(12px,4vw,28px) max(24px,env(safe-area-inset-bottom)); min-height:0 }
+  .dl-auth .dl-auth-brand-content { display:none }
+  .dl-auth .dl-auth-header { width:100%; max-width:490px; margin-inline:auto; padding-bottom:12px }
+  .dl-auth .dl-auth-form-area { margin:0 auto; padding:clamp(14px,4vw,22px); border-radius:20px }
+  .dl-auth .dl-auth-form-area .help { width:100%; margin:8px 0 0 }
+}
+@media (max-width:440px) {
+  .dl-auth .dl-profile-options { grid-template-columns:minmax(0,1fr); gap:9px }
+  .dl-auth .dl-profile-option .dl-profile-card {
+    display:grid; grid-template-columns:24px minmax(0,1fr); align-items:center;
+    padding:12px 34px 12px 12px; gap:3px 10px; text-align:left;
+  }
+  .dl-auth .dl-profile-card > svg { grid-row:1/3; margin:0 }
+  .dl-auth .dl-profile-card > :is(small,strong) { grid-column:2 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dl-auth :is(.dl-auth-heading,.dl-auth-form-area,.dl-profile-card,.dl-auth-preview) { animation:none; transition:none; transform:none; opacity:1 }
+}

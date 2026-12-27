@@ -126,13 +126,15 @@ function AuthFeedback({
     </div>
   );
 }
-function Fields({ action, email, setEmail }: {
+function Fields({ action, email, setEmail, name, setName, interest, setInterest }: {
+  name: string;
+  setName: (value: string) => void;
+  interest: string;
+  setInterest: (value: string) => void;
   action: Action;
   email: string;
   setEmail: (value: string) => void;
 }) {
-  const [name, setName] = useState("");
-  const [interest, setInterest] = useState("customer");
   const [message, submit, pending] = useActionState(authenticate, "");
   const login = action === "login";
   const formRef = useRef<HTMLFormElement>(null);
@@ -175,7 +177,7 @@ function Fields({ action, email, setEmail }: {
             <input name="name" value={name} onChange={event => setName(event.target.value)} required autoComplete="name" placeholder="Your full name" maxLength={80} />
           </label>
           <fieldset className="dl-profile-fieldset">
-            <legend>Choose how to get started</legend>
+            <legend>How will you use Dayloop?</legend>
 
             <div className="dl-profile-options">
               <label className="dl-profile-option">
@@ -190,7 +192,7 @@ function Fields({ action, email, setEmail }: {
                 <span className="dl-profile-card">
                   <CalendarDays size={23} />
                   <strong>Personal</strong>
-                  <small>Book appointments and skip queues.</small>
+                  <small>Book visits and join queues.</small>
                 </span>
               </label>
 
@@ -206,13 +208,13 @@ function Fields({ action, email, setEmail }: {
                 <span className="dl-profile-card">
                   <Store size={23} />
                   <strong>Business</strong>
-                  <small>Manage your bookings and customers.</small>
+                  <small>Manage services and bookings.</small>
                 </span>
               </label>
             </div>
 
             <p className="dl-profile-note">
-              Switch between modes anytime.
+              You can use both modes with one account.
             </p>
           </fieldset>
         </>
@@ -245,22 +247,38 @@ function Fields({ action, email, setEmail }: {
         <Password field="repeat" title="Confirm password" />
       )}
       <AuthFeedback message={message} pending={pending} />
-      <button disabled={pending} className="btn accent">
-        {pending ? "Please wait…" : labels[action]}
+      {action === "recover" && !pending && message.startsWith("If this account exists,") && (
+        <div className="dl65Recovery">
+          <strong>After you open the email link</strong>
+          <a href="/account?view=settings#password-security">
+            Go to Password and security <ArrowRight size={17} aria-hidden="true" />
+          </a>
+          <small>Check your spam folder if the email hasn’t arrived.</small>
+        </div>
+      )}
+      <button type="submit" disabled={pending} className="btn accent">
+        {pending ? ({
+          login: "Signing in…", register: "Creating account…",
+          recover: "Requesting link…", change: "Updating password…",
+        })[action] : labels[action]}
         {pending ? <LoaderCircle className="dl-auth-spinner" /> : <ArrowRight />}
       </button>
     </form>
   );
 }
-export default function Credentials({ change = false }: { change?: boolean }) {
+export default function Credentials({
+  change = false, businessSetup = false,
+}: { change?: boolean; businessSetup?: boolean }) {
   const [email, setEmail] = useState("");
-  const [action, set] = useState<Action>(change ? "change" : "login");
+  const [name, setName] = useState("");
+  const [interest, setInterest] = useState(businessSetup ? "business" : "customer");
+  const [action, set] = useState<Action>(change ? "change" : businessSetup ? "register" : "login");
   return (
     <>
       {!change && (
-        <div className="tabs">
+        <div className="tabs" role="group" aria-label="Account access">
           {(["login", "register"] as const).map((a) => (
-            <button key={a} aria-pressed={action === a} onClick={() => set(a)}>
+            <button type="button" key={a} aria-pressed={action === a} onClick={() => set(a)}>
               {labels[a]}
             </button>
           ))}
@@ -270,17 +288,19 @@ export default function Credentials({ change = false }: { change?: boolean }) {
         <div className="dl-auth-heading" key={"heading-" + action}>
           <h2>
             {action === "login"
-              ? "Welcome back."
+              ? "Welcome back"
               : action === "register"
-                ? "Create your account."
+                ? "Create your account"
                 : "Forgot your password?"}
           </h2>
           <p>
             {action === "login"
-              ? "Sign in to pick up where you left off."
+              ? "Manage your visits or open your business workspace."
               : action === "register"
-                ? "Make more time for what matters with Dayloop."
-                : "Enter your email and we will send you a secure reset link."}
+                ? (interest === "business"
+                  ? "Start with your name. You can add your business details after signing in."
+                  : "Book appointments and follow your place in line.")
+                : "Enter the email you use for Dayloop. Open the reset link in this browser."}
           </p>
         </div>
       )}
@@ -288,13 +308,15 @@ export default function Credentials({ change = false }: { change?: boolean }) {
         <GoogleAuth />
       )}
 
-      <Fields key={action} action={action} email={email} setEmail={setEmail} />
-      {!change && action !== "register" && (
+      <Fields key={action} action={action} email={email} setEmail={setEmail}
+        name={name} setName={setName} interest={interest} setInterest={setInterest} />
+      {!change && (
         <button
-          className="help"
+          type="button" className="help"
           onClick={() => set(action === "login" ? "recover" : "login")}
         >
-          {action === "login" ? "Forgot password?" : "Back to sign in"}
+          {action === "login" ? "Forgot password?" :
+            action === "register" ? "Already have an account? Sign in" : "Back to sign in"}
         </button>
       )}
     </>

@@ -10,9 +10,10 @@ export default async function SignIn({
 }: {
   searchParams: Promise<{
     error?: string;
+    setup?: string;
   }>;
 }) {
-  const { error } = await searchParams;
+  const { error, setup } = await searchParams;
   const user = await currentUser();
 
   // Authenticated users do not need the sign-in screen.
@@ -43,7 +44,7 @@ export default async function SignIn({
             </div>
           )}
 
-          <Credentials />
+          <Credentials businessSetup={setup === "business" && !error} />
         </>
       )}
     </Access>
