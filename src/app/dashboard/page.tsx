@@ -324,25 +324,12 @@ status: typeof status === "string" ? status : "all",
       {view === "queue" && (
         <>
           {!restricted && (
-            <>
-              <nav className="w34Jump" aria-label="Queue shortcuts">
-                <a href="#walk-in">Walk-in tickets</a>
-                <a href="#live-desk">Live queue <span aria-hidden="true">↓</span></a>
-              </nav>
-              <section id="walk-in" aria-label="Walk-in tickets" tabIndex={-1}>
-                <WalkIns
-                  shop={active.id}
-                  branches={active.branches}
-                  issued={issued}
-                />
-              </section>
-            </>
+            <section id="walk-in" aria-label="Walk-in tickets" tabIndex={-1}>
+              <a className="w39Skip" href="#live-desk">Skip to current tickets ↓</a>
+              <WalkIns shop={active.id} branches={active.branches} issued={issued} />
+            </section>
           )}
 
-          <div id="live-desk" className="w34Head" tabIndex={-1}>
-            <h2>Live queue</h2>
-            {!restricted && <a href="#walk-in">Add walk-in <span aria-hidden="true">↑</span></a>}
-          </div>
           <OwnerQueue
             key={active.id + (issued ?? "")}
             branches={active.branches.map(({ id, name }) => ({

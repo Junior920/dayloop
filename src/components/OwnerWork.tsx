@@ -85,7 +85,7 @@ export default async function OwnerWork({
       <h2 className="text-xl font-bold">My worker profiles</h2>
 
       <p className="my-2 text-sm">
-        Choose your worker profile at each branch.
+        If you serve customers, link your account to your worker profile at each branch.
       </p>
 
       {/* STATUS FEEDBACK */}
@@ -132,7 +132,7 @@ export default async function OwnerWork({
                 <input type="hidden" name="worker" value={current.id} />
 
                 <button name="mode" value="unlink" className="btn outline">
-                  Unlink my account
+                  Unlink profile
                 </button>
               </>
             )}
@@ -140,7 +140,7 @@ export default async function OwnerWork({
             {/* NO WORKERS AVAILABLE */}
 
             {!current && !team.length && (
-              <p>Add your worker profile below first.</p>
+              <p>Add a worker at this branch to link a profile.</p>
             )}
 
             {/* SELECT OWNER'S WORKER PROFILE */}

@@ -207,7 +207,7 @@ export default function OwnerQueue({
     matches.filter((ticket) => ticket.status === state).length;
 
   return (
-    <section data-op11-live="live"
+    <section id="live-desk" tabIndex={-1} aria-label="Current tickets" data-op11-live="live"
       className="dlDesk
         rounded-2xl
         border border-stone-400/30
@@ -215,7 +215,7 @@ export default function OwnerQueue({
         p-5
       "
     >
-      {/* BRANCH FILTER */}
+      <h2 className="w39Title">Current tickets</h2>
 
       <div
         className="
@@ -257,18 +257,12 @@ export default function OwnerQueue({
 
       <p className="doStamp">
         {queueChecked && !note ? "Updated " + queueChecked + " GMT · " : ""}
-        Checks every 30 seconds while visible
+        Refreshes every 30 seconds while open
       </p>
       <div className="doSearch">
         <input type="search" aria-label="Find a ticket by number, customer, branch, service or worker"
-          placeholder="Search tickets, people or locations"
+          placeholder="Ticket, name or service"
           value={query} onChange={event => setQuery(event.target.value)} />
-        <select aria-label="Ticket status" value={stage} onChange={event => setStage(event.target.value)}>
-          <option value="">All statuses</option>
-          <option value="waiting">Waiting</option>
-          <option value="called">Called</option>
-          <option value="serving">Serving</option>
-        </select>
         <button type="button" disabled={!query && !stage && !branch}
           onClick={() => { setQuery(""); setStage(""); setBranch(""); }}>Reset</button>
       </div>
@@ -297,7 +291,10 @@ export default function OwnerQueue({
         <>
           {/* QUEUE SUMMARY */}
 
-          <div className="w34Stages" role="group" aria-label="Filter matching tickets by status">
+          <div className="w34Stages w39Stages" role="group" aria-label="Filter matching tickets by status">
+            <button type="button" aria-pressed={!stage} onClick={() => setStage("")}>
+              <span>All</span><strong>{matches.length}</strong>
+            </button>
             {(["waiting", "called", "serving"] as const).map(state => (
               <button type="button" key={state} aria-pressed={stage === state}
                 onClick={() => setStage(stage === state ? "" : state)}>
@@ -309,7 +306,7 @@ export default function OwnerQueue({
 
           {/* EMPTY QUEUE */}
 
-          {!list.length && <p>{branchRows.length ? "No matching tickets. Try another search or reset the filters." : "No active tickets here today."}</p>}
+          {!list.length && <p>{branchRows.length ? "No tickets match these filters. Select Reset to show all tickets." : "No active tickets here today."}</p>}
 
           {/* CUSTOMER TICKETS */}
 

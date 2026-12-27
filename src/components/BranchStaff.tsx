@@ -139,7 +139,7 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
             />
           </label>
 
-          <p>Appears in My account for 48 hours. No email is sent.</p>
+          <p>Ask them to accept in My account within 48 hours. Dayloop won’t send an email.</p>
 
           <button name="actionType" value="invite" className="btn accent">
             Invite staff
@@ -147,7 +147,12 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
         </StaffForm>
       )}
 
-      {/* ACTIVE STAFF AND INVITATIONS */}
+      {shop && entries.length > 0 && (
+        <p className="w39Totals">
+          {entries.filter(item => !item.pending).length} active · {entries.filter(item => item.pending).length} pending
+        </p>
+      )}
+      <div className={shop ? "w39Staff" : "grid gap-4"}>
 
       {entries.map((entry) => (
         <div
@@ -158,19 +163,13 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
             pt-3
           "
         >
-          <strong>
-            {entry.shop}
-            {" · "}
-            {entry.branch}
-          </strong>
-
-          <p className="wrap-anywhere">
-            {entry.email}
-            {" · "}
-            {entry.job}
-            {" · "}
-            {entry.pending ? "Invited" : "Active"}
-          </p>
+          <strong>{entry.shop} · {entry.branch}</strong>
+          <p className="wrap-anywhere">{entry.email}</p>
+          <div className="w39Role">
+            <span>{entry.job === "manager" ? "Branch manager" :
+              entry.job === "receptionist" ? "Receptionist" : entry.job}</span>
+            <b data-pending={entry.pending}>{entry.pending ? "Invited" : "Active"}</b>
+          </div>
 
           {(shop || entry.pending) && (
             <StaffForm save={save}>
@@ -191,7 +190,7 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
                     value={entry.pending ? "cancel" : "remove"}
                     className="btn outline"
                   >
-                    Confirm
+                    {entry.pending ? "Confirm cancellation" : "Confirm removal"}
                   </button>
                 </details>
               ) : (
@@ -217,6 +216,7 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
           )}
         </div>
       ))}
+      </div>
     </section>
   );
 }

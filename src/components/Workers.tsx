@@ -170,6 +170,12 @@ export default async function Workers({
 
   return (
     <>
+      <nav className="w39Team" aria-label="Worker shortcuts">
+        <a href="#today-team">Today’s team</a>
+        {branches.map(branch => (
+          <a key={branch.id} href={"#team-" + branch.id}>{branch.name}</a>
+        ))}
+      </nav>
       {/* OWNER WORKER ACCOUNT */}
 
       <OwnerWork
@@ -181,7 +187,9 @@ export default async function Workers({
 
       {/* STATUS MESSAGES */}
 
-      <LiveTeam key={shop} sync={syncTeam.bind(null, shop)} />
+      <div id="today-team" tabIndex={-1}>
+        <LiveTeam key={shop} sync={syncTeam.bind(null, shop)} />
+      </div>
 
       <div role="status">
         {status === "plan" &&
@@ -211,6 +219,7 @@ export default async function Workers({
         return (
           <section
             key={branch.id}
+            id={"team-" + branch.id} tabIndex={-1}
             className="
               dpBranch mb-5 rounded-2xl
               border border-[#E2E7F0]

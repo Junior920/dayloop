@@ -662,3 +662,81 @@
   #home.dl-owner .w34Stages button:hover { border-color:var(--dl-muted) }
   #home.dl-owner .dl-booking-owner-tabs a:not([aria-current]):hover { background:var(--dl-surface-soft) }
 }
+
+/* Owner workspace, V35–39 */
+#home.dl-owner #walk-in { margin-block:0 16px }
+#home.dl-owner .w39Skip, #home.dl-owner .w39Team a {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:9px 14px; border:1px solid var(--dl-border); border-radius:13px;
+  background:var(--dl-surface); color:var(--dl-text); overflow-wrap:anywhere;
+  font:700 .9rem/1.4 Manrope,system-ui,sans-serif;
+}
+#home.dl-owner .w39Skip { margin-bottom:10px }
+#home.dl-owner #walk-in details { margin:0; padding:0 }
+#home.dl-owner #walk-in details > summary { padding-block:12px; line-height:1.4 }
+#home.dl-owner #live-desk { scroll-margin-block:100px; min-width:0 }
+#home.dl-owner .w39Title { font:800 1.28rem/1.35 Manrope,system-ui,sans-serif; margin:0 0 12px }
+#home.dl-owner .dlDesk .doSearch { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px }
+#home.dl-owner .dlDesk .doSearch input { width:100%; min-width:0; font-size:1rem }
+#home.dl-owner .dlDesk .doSearch button { min-height:46px; padding-inline:12px }
+#home.dl-owner .dlDesk .w39Stages { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+#home.dl-owner .dlDesk .w39Stages button { justify-items:center; padding:10px 3px; font-size:.875rem }
+#home.dl-owner .w39Team { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px }
+#home.dl-owner :is(#today-team,.dpBranch[id]) { scroll-margin-block:95px; min-width:0 }
+#home.dl-owner #today-team select { min-width:0; min-height:46px; max-width:100%; font-size:1rem }
+#home.dl-owner #today-team :is(li,article,div):has(> select:only-of-type) { overflow-wrap:anywhere }
+#home.dl-owner .dwHours { container:weekly / inline-size }
+#home.dl-owner .dwHours .dwDay > div { gap:10px; grid-template-columns:minmax(0,1fr) }
+#home.dl-owner .dwHours .dwDay { padding-inline:9px }
+#home.dl-owner .dwHours .dwDay input[type=time] { padding-inline:2px; min-width:0; width:100%; font-size:1rem; font-family:system-ui,sans-serif }
+@container weekly (min-width:286px) {
+  #home.dl-owner .dwHours .dwDay > div { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container weekly (min-width:640px) {
+  #home.dl-owner .dwHours .dwDay > div { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+#home.dl-owner .dl-booking-owner-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+#home.dl-owner .dl-booking-owner-tabs > a { font-size:.9rem; line-height:1.4; padding:10px; min-height:50px }
+#home.dl-owner .dl-booking-owner-tabs > a > b { min-width:26px; text-align:center; font-variant-numeric:tabular-nums }
+@container booking (min-width:36rem) {
+  #home.dl-owner .dl-booking-owner-tabs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+#home.dl-owner :is(.w39Staff,.w39Breakdown) {
+  display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));
+  margin-block:12px 16px; min-width:0;
+}
+#home.dl-owner .w39Staff:empty { display:none }
+#home.dl-owner :is(.w39Staff > div,.w39Breakdown > section) {
+  padding:16px; min-width:0; border:1px solid var(--dl-border); border-radius:16px;
+  background:var(--dl-surface-soft); overflow-wrap:anywhere; align-content:start;
+}
+#home.dl-owner .w39Breakdown > section h3 { margin:0 0 6px; font-size:1.05rem }
+#home.dl-owner :is(.w39Staff p,.w39Totals) { color:var(--dl-muted); margin:0; font-size:.93rem }
+#home.dl-owner .w39Role { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:8px }
+#home.dl-owner .w39Role b {
+  font:750 .82rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-success);
+  background:var(--dl-surface); padding:5px 10px; border-radius:99px;
+}
+#home.dl-owner .w39Role b[data-pending=true] { color:var(--dl-warning) }
+#home.dl-owner .w39Staff summary { padding-block:12px; min-height:46px; font-weight:700; border-top:1px solid var(--dl-border) }
+#home.dl-owner .w39Staff [role=status]:empty { display:none }
+#home.dl-owner .dl-business-profile .w29Links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+#home.dl-owner .dl-business-profile .w29Links a.btn {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px; justify-content:space-between; width:100%;
+  padding:12px 14px; font:700 .91rem/1.4 Manrope,system-ui,sans-serif; text-align:left;
+}
+#home.dl-owner .dl-business-profile .w29Links a.btn strong { color:inherit; font-size:1.28rem; line-height:1.25 }
+#home.dl-owner :is(.w39Team a,.w39Skip,.w39Staff summary,.w39Stages button):focus-visible {
+  outline:3px solid var(--dl-text); outline-offset:2px; scroll-margin-block:100px;
+}
+@media(max-width:540px) {
+  #home.dl-owner .dpBranch:has(.dwHours[open]), #home.dl-owner .dpPeople .dlEditor[open] { padding-inline:9px }
+  #home.dl-owner .dwHours fieldset { padding-inline:0; margin-inline:0; min-width:0 }
+  #home.dl-owner .dlDesk .w39Stages { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #home.dl-owner .dlDesk .w39Stages button { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:10px }
+  #home.dl-owner .dl-booking-owner-tabs > a { font-size:.85rem; padding:8px }
+  #home.dl-owner .dl-business-profile .w29Links a.btn { flex-direction:column; align-items:start; padding:10px }
+}
+@media(hover:hover) {
+  #home.dl-owner :is(.w39Team a,.w39Skip,.w29Links a.btn):hover { border-color:var(--dl-muted) }
+}

@@ -137,7 +137,7 @@ export default async function Profile({
         {shop.description && <p className="w29About">{shop.description}</p>}
         {shop.phone && <p className="w29Phone">{shop.phone}</p>}
         {(!shop.phone || !shop.category || !shop.description) && (
-          <p className="w29Hint">Optional profile details to add · {[
+          <p className="w29Hint">Optional details missing · {[
             !shop.category && "Category", !shop.phone && "Phone", !shop.description && "Description",
           ].filter(Boolean).join(" · ")}</p>
         )}
@@ -147,14 +147,14 @@ export default async function Profile({
             href={"/dashboard?shop=" + shop.id + "&view=branches"}
             className="btn outline"
           >
-            Branches · {shop.branches.length}
+            <span>Branches</span><strong>{shop.branches.length}</strong>
           </a>
 
           <a
             href={"/dashboard?shop=" + shop.id + "&view=services"}
             className="btn solid"
           >
-            Active services · {items.filter((s) => s.active).length}
+            <span>Active services</span><strong>{items.filter((s) => s.active).length}</strong>
           </a>
         </div>
 

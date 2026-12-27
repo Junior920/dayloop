@@ -191,7 +191,7 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
                   <div style={{ width: queueShare + "%" }} />
                 </div>
               </div>
-            ) : <p>No completed visits for this period.</p>}
+            ) : <p>No completed visits yet. Choose a longer period to see peak hours and service breakdowns.</p>}
           </section>
           <dl data-dl-metrics="visits"
             className="
@@ -238,13 +238,14 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
 
           <Trends report={report} />
 
-          <PeakHours report={report} />
+          {total > 0 && <PeakHours report={report} />}
 
           {/* AVERAGE CUSTOMER WAITING TIME */}
 
-          <WaitTimes report={report} />
+          {(total > 0 || !!report.waits?.queue || !!report.waits?.bookings) && <WaitTimes report={report} />}
 
-          {/* POPULAR SERVICES */}
+          {total > 0 && <div className="w39Breakdown">
+          <section>
 
           <h3 className="mt-6 text-lg font-bold">Popular services</h3>
 
@@ -293,7 +294,8 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
             </ol>
           )}
 
-          {/* INDIVIDUAL WORKER PERFORMANCE */}
+          </section>
+          <section>
 
           <h3 className="mt-6 text-lg font-bold">Completed visits by worker</h3>
 
@@ -345,6 +347,8 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
             ))}
           </ul>
 
+          </section>
+          </div>}
           <p className="text-sm">
             Based on ticket and appointment dates. Service value does not
             confirm payment.
@@ -495,7 +499,7 @@ function PeakHours({ report }: { report: Report }) {
       <h3 className="text-lg font-bold">Peak business hours</h3>
 
       <p className="text-sm">
-        Service start times in Ghana
+        Service start times in GMT
         {" · "}
         {timed} of {total} completed visits
       </p>
