@@ -1,5 +1,6 @@
 "use client";
 
+import { matchesText } from "./WorkspaceTools";
 import AlertOptions from "./AlertOptions";
 import PushDevice from "./PushDevice";
 import NotificationTest from "./NotificationTest";
@@ -103,7 +104,13 @@ export default function Inbox({ initial, load }: Props) {
     setRemoval({ scope, id: item.id, title: item.title });
   }
 
+  const [query, setQuery] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const filtered = unreadOnly || !!query;
   const first = page?.items[0];
+  const visible = (page?.items.slice(0, 10) ?? []).filter(item =>
+    (!unreadOnly || item.unread) && matchesText([item.title, item.detail, item.stamp].join(" "), query)
+  );
   return (
     <div className="dnInbox">
       <div className="dnRow">
@@ -120,7 +127,18 @@ export default function Inbox({ initial, load }: Props) {
         <AlertOptions />
         <NotificationTest />
       </details>
-      {!!first && !trail.length && (
+      {(first || filtered) && (
+        <div className="w44Tools" role="search" aria-label="Notifications on this page">
+          <input type="search" value={query} placeholder="Search this page" aria-label="Search this page"
+            onChange={event => setQuery(event.target.value)} />
+          <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>Unread only</button>
+          {filtered && <button type="button" onClick={() => { setQuery(""); setUnreadOnly(false); }}>Reset</button>}
+        </div>
+      )}
+      {filtered && first && <p className="w44Hint" role="status">{visible.length
+        ? visible.length + (visible.length === 1 ? " match on this page" : " matches on this page")
+        : "No matches on this page. Reset filters or try another page."}</p>}
+      {!!first && !trail.length && !filtered && (
         <div className="dnRow">
           <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => ask("read", first)}>Clear read</button>
           <button type="button" className="dnBtn dnDanger" disabled={busy || failed} onClick={() => ask("all", first)}>Clear all</button>
@@ -135,13 +153,13 @@ export default function Inbox({ initial, load }: Props) {
         </div>
       )}
       <div className="dpMessages" aria-busy={busy}>
-        {page?.items.slice(0, 10).map(item => (
+        {visible.map(item => (
           <article key={item.id} data-unread={item.unread}>
             <div className="dnRow">
               <small>{item.stamp} GMT</small>
               {item.unread && <span className="dnNew">Unread</span>}
             </div>
-            <button type="button" className="d20read" aria-haspopup="dialog"
+            <button type="button" className="d20read" disabled={busy} aria-haspopup="dialog"
               onClick={() => {
                 setMessage(item);
                 if (item.unread && !pending.current) void refresh(trail, item.id);
@@ -173,7 +191,10 @@ export default function Inbox({ initial, load }: Props) {
       )}
       <dialog ref={reader} aria-labelledby="dvSubject" className="dvReader"
         onClose={() => setMessage(null)}>
-        <small>{message?.stamp} GMT</small>
+        <form method="dialog" className="w44ReaderTop">
+          <small>{message?.stamp} GMT</small>
+          <button type="submit" aria-label="Close message">×</button>
+        </form>
         <h2 id="dvSubject">{message?.title}</h2>
         <p>{message?.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</p>
         {failed && <p role="alert">Read status could not be synced. Refresh your inbox to retry.</p>}

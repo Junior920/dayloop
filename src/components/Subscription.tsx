@@ -1,4 +1,5 @@
 import "./owner-operations.css";
+import { PlanComparison } from "./WorkspaceTools";
 import { Check, CreditCard, Store, UsersRound } from "lucide-react";
 import TestAccess from "@/components/TestAccess";
 import TestRecovery from "@/components/TestRecovery";
@@ -233,12 +234,17 @@ export default async function Subscription({
         </p>
       )}
 
-      <h2>Compare plans</h2>
+      <nav aria-label="Subscription sections" className="w44Links">
+        <a href="#plan-options">Compare plans ↓</a>
+        <a href="#billing-records">Billing history ↓</a>
+      </nav>
+      <h2 id="plan-options">Compare plans</h2>
       {plans.error ? (
         <p role="alert">Couldn’t load plans. Refresh to retry.</p>
       ) : !plans.data.length ? (
         <p>Plans and free trials aren’t available yet.</p>
       ) : (
+        <PlanComparison>
         <ul className="dpPlans">
           {plans.data.map((p) => (
             <li key={p.code} data-selected={p.code === s.plan_code}>
@@ -249,13 +255,22 @@ export default async function Subscription({
               <div className="dpPrices">
                 {p.custom_quote ? <strong>Custom quote</strong> : (
                   <>
-                    {p.monthly_pesewas != null && <div><strong>{money(p.monthly_pesewas)}</strong> / month</div>}
-                    {p.annual_pesewas != null && <div><strong>{money(p.annual_pesewas)}</strong> / year</div>}
+                    <div className="w44Month">
+                      {p.monthly_pesewas == null ? "Monthly price unavailable" :
+                        <><strong>{money(p.monthly_pesewas)}</strong> / month</>}
+                    </div>
+                    <div className="w44Year">
+                      {p.annual_pesewas == null ? "Annual price unavailable" : (
+                        <>
+                          <div><strong>{money(p.annual_pesewas)}</strong> / year</div>
+                          <p>About {money(p.annual_pesewas / 12)} per month, billed yearly</p>
+                        </>
+                      )}
+                    </div>
                     {p.annual_pesewas != null && p.monthly_pesewas != null &&
                       p.annual_pesewas < 12 * p.monthly_pesewas && (
-                        <span>Save {money(12 * p.monthly_pesewas - p.annual_pesewas)} with annual billing</span>
+                        <span>Save {money(12 * p.monthly_pesewas - p.annual_pesewas)} a year with annual billing</span>
                       )}
-                    {p.monthly_pesewas == null && p.annual_pesewas == null && <span>Pricing unavailable</span>}
                   </>
                 )}
               </div>
@@ -310,8 +325,9 @@ export default async function Subscription({
             </li>
           ))}
         </ul>
+        </PlanComparison>
       )}
-      <div className="dpLedger">
+      <div className="dpLedger" id="billing-records">
       {process.env.NODE_ENV === "development" &&
         process.env.PAYSTACK_MODE === "test" && (
           <TestAccess key={shop} previewAction={preview.bind(null, shop)} />

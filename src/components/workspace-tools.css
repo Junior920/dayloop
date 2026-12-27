@@ -1,0 +1,110 @@
+/* Shared controls inherit Dayloop's active colour palette. */
+#home :is(.w44Compare,.w44Branch,.w44Finder,.w44Group,.w44Grid > div) {
+  min-width:0; overflow-wrap:anywhere;
+}
+#home :is(.w44Tools,.w44Switch,.w44Links,.w44ReaderTop) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0;
+}
+#home .w44Tools { margin-block:12px; align-items:stretch }
+#home .w44Tools :is(input,select,button),#home .w44Links a,#home .w44ReaderTop button {
+  box-sizing:border-box; border:1px solid var(--dl-border); background:var(--dl-surface);
+  color:var(--dl-text); min-height:46px; min-width:0; max-width:100%;
+  padding:10px 13px; border-radius:13px; font:650 .92rem/1.4 Manrope,system-ui,sans-serif;
+  letter-spacing:normal; overflow-wrap:anywhere;
+}
+#home .w44Tools input { flex:2 1 15rem; font-weight:500; font-size:1rem }
+#home .w44Tools select { flex:1 1 9rem; font-size:1rem }
+#home .w44Tools input::placeholder { color:var(--dl-muted); opacity:1 }
+#home .w44Links { margin-block:18px }
+#home .w44Links a { display:inline-flex; align-items:center; gap:8px; text-decoration:none }
+#home .w44Links b { border-radius:1rem; padding:2px 9px; background:var(--dl-surface-soft); color:var(--dl-text) }
+#home .w44Switch { background:var(--dl-surface-soft); border:1px solid var(--dl-border);
+  border-radius:16px; padding:5px; max-width:24rem; gap:4px; margin-block:14px 6px }
+#home .w44Switch button {
+  flex:1 1 6rem; background:transparent; color:var(--dl-text); padding:10px 14px;
+  min-height:44px; border-radius:12px; font:700 .94rem/1.4 Manrope,system-ui,sans-serif;
+}
+#home :is(.w44Switch,.w44Tools) button[aria-pressed=true] {
+  color:var(--dl-selection-text); background:var(--dl-selection); border-color:var(--dl-selection);
+}
+#home :is(.w44Tools,.w44Switch,.w44ReaderTop) button { cursor:pointer }
+#home .w44Hint { color:var(--dl-muted); font:500 .93rem/1.55 Manrope,system-ui,sans-serif; margin:8px 0 16px }
+#home :is(.w44Group,.w44Desk,#billing-records,#plan-options) { scroll-margin-block:100px }
+#home.dl-owner .dpBilling .w44Compare .dpPlans {
+  display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  align-items:stretch; margin-top:18px;
+}
+#home.dl-owner .dpBilling .w44Compare .dpPlans > li {
+  min-width:0; border-radius:21px; padding:clamp(16px,2vw,24px); align-content:start;
+  background:var(--dl-surface); color:var(--dl-text); border:1px solid var(--dl-border);
+}
+#home.dl-owner .dpBilling .w44Compare .dpPlans > li[data-selected=true] {
+  background:linear-gradient(150deg,var(--dl-surface),var(--dl-surface-soft));
+  border-color:var(--dl-selection); box-shadow:inset 0 0 0 1px var(--dl-selection);
+}
+#home.dl-owner .dpBilling .w44Compare .dpPlans > li[data-selected=true] h3 { text-decoration:none }
+#home .dpBilling .w44Compare .dpPlans .dpRow { flex-wrap:wrap; gap:8px }
+#home .dpBilling .w44Compare[data-annual=false] .dpPrices .w44Year,
+#home .dpBilling .w44Compare[data-annual=true] .dpPrices .w44Month { display:none }
+#home.dl-owner .dpBilling .w44Compare .dpPrices strong {
+  font-size:clamp(1.45rem,2.2vw,1.95rem); line-height:1.25; color:var(--dl-text); font-variant-numeric:tabular-nums;
+}
+#home.dl-owner .dpBilling .w44Compare .w44Year p { font-size:.88rem; color:var(--dl-muted); line-height:1.5; margin:6px 0 }
+#home.workday { min-height:100dvh; background:var(--dl-surface-soft); color:var(--dl-text) }
+#home.workday main.w44Branch { width:100%; max-width:72rem; padding:clamp(14px,3vw,32px); padding-bottom:calc(40px + env(safe-area-inset-bottom)) }
+#home.workday .w44Branch > nav:first-child { align-items:center; background:var(--dl-surface-soft); color:var(--dl-text) }
+#home.workday .w44Branch > nav :is(button,a) { min-height:44px; display:inline-flex; align-items:center; color:inherit }
+#home .w44Desk { display:grid; gap:16px; margin:24px 0; grid-template-columns:minmax(0,1fr) }
+#home.workday .w44Desk header {
+  display:block; height:auto; padding:20px; background:linear-gradient(115deg,#0f1b3d,#203962);
+  color:white; border-radius:20px;
+}
+#home.workday .w44Desk header h2 { font-size:clamp(1.4rem,3vw,2rem); color:white }
+#home.workday .w44Desk header p { color:#dce6fc; margin:0; line-height:1.7 }
+#home.workday .w44Desk header b {
+  display:inline-block; background:#ffffff20; color:white; padding:3px 10px;
+  margin:4px 0; font-size:.85rem; border-radius:1rem;
+}
+#home.workday .w44Desk header b[data-open=true] { color:#a1f4ca; background:#133e3b }
+#home .w44Desk > .w44Links { margin:0 }
+#home .w44Desk > .w44Links a { flex:1 1 10rem; justify-content:space-between }
+#home .w44Desk :is(button,summary,select) { min-height:44px; white-space:normal }
+#home .w44Desk summary { padding-block:10px; cursor:pointer }
+#home .w44Desk [role=status]:empty { display:none }
+#home .w44Grid {
+  display:grid; gap:14px; align-items:start; grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#home .w44Grid > [hidden] { display:none }
+#home .w44Grid > div:not([hidden]):only-child,
+#home .w44Grid:not(:has(> div:not([hidden]) ~ div:not([hidden]))) > div { grid-column:1/-1 }
+#home .w44Grid > .w44Staff { margin:0; display:grid; grid-template-columns:minmax(0,1fr) }
+#home .w44Grid > .w44Staff[hidden] { display:none }
+#home .w44Grid > .w44Staff > div,#home.workday .w44Item > article {
+  background:var(--dl-surface); color:var(--dl-text); padding:16px; border:1px solid var(--dl-border);
+  margin:0; border-radius:17px; display:grid; gap:10px; grid-template-columns:minmax(0,1fr);
+}
+#home.workday .w44Item > article > div:first-child strong {
+  background:var(--dl-selection); color:var(--dl-selection-text); font-variant-numeric:tabular-nums;
+}
+#home.workday .w44Item > article > p { color:var(--dl-muted); margin:0 }
+#home .w44Grid .w39Role { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px }
+#home .w44Grid .w39Role b { color:var(--dl-success); font-size:.86rem }
+#home .w44Grid .w39Role b[data-pending=true] { color:var(--dl-warning) }
+#home .w44Staff details summary { cursor:pointer; min-height:44px; padding-block:10px }
+#home .w44Staff details p { margin-block:8px 12px; color:var(--dl-muted) }
+#home .dnInbox .dpMessages article[data-unread=true] { border-inline-start:4px solid #ff3d8b }
+#home .dnInbox .dpMessages .d20read { min-width:0; overflow-wrap:anywhere }
+#home .dnInbox .dvReader { overflow:auto; color:var(--dl-text); background:var(--dl-surface); overflow-wrap:anywhere }
+#home .dvReader .w44ReaderTop { justify-content:space-between; color:var(--dl-muted) }
+#home .dvReader .w44ReaderTop button { min-width:46px; font-size:1.45rem; line-height:1 }
+#home :is(.w44Switch,.w44Links,.w44Tools,.w44Grid,.w44ReaderTop) :focus-visible { outline:3px solid var(--dl-text); outline-offset:3px }
+:is(.dayloop-dark,.dark) :is(.w44Desk,.w44Tools,.w44Compare,.w44Staff,.dvReader) { color-scheme:dark }
+@media(max-width:760px) {
+  #home .w44Grid { grid-template-columns:minmax(0,1fr) }
+  #home .w44Tools input { flex-basis:100% }
+  #home .w44Tools button { flex:auto }
+  #home .w44Links a { flex:1 1 9rem; justify-content:center }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #home .w44Switch button,#home .w44Tools button { transition:background-color .16s,color .16s }
+}

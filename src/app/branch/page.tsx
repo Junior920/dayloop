@@ -1,3 +1,4 @@
+import { CardFinder } from "@/components/WorkspaceTools";
 import ManagerTeam from "@/components/ManagerTeam";
 import TransferTicket, { type Move } from "@/components/TransferTicket";
 import DeskTicket from "@/components/DeskTicket";
@@ -86,7 +87,7 @@ function Panel({ desk }: { desk: Desk }) {
   const action = desk.open ? "close" : "open";
 
   return (
-    <section className="my-6 grid gap-4">
+    <section className="w44Desk" id={"desk-" + desk.id}>
       {/* BRANCH INFORMATION */}
 
       <header>
@@ -100,11 +101,15 @@ function Panel({ desk }: { desk: Desk }) {
 
         <p>
           {desk.day}
-          {" · Queue "}
-          {desk.open ? "open" : "closed"}
+          {" · GMT "}
+          <b data-open={desk.open}>{desk.open ? "Queue open" : "Queue closed"}</b>
         </p>
       </header>
 
+      <div className="w44Links">
+        <a href={"#queue-" + desk.id}>Live queue <b>{desk.items.filter(item => item.kind === "A").length}</b></a>
+        <a href={"#visits-" + desk.id}>Appointments <b>{desk.items.filter(item => item.kind === "B").length}</b></a>
+      </div>
       {/* MANAGER QUEUE CONTROLS */}
 
       {desk.manager && (
@@ -132,7 +137,7 @@ function Panel({ desk }: { desk: Desk }) {
         const list = desk.items.filter((item) => item.kind === kind);
 
         return (
-          <div key={kind}>
+          <div key={kind} id={(kind === "A" ? "queue-" : "visits-") + desk.id} className="w44Group">
             <h3>
               {kind === "A" ? "Live queue" : "Appointments"}
 
@@ -141,9 +146,14 @@ function Panel({ desk }: { desk: Desk }) {
               {")"}
             </h3>
 
-            {!list.length && <p>Nothing pending.</p>}
+            {!list.length && <p className="w44Hint">{kind === "A" ? "No active queue tickets." : "No pending appointments."}</p>}
 
-            {list.map((item) => (
+            <CardFinder label={(kind === "A" ? "Queue at " : "Appointments at ") + desk.place}
+              rows={list.map(item => ({
+                id: item.id,
+                text: [kind + String(item.num).padStart(3, "0"), item.person, item.worker, item.service].join(" "),
+                status: item.state,
+                card: (
               <article
                 key={item.id}
                 className="
@@ -185,7 +195,7 @@ function Panel({ desk }: { desk: Desk }) {
                 {/* CURRENT STATUS */}
 
                 <p className="capitalize">
-                  {item.slot} {item.state}
+                  {item.slot && <strong>{item.slot} · </strong>}{item.state.replace(/_/g, " ")}
                 </p>
 
                 {/* LIVE QUEUE TICKET MANAGEMENT */}
@@ -226,7 +236,8 @@ function Panel({ desk }: { desk: Desk }) {
                   </StaffForm>
                 )}
               </article>
-            ))}
+                ),
+              }))} />
           </div>
         );
       })}
@@ -249,7 +260,7 @@ export default async function BranchPage() {
 
   return (
     <div id="home" className="workday">
-      <main className="mx-auto max-w-2xl p-5">
+      <main className="mx-auto w44Branch">
         {/* NAVIGATION */}
 
         <nav>
@@ -261,7 +272,7 @@ export default async function BranchPage() {
         <h1>Branch desk</h1>
 
         <p>
-          Today in Ghana · Check-in opens 15 minutes before each appointment.
+          Times in GMT. Check-in opens 15 minutes before each appointment.
         </p>
 
         {/* ERROR HANDLING */}
@@ -275,7 +286,9 @@ export default async function BranchPage() {
           </p>
         )}
 
-        {/* ASSIGNED BRANCHES */}
+        {desks.length > 1 && <div className="w44Links">
+          {desks.map(desk => <a key={desk.id} href={"#desk-" + desk.id}>{desk.shop} · {desk.place}</a>)}
+        </div>}
 
         {desks.map((desk) => (
           <Panel key={desk.id} desk={desk} />

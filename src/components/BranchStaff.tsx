@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { client } from "@/lib/auth";
+import { CardFinder } from "./WorkspaceTools";
 import StaffForm from "./StaffForm";
 
 type Props = {
@@ -152,9 +153,13 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
           {entries.filter(item => !item.pending).length} active · {entries.filter(item => item.pending).length} pending
         </p>
       )}
-      <div className={shop ? "w39Staff" : "grid gap-4"}>
-
-      {entries.map((entry) => (
+      {shop && !entries.length && <p className="w44Hint">No staff roles or invitations yet.</p>}
+      <CardFinder staff label={shop ? "Branch staff" : "My branch roles"}
+        rows={entries.map(entry => ({
+          id: [entry.branch_id, entry.job, entry.id].join("-"),
+          status: entry.pending ? "invited" : "active",
+          text: [entry.shop, entry.branch, entry.email, entry.job === "manager" ? "Branch manager" : entry.job].join(" "),
+          card: (
         <div
           key={[entry.branch_id, entry.job, entry.id].join("-")}
           className="
@@ -185,6 +190,7 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
                     {entry.pending ? "Cancel invitation" : "Remove role"}
                   </summary>
 
+                  <p>{entry.pending ? "Cancel the invitation for " : "Remove this role for "}{entry.email} at {entry.branch}?</p>
                   <button
                     name="actionType"
                     value={entry.pending ? "cancel" : "remove"}
@@ -215,8 +221,8 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
             </StaffForm>
           )}
         </div>
-      ))}
-      </div>
+          ),
+        }))} />
     </section>
   );
 }
