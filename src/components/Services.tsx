@@ -1,4 +1,4 @@
-import { SettingsSave } from "./SettingsFields";
+import { SettingsSave, ServiceBrowser } from "./SettingsFields";
 import "./owner-operations.css";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/auth";
@@ -86,16 +86,13 @@ function Editor({
   return (
     <details data-op11-service={item ? (item.active ? "active" : "paused") : "new"} className="dlEditor" data-active={item?.active}>
       <summary className="flex flex-wrap items-center justify-between gap-2">
-        <span className="wrap-anywhere">{item?.name ?? "+ Add a service"}</span>
+        <span className="wrap-anywhere">{item?.name ?? "Add a service"}</span>
 
         {item && (
-          <span className="text-sm text-[#B9165D]">
-            GH₵
-            {(item.price_pesewas / 100).toFixed(2)}
-            {" · "}
-            {item.minutes} min
-            {" · "}
-            {item.active ? "Active" : "Paused"}
+          <span className="w29Facts">
+            <b>GH₵{(item.price_pesewas / 100).toFixed(2)}</b>
+            <span>{item.minutes} min</span>
+            <span className="w29State">{item.active ? "Active" : "Paused"}</span>
           </span>
         )}
       </summary>
@@ -172,7 +169,12 @@ export default function Services({
       id="services"
       className="mt-6 rounded-3xl border border-[#E2E7F0] bg-[#F8FAFC] p-6"
     >
-      <strong className="text-xl">Services &amp; pricing</strong>
+      <div className="w29Head">
+        <h2>Services &amp; pricing</h2>
+        <a href={"/dashboard?shop=" + shop + "&view=branches"}>Manage branches</a>
+      </div>
+      <p className="w29Hint">{branches.length ? "Set prices, duration and availability for each location." :
+        "Add a branch before creating your first service."}</p>
 
       <div role="status" className="text-[#B9165D]">
         {status === "saved" && "Service saved."}
@@ -185,7 +187,7 @@ export default function Services({
       </div>
 
       {branches.map((b) => (
-        <div key={b.id} className="mt-6">
+        <div key={b.id} className="w29Location" id={"services-" + b.id}>
           <div className="mb-3 font-bold wrap-anywhere">{b.name}</div>
 
           <p className="op11Counts">
@@ -196,13 +198,15 @@ export default function Services({
               </>
             ) : "Add the first service for this branch."}
           </p>
-          <div className="dpServices">
-          {b.services.map((s) => (
-            <Editor key={s.id} shop={shop} branch={b.id} item={s} />
-          ))}
-
-          <Editor shop={shop} branch={b.id} />
+          <div className="dpServices w29New">
+            <Editor shop={shop} branch={b.id} />
           </div>
+          {b.services.length > 0 && (
+            <ServiceBrowser branch={b.name} items={b.services.map(service => ({
+              id: service.id, name: service.name, active: service.active,
+              editor: <Editor key={service.id} shop={shop} branch={b.id} item={service} />,
+            }))} />
+          )}
         </div>
       ))}
     </section>

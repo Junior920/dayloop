@@ -177,7 +177,7 @@ export default function OwnerActivity({ shop, branches }: Props) {
 
       {/* ACTIVITY HISTORY */}
 
-      <ol>
+      <ol className="w34Activity">
         {rows?.map((row) => (
           <li
             key={row.id}
@@ -193,11 +193,8 @@ export default function OwnerActivity({ shop, branches }: Props) {
 
             <b>{describe(row)}</b>
 
-            <span>
-              {row.place}
-              {" · "}
-              {row.staff}
-            </span>
+            <span>{row.place}</span>
+            <span>{row.staff}</span>
           </li>
         ))}
       </ol>

@@ -324,13 +324,25 @@ status: typeof status === "string" ? status : "all",
       {view === "queue" && (
         <>
           {!restricted && (
-            <WalkIns
-              shop={active.id}
-              branches={active.branches}
-              issued={issued}
-            />
+            <>
+              <nav className="w34Jump" aria-label="Queue shortcuts">
+                <a href="#walk-in">Walk-in tickets</a>
+                <a href="#live-desk">Live queue <span aria-hidden="true">↓</span></a>
+              </nav>
+              <section id="walk-in" aria-label="Walk-in tickets" tabIndex={-1}>
+                <WalkIns
+                  shop={active.id}
+                  branches={active.branches}
+                  issued={issued}
+                />
+              </section>
+            </>
           )}
 
+          <div id="live-desk" className="w34Head" tabIndex={-1}>
+            <h2>Live queue</h2>
+            {!restricted && <a href="#walk-in">Add walk-in <span aria-hidden="true">↑</span></a>}
+          </div>
           <OwnerQueue
             key={active.id + (issued ?? "")}
             branches={active.branches.map(({ id, name }) => ({
@@ -380,7 +392,13 @@ status: typeof status === "string" ? status : "all",
             bg-[#F8FAFC] p-6
           "
         >
-          <strong className="text-xl">Branch directory</strong>
+          <div className="w29Head">
+            <h2>Branches ({active.branches.length})</h2>
+            <a href="#branch">Add a branch</a>
+          </div>
+          <p className="w29Hint">{active.branches.length
+            ? "Manage each location’s queue. Open queues close at midnight GMT."
+            : "Add a location to start offering services."}</p>
 
           <div className="dlBranchGrid">
           {active.branches.map((branch) => (
@@ -404,6 +422,11 @@ status: typeof status === "string" ? status : "all",
                 today={new Date().toISOString().slice(0, 10)}
                 saveAction={setQueue}
               />
+              <Link className="w29ServiceLink"
+                href={"/dashboard?shop=" + active.id + "&view=services#services-" + branch.id}>
+                <span>{branch.services.filter((service: { active: boolean }) => service.active).length} of {branch.services.length} {branch.services.length === 1 ? "service active" : "services active"}</span>
+                <strong>Services →</strong>
+              </Link>
             </div>
           ))}
           </div>
@@ -416,7 +439,7 @@ status: typeof status === "string" ? status : "all",
           >
             <input type="hidden" name="shop" value={active.id} />
 
-            <label htmlFor="branch">New branch name</label>
+            <label htmlFor="branch">Branch name or location</label>
 
             <div
               className="

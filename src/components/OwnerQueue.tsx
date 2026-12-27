@@ -189,19 +189,22 @@ export default function OwnerQueue({
   // FILTER BY BRANCH
 
   const branchRows = rows.filter(ticket => !branch || ticket.branch_id === branch);
-  const term = query.trim().toLowerCase();
-  const list = branchRows.filter(ticket =>
-    (!stage || ticket.status === stage) &&
-    (!term || [
+  const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const words = normalize(query.trim()).split(/\s+/);
+  const locations = new Map(branches.map(b => [b.id, b.name] as const));
+  const matches = branchRows.filter(ticket => {
+    const text = normalize([
       "A" + String(ticket.ticket_no).padStart(3, "0"),
-      ticket.customer_name, ticket.service_name, ticket.worker_name,
-    ].some(value => String(value ?? "").toLowerCase().includes(term)))
-  );
+      ticket.customer_name, ticket.service_name, ticket.worker_name, locations.get(ticket.branch_id),
+    ].join(" "));
+    return words.every(word => text.includes(word));
+  });
+  const list = matches.filter(ticket => !stage || ticket.status === stage);
 
   // QUEUE STATISTICS
 
   const count = (state: string) =>
-    branchRows.filter((ticket) => ticket.status === state).length;
+    matches.filter((ticket) => ticket.status === state).length;
 
   return (
     <section data-op11-live="live"
@@ -257,8 +260,8 @@ export default function OwnerQueue({
         Checks every 30 seconds while visible
       </p>
       <div className="doSearch">
-        <input type="search" aria-label="Find a ticket by number, customer, service or worker"
-          placeholder="Ticket, customer, service or worker"
+        <input type="search" aria-label="Find a ticket by number, customer, branch, service or worker"
+          placeholder="Search tickets, people or locations"
           value={query} onChange={event => setQuery(event.target.value)} />
         <select aria-label="Ticket status" value={stage} onChange={event => setStage(event.target.value)}>
           <option value="">All statuses</option>
@@ -270,7 +273,7 @@ export default function OwnerQueue({
           onClick={() => { setQuery(""); setStage(""); setBranch(""); }}>Reset</button>
       </div>
       {!note && <p className="doResult" role="status">
-        Showing {list.length} of {branchRows.length} tickets · {branch ? "Selected branch" : "All branches"}
+        {list.length} of {branchRows.length} {branchRows.length === 1 ? "ticket" : "tickets"} · {branch ? locations.get(branch) : "All branches"}
       </p>}
 
       {/* ACTION FEEDBACK */}
@@ -294,14 +297,15 @@ export default function OwnerQueue({
         <>
           {/* QUEUE SUMMARY */}
 
-          <dl className="dlDeskStats">
-            {(["waiting", "called", "serving"] as const).map((state) => (
-              <div key={state}>
-                <dt>{state[0].toUpperCase() + state.slice(1)}</dt>
-                <dd>{count(state)}</dd>
-              </div>
+          <div className="w34Stages" role="group" aria-label="Filter matching tickets by status">
+            {(["waiting", "called", "serving"] as const).map(state => (
+              <button type="button" key={state} aria-pressed={stage === state}
+                onClick={() => setStage(stage === state ? "" : state)}>
+                <span>{state === "serving" ? "Serving" : state === "called" ? "Called" : "Waiting"}</span>
+                <strong>{count(state)}</strong>
+              </button>
             ))}
-          </dl>
+          </div>
 
           {/* EMPTY QUEUE */}
 
@@ -389,7 +393,7 @@ export default function OwnerQueue({
                     className="btn accent"
                     onClick={() => change(ticket, "called")}
                   >
-                    Call next
+                    Call A{String(ticket.ticket_no).padStart(3, "0")}
                   </button>
                 )}
 
@@ -440,7 +444,7 @@ export default function OwnerQueue({
                 "
                 onClick={() => change(ticket, "cancelled")}
               >
-                Cancel ticket
+                Cancel A{String(ticket.ticket_no).padStart(3, "0")}
               </button>
             </article>
           ))}

@@ -509,45 +509,28 @@ export default function OwnerPanel({
                   </Link>
                 </div>
 
-                <table className="w-full table-fixed text-left text-sm">
-                  <thead className="text-[var(--muted)]">
-                    <tr>
-                      <th className="w-2/5 pb-3">Branch</th>
-
-                      <th className="pb-3 text-center">Active services</th>
-
-                      <th className="pb-3 text-right">From</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {shop.branches.map((branch) => {
-                      const prices = branch.services
-                        .filter((service) => service.active)
-                        .map((service) => service.price_pesewas);
-
+                {shop.branches.length === 0 ? (
+                  <p className="w29Hint">Add your first branch to start setting up services.</p>
+                ) : (
+                  <ul className="w29Branches">
+                    {shop.branches.map(branch => {
+                      const prices = branch.services.filter(service => service.active)
+                        .map(service => service.price_pesewas);
                       return (
-                        <tr
-                          key={branch.id}
-                          className="
-                            border-t
-                            border-stone-400/30
-                          "
-                        >
-                          <td className="py-4 wrap-anywhere">{branch.name}</td>
-
-                          <td className="text-center">{prices.length}</td>
-
-                          <td className="text-right wrap-anywhere">
-                            {prices.length
-                              ? "GH₵" + (Math.min(...prices) / 100).toFixed(2)
-                              : "—"}
-                          </td>
-                        </tr>
+                        <li key={branch.id}>
+                          <Link href={url("services") + "#services-" + branch.id}>
+                            <strong>{branch.name}</strong>
+                            <span>{prices.length === 0 ? "Add or activate a service" :
+                              prices.length + (prices.length === 1 ? " active service" : " active services")}</span>
+                            <b>{prices.length ? "From GH₵" + (Math.min(...prices) / 100).toFixed(2) : "Set up services"}
+                              <ArrowUpRight size={17} aria-hidden="true" />
+                            </b>
+                          </Link>
+                        </li>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </ul>
+                )}
               </div>
             </>
           )}

@@ -1,3 +1,4 @@
+import { SettingsSave } from "./SettingsFields";
 import TeamJump from "./TeamJump";
 import WorkerCapacity, { type Capacity } from "./WorkerCapacity";
 import WorkerInvite from "./WorkerInvite";
@@ -252,6 +253,9 @@ export default async function Workers({
                       <span className="v21Role">
                         <span>{worker.job_title || "Team member"}</span>
                         <b>{worker.active ? "Active" : "Paused"}</b>
+                        <span className="w34Assignments">{worker.worker_services.length === 0
+                          ? "No services assigned"
+                          : worker.worker_services.length + (worker.worker_services.length === 1 ? " service" : " services")}</span>
                       </span>
                     </>
                   ) : <strong>Add worker</strong>}
@@ -312,7 +316,7 @@ export default async function Workers({
 
                   <WorkerCapacity initial={worker} />
 
-                  <button className="btn accent">Save worker</button>
+                  <SettingsSave label="Save worker" />
                 </form>
 
                 {/* EMPLOYEE ACCOUNT INVITATION */}

@@ -94,6 +94,9 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
     }
   }
 
+  const total = report ? report.queue + report.bookings : 0;
+  const queueShare = report && total ? Math.round(report.queue / total * 100) : 0;
+
   return (
     <section data-dl-report="visits"
       className="
@@ -102,7 +105,8 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
         p-5
       "
     >
-      <h2 className="text-xl font-bold">Visit summary</h2>
+      <h2 className="text-xl font-bold">Visit performance</h2>
+      <p className="w29Hint">Compare visits across branches or review one location.</p>
 
       {/* REPORT FILTERS */}
 
@@ -172,6 +176,23 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
             {branchName} · {report.period} · GMT
           </p>
 
+          <section className="w29Mix" aria-label="Completed visits">
+            <div>
+              <span>Completed visits</span>
+              <strong>{total.toLocaleString("en-GB")}</strong>
+            </div>
+            {total > 0 ? (
+              <div>
+                <div className="w29Legend">
+                  <span>Queue · {queueShare}%</span>
+                  <span>Appointments · {100 - queueShare}%</span>
+                </div>
+                <div className="w29Bar" aria-hidden="true">
+                  <div style={{ width: queueShare + "%" }} />
+                </div>
+              </div>
+            ) : <p>No completed visits for this period.</p>}
+          </section>
           <dl data-dl-metrics="visits"
             className="
               my-4 divide-y
@@ -179,11 +200,9 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
             "
           >
             {Object.entries({
-              "Completed visits": report.queue + report.bookings,
+              "Completed queue visits": report.queue,
 
-              "Queue tickets completed": report.queue,
-
-              "Appointments completed": report.bookings,
+              "Completed appointments": report.bookings,
 
               Cancelled: report.cancelled,
 

@@ -5,6 +5,13 @@ import "./owner-operations.css";
 
 type Member = { id: string; name: string; title: string; active: boolean };
 
+function matchesWorker(person: Member, query: string, filter: string) {
+  if (filter !== "all" && person.active !== (filter === "active")) return false;
+  const normalized = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const text = normalized(person.name + " " + person.title);
+  return normalized(query).split(/\s+/).every(word => text.includes(word));
+}
+
 export default function TeamJump({ branch, branchId, members }: {
   branch: string;
   branchId: string;
@@ -18,8 +25,7 @@ export default function TeamJump({ branch, branchId, members }: {
     // Keep editors mounted so filtering preserves unfinished changes.
     const panels = members.map(person => {
       const panel = document.getElementById("do-person-" + branchId + "-" + person.id);
-      const text = (person.name + " " + person.title).toLowerCase();
-      const show = text.includes(query) && (filter === "all" || person.active === (filter === "active"));
+      const show = matchesWorker(person, query, filter);
       if (panel) panel.hidden = !show;
       return panel;
     });
@@ -29,10 +35,7 @@ export default function TeamJump({ branch, branchId, members }: {
   }, [members, branchId, filter, query]);
 
   if (!members.length) return null;
-  const count = members.filter(person =>
-    (person.name + " " + person.title).toLowerCase().includes(query) &&
-    (filter === "all" || person.active === (filter === "active"))
-  ).length;
+  const count = members.filter(person => matchesWorker(person, query, filter)).length;
   return (
     <div className="v21Tools">
       <input type="search" aria-label={"Search workers at " + branch}
@@ -47,7 +50,7 @@ export default function TeamJump({ branch, branchId, members }: {
       {(query || filter !== "all") && (
         <div className="v21Count">
           <span role="status">{count ? count + (count === 1 ? " worker" : " workers") : "No matching workers"}</span>
-          <button type="button" onClick={() => { setTerm(""); setFilter("all"); }}>Reset</button>
+          <button type="button" onClick={() => { setTerm(""); setFilter("all"); }}>Clear filters</button>
         </div>
       )}
     </div>

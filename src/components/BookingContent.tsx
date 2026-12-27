@@ -314,15 +314,15 @@ export default async function BookingContent({
     return "/dashboard?" + params.toString();
   };
 
+  const ownerRows = owner ? [...active, ...past] : [];
+  function byStatus(status: string) {
+    if (status === "all") return ownerRows;
+    if (status === "upcoming") return active;
+    if (status === "pending") return past.filter(v => v.status === "confirmed");
+    return ownerRows.filter(v => v.status === status);
+  }
   const visibleRows = owner
-    ? [...active, ...past].filter((v) => {
-        if (selectedStatus === "all") return true;
-        if (selectedStatus === "upcoming") return activeIds.has(v.id);
-        if (selectedStatus === "pending") {
-          return v.status === "confirmed" && !activeIds.has(v.id);
-        }
-        return v.status === selectedStatus;
-      })
+    ? byStatus(selectedStatus ?? "all")
     : history === "past" ? past : active;
 
   const moving =
@@ -636,7 +636,7 @@ export default async function BookingContent({
                 Apply filters
               </button>
 
-              {(search || selectedBranch) && (
+              {(search || selectedBranch || selectedStatus !== "all") && (
                 <a
                   href={"/dashboard?shop=" + ownerShop + "&view=bookings"}
                   className="dl-booking-clear"
@@ -756,7 +756,7 @@ export default async function BookingContent({
                   selectedStatus === option.value ? "page" : undefined
                 }
               >
-                {option.label}
+                <span>{option.label}</span> <b>{byStatus(option.value).length}</b>
               </Link>
             ))}
           </nav>

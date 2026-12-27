@@ -134,11 +134,15 @@ export default async function Profile({
           {shop.name}
         </h1>
 
-        <p>{shop.description}</p>
+        {shop.description && <p className="w29About">{shop.description}</p>}
+        {shop.phone && <p className="w29Phone">{shop.phone}</p>}
+        {(!shop.phone || !shop.category || !shop.description) && (
+          <p className="w29Hint">Optional profile details to add · {[
+            !shop.category && "Category", !shop.phone && "Phone", !shop.description && "Description",
+          ].filter(Boolean).join(" · ")}</p>
+        )}
 
-        <p>{shop.phone}</p>
-
-        <div className="my-5 flex flex-wrap gap-3">
+        <div className="w29Links">
           <a
             href={"/dashboard?shop=" + shop.id + "&view=branches"}
             className="btn outline"
@@ -162,7 +166,7 @@ export default async function Profile({
               : ""}
         </div>
 
-        <details open={status === "failed"}>
+        <details className="w29Fold" open={status === "failed"}>
           <summary>Edit business profile</summary>
 
           <form action={save.bind(null, shop.id)} className="dlShopFields grid gap-4 my-5">
@@ -200,14 +204,17 @@ export default async function Profile({
             </label>
 
             <label>
-              About
+              Business description
               <ProfileDescription initial={shop.description ?? ""} />
             </label>
 
             <SettingsSave label="Save profile" />
           </form>
 
-          <p>Photos save immediately. Choose a square logo and a wide cover.</p>
+        </details>
+        <details className="w29Fold">
+          <summary>Logo and cover photo</summary>
+          <p className="w29Hint">Use a square logo and a wide cover. Each photo saves when you upload it.</p>
 
           <div className="dlShopPictures grid gap-4 mt-3 lg:grid-cols-2">
             <ShopPhoto
