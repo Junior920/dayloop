@@ -1,6 +1,7 @@
 "use client";
 
 import "./owner-operations.css";
+import { VisitPass } from "./VisitPass";
 import { advanceTicket } from "@/app/queue/actions";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -320,39 +321,11 @@ export default function OwnerQueue({
                 py-5 wrap-anywhere
               "
             >
-              {/* TICKET NUMBER AND STATUS */}
-
-              <div
-                className="
-                  flex flex-wrap
-                  items-center gap-3
-                "
-              >
-                <b
-                  className="
-                    rounded-xl
-                    bg-[#B9165D]
-                    px-3 py-2
-                    text-xl text-white
-                  "
-                >
-                  A{String(ticket.ticket_no).padStart(3, "0")}
-                </b>
-
-                <b>
-                  {
-                    branches.find((branch) => branch.id === ticket.branch_id)
-                      ?.name
-                  }
-                </b>
-
+              <div className="vpDeskTop">
+                <span>{locations.get(ticket.branch_id)}</span>
                 <span className="capitalize">{ticket.status}</span>
               </div>
-
-              {/* CUSTOMER INFORMATION */}
-
-              <b>{ticket.customer_name}</b>
-
+              <VisitPass code={"A" + String(ticket.ticket_no).padStart(3, "0")} name={ticket.customer_name} />
               <div>
                 {ticket.service_name}
                 {" · "}
@@ -365,7 +338,7 @@ export default function OwnerQueue({
                 {" · "}
                 {ticket.minutes} min
                 {" · Joined "}
-                {clock.format(new Date(ticket.created_at))}
+                {clock.format(new Date(ticket.created_at))} GMT
               </div>
 
               <a

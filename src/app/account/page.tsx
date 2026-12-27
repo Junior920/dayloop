@@ -7,6 +7,7 @@ import BranchStaff from "@/components/BranchStaff";
 import Workday from "@/components/Workday";
 import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
+import "@/components/visit-pass.css";
 import Credentials from "@/components/Credentials";
 import SignOut from "@/components/SignOut";
 import CustomerHeader from "@/components/CustomerHeader";
@@ -293,21 +294,22 @@ export default async function Account({
           {view === "tickets" && (
             <>
               <div className="dla-page-heading">
+                <Link href="/account" className="dla-hub-back">Back to home</Link>
                 <h1>Claim a ticket</h1>
-                <p>Add a walk-in ticket to your account.</p>
+                <p>Link a walk-in ticket to your account to follow your turn.</p>
               </div>
 
-              <section className="dla-panel">
-                <h2>Live queue</h2>
-                <p>Check your active tickets and queue progress.</p>
-                <Link href="/queue" className="dla-primary">
-                  View live queue <ArrowRight size={18} />
-                </Link>
-                <Link className="dla-hub-back" href="/queue?view=history" prefetch={false}>
-                  View past tickets <ArrowRight size={18} />
-                </Link>
+              <section className="dla-panel vpClaim">
                 <ClaimWalkIn error={params.error} />
               </section>
+              <nav className="vpShortcuts vpTicketLinks" aria-label="Your queue tickets">
+                <Link href="/queue">
+                  <Ticket size={19} aria-hidden /> Active tickets <ArrowRight size={17} aria-hidden />
+                </Link>
+                <Link href="/queue?view=history" prefetch={false}>
+                  Past tickets <ArrowRight size={17} aria-hidden />
+                </Link>
+              </nav>
             </>
           )}
 

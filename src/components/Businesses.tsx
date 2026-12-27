@@ -1,3 +1,4 @@
+import "./visit-pass.css";
 import { Store, MapPin, ArrowUpRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/auth";
@@ -47,8 +48,8 @@ export default async function Businesses({ status }: { status?: string }) {
   }
 
   return (
-    <div>
-      <h3>My businesses</h3>
+    <div className="vpWorkspace">
+      <h3>My businesses ({data.length})</h3>
 
       <div className="dla-business-list">
         {data.map((shop) => (
@@ -68,7 +69,7 @@ export default async function Businesses({ status }: { status?: string }) {
 
             <p className="dla-business-location">
               <MapPin size={16} />
-              {shop.branches.map((b) => b.name).join(", ")}
+              {shop.branches.map((b) => b.name).join(" · ") || "No branches yet"}
             </p>
 
             <a
@@ -78,11 +79,15 @@ export default async function Businesses({ status }: { status?: string }) {
               Open dashboard
               <ArrowUpRight size={18} />
             </a>
+            <div className="vpShortcuts">
+              <a href={"/dashboard?shop=" + encodeURIComponent(shop.id) + "&view=bookings"}>Bookings</a>
+              <a href={"/dashboard?shop=" + encodeURIComponent(shop.id) + "&view=queue"}>Live queue</a>
+            </div>
           </article>
         ))}
 
         {!data.length && (
-          <p>You haven&apos;t registered a business yet.</p>
+          <p>Register your business and first branch to start setting up services.</p>
         )}
       </div>
 
@@ -98,7 +103,7 @@ export default async function Businesses({ status }: { status?: string }) {
         <p role="alert">Check both names and try again.</p>
       )}
 
-      <details open={!data.length || status === "failed"}>
+      <details open={!data.length || status === "failed" || status === "duplicate"}>
         <summary>Register a business</summary>
 
         <form action={register}>
@@ -106,7 +111,7 @@ export default async function Businesses({ status }: { status?: string }) {
             Business name
             <input
               name="shop"
-              placeholder="Sunday Barbers"
+              autoComplete="organization" placeholder="Your business name"
               required
               minLength={2}
               maxLength={80}

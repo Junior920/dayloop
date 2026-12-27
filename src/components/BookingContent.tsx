@@ -1,4 +1,6 @@
 import HistoryGrid from "./HistoryGrid";
+import { VisitPass, VisitSchedule, visitClock, visitDate, visitRange } from "./VisitPass";
+import CancelVisit from "./CancelVisit";
 import ConfirmAppointment from "./ConfirmAppointment";
 import {
   Store,
@@ -7,7 +9,6 @@ import {
   UserRound,
   Timer,
   Info,
-  Ticket,
 } from "lucide-react";
 import { formatPhone } from "@/lib/formatPhone";
 import CustomerRecordCard from "@/components/CustomerRecordCard";
@@ -127,11 +128,6 @@ async function action(ownerShop: string | null, form: FormData) {
   redirect(data ? "/bookings?ref=" + data : "/bookings?msg=unavailable");
 }
 
-const date = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Africa/Accra",
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 const money = (p: number) => "GH₵" + (p / 100).toFixed(2);
 
 export default async function BookingContent({
@@ -429,19 +425,7 @@ export default async function BookingContent({
             Time
           </dt>
           <dd>
-            {new Date(start).toLocaleTimeString("en-GB", {
-              hour: "numeric",
-              minute: "2-digit",
-              hour12: true,
-              timeZone: "Africa/Accra",
-            })}
-            {" - "}
-            {new Date(end).toLocaleTimeString("en-GB", {
-              hour: "numeric",
-              minute: "2-digit",
-              hour12: true,
-              timeZone: "Africa/Accra",
-            })}
+            {visitRange(start, end)}
           </dd>
         </div>
 
@@ -460,7 +444,7 @@ export default async function BookingContent({
       </div>
 
       <p className="drMuted">
-        All times are shown in GMT.
+        Check the date and time before you confirm.
       </p>
     </div>
 
@@ -544,22 +528,10 @@ export default async function BookingContent({
         Your visit is booked. You can manage it from My bookings.
       </p>
 
-      <div className="drSuccessTicket">
-        <div>
-          <Ticket size={21} aria-hidden />
-          <span>Appointment ticket</span>
-        </div>
-
-        <strong>
-          B{String(confirmedVisit.ticket_no).padStart(3, "0")}
-        </strong>
-      </div>
-
-      <div className="drSuccessDate">
-        <CalendarDays size={18} aria-hidden />
-        {date.format(new Date(confirmedVisit.starts_at))}
-        {" GMT"}
-      </div>
+      <VisitPass code={"B" + String(confirmedVisit.ticket_no).padStart(3, "0")}
+        name={confirmedVisit.customer_name} appointment />
+      <VisitSchedule date={visitDate(confirmedVisit.starts_at)}
+        time={visitRange(confirmedVisit.starts_at, confirmedVisit.ends_at)} />
 
       <a
         href={"#visit-" + confirmedVisit.id}
@@ -800,11 +772,14 @@ export default async function BookingContent({
 
   function renderRecords() {
     const cards = visibleRows.map((v) => {
+          const code = "B" + String(v.ticket_no).padStart(3, "0");
+          const dayLabel = visitDate(v.starts_at);
+          const slotLabel = visitRange(v.starts_at, v.ends_at);
           const mins = Math.ceil((Date.parse(v.starts_at) - now) / 60000);
 
           const live = v.status === "confirmed" && Date.parse(v.ends_at) > now;
 
-          let label = v.status.replace(/_/g, " ");
+          let label = v.status === "no_show" ? "No-show" : v.status.replace(/_/g, " ");
 
           if (live && v.id === p.ref) {
             label = "Appointment confirmed";
@@ -833,7 +808,6 @@ export default async function BookingContent({
             expiredUnattended;
 
           if (!owner && removable) {
-            const appointmentDate = new Date(v.starts_at);
 
             return (
               <CustomerRecordCard
@@ -845,19 +819,9 @@ export default async function BookingContent({
                 summary={v.summary}
                 customerName={v.customer_name}
                 customerPhone={v.customer_phone}
-                date={appointmentDate.toLocaleDateString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                  timeZone: "Africa/Accra",
-                })}
-                time={appointmentDate.toLocaleTimeString("en-GB", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  hour12: true,
-                  timeZone: "Africa/Accra",
-                })}
-                ticket={"B" + String(v.ticket_no).padStart(3, "0")}
+                date={dayLabel}
+                time={slotLabel}
+                ticket={code}
                 price={money(v.price_pesewas)}
                 action={removeAppointment}
               />
@@ -871,7 +835,7 @@ export default async function BookingContent({
               
 
               
-<section className="dtAppointment">
+<section className="dtAppointment vpAppointment">
       <div className="dtTop">
         <strong
           className="dl-booking-status capitalize"
@@ -882,111 +846,27 @@ export default async function BookingContent({
           {label}
         </strong>
 
-        {live && mins > 0 && (
+        {live && mins > 0 && !v.checked_in_at && !v.serving_at && (
           <span className="dtCountdown">
             <Clock3 size={15} aria-hidden />
-            Starts in{" "}
             {mins >= 1440
-              ? Math.floor(mins / 1440) + "d " +
-                Math.floor((mins % 1440) / 60) + "h"
-              : mins >= 60
-                ? Math.floor(mins / 60) + "h " +
-                  (mins % 60) + "m"
-                : mins + "m"}
+              ? "In " + Math.floor(mins / 1440) + (Math.floor(mins / 1440) === 1 ? " day" : " days") +
+                (Math.floor(mins % 1440 / 60) ? " " + Math.floor(mins % 1440 / 60) + " hr" : "")
+              : mins >= 60 ? "In " + Math.floor(mins / 60) + " hr" + (mins % 60 ? " " + mins % 60 + " min" : "")
+              : "In " + mins + " min"}
           </span>
         )}
       </div>
-
-      <div className={owner ? "dtBusiness" : "dtBusiness v25Business"}>
-        {!owner && (
-          <time dateTime={v.starts_at} className="v25Date" aria-hidden="true">
-            <span>{new Date(v.starts_at).toLocaleDateString("en-GB", {month:"short",timeZone:"Africa/Accra"})}</span>
-            <b>{new Date(v.starts_at).toLocaleDateString("en-GB", {day:"numeric",timeZone:"Africa/Accra"})}</b>
-          </time>
-        )}
-        <CustomerRecordDetails summary={v.summary} />
-      </div>
-
-      <dl className="dtInfo">
-        <div>
-          <dt>
-            <CalendarDays size={18} aria-hidden />
-            Date
-          </dt>
-
-          <dd>
-            {new Date(v.starts_at).toLocaleDateString("en-GB", {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-              timeZone: "Africa/Accra",
-            })}
-          </dd>
+      <VisitPass code={code} name={v.customer_name} appointment />
+      <VisitSchedule date={dayLabel} time={slotLabel} />
+      <CustomerRecordDetails summary={v.summary} />
+      {v.customer_name && v.customer_phone && (
+        <div className="vpLine">
+          <span>Contact</span>
+          <a href={"tel:" + v.customer_phone}>{formatPhone(v.customer_phone)}</a>
         </div>
-
-        <div>
-          <dt>
-            <Clock3 size={18} aria-hidden />
-            Time
-          </dt>
-
-          <dd>
-            {new Date(v.starts_at).toLocaleTimeString("en-GB", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-              timeZone: "Africa/Accra",
-            })}
-            {" - "}
-            {new Date(v.ends_at).toLocaleTimeString("en-GB", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-              timeZone: "Africa/Accra",
-            })}
-            {" GMT"}
-          </dd>
-        </div>
-
-        {v.customer_name && (
-          <div>
-            <dt>
-              <UserRound size={18} aria-hidden />
-              Booked for
-            </dt>
-
-            <dd>
-              {v.customer_name}
-
-              {v.customer_phone && (
-                <a
-                  className="dtPhone"
-                  href={"tel:" + v.customer_phone}
-                >
-                  {formatPhone(v.customer_phone)}
-                </a>
-              )}
-            </dd>
-          </div>
-        )}
-
-        <div className="dtPrice">
-          <dt>Service price</dt>
-          <dd>{money(v.price_pesewas)}</dd>
-        </div>
-      </dl>
-
-      <div className="dtTicket">
-        <div>
-          <Ticket size={21} aria-hidden />
-          <span>Appointment ticket</span>
-        </div>
-
-        <strong>
-          B{String(v.ticket_no).padStart(3, "0")}
-        </strong>
-      </div>
+      )}
+      <div className="vpLine vpPrice"><span>Service price</span><strong>{money(v.price_pesewas)}</strong></div>
       {owner && !v.customer_name && <p>Contact details unavailable</p>}
 
 {v.status === "confirmed" && (
@@ -999,7 +879,7 @@ export default async function BookingContent({
 
                     {live && !v.checked_in_at && mins > 15 && (
                       <p className="text-sm">
-                        Check-in opens 15 minutes before the appointment.
+                        Check-in opens at {visitClock(Date.parse(v.starts_at) - 15 * 60000)} GMT, 15 minutes before the visit.
                       </p>
                     )}
 
@@ -1044,7 +924,7 @@ export default async function BookingContent({
                       id="move"
                       className="grid min-w-0 gap-4 border-t border-stone-400/40 pt-4"
                     >
-                      <strong>Reschedule with the same worker</strong>
+                      <strong>Choose a new time with the same worker</strong>
                       <p>
                         Your price stays the same. Your current time is held
                         until the change is confirmed.
@@ -1105,7 +985,7 @@ export default async function BookingContent({
                                   key={slot.starts_at}
                                   value={slot.starts_at}
                                 >
-                                  {date.format(new Date(slot.starts_at))}
+                                  {visitDate(slot.starts_at)} · {visitClock(slot.starts_at)} GMT
                                 </option>
                               ))}
                             </select>
@@ -1124,7 +1004,7 @@ export default async function BookingContent({
                       className="btn outline"
                       href={"/bookings?move=" + v.id + "#move"}
                     >
-                      Reschedule
+                      Reschedule appointment
                     </a>
                   ))}
                 {owner &&
@@ -1168,26 +1048,9 @@ export default async function BookingContent({
                 {!v.checked_in_at &&
                   v.status === "confirmed" &&
                   Date.parse(v.starts_at) > now && (
-                    <details>
-                      <summary>Cancel appointment</summary>
-                      <form action={submit}>
-                        {owner && (
-                          <input name="owner" type="hidden" value="1" />
-                        )}
-                        <input
-                          type="hidden"
-                          name="expected"
-                          value={v.starts_at}
-                        />
-                        <button
-                          className="btn outline"
-                          name="cancel"
-                          value={v.id}
-                        >
-                          Yes, cancel this visit
-                        </button>
-                      </form>
-                    </details>
+                    <CancelVisit id={v.id} code={code} name={v.customer_name}
+                      expected={v.starts_at} when={dayLabel + " · " + slotLabel}
+                      owner={owner} submitAction={submit} />
                   )}
               </section>
             </div>

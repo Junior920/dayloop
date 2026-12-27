@@ -1,13 +1,13 @@
 import HistoryGrid from "@/components/HistoryGrid";
 import LeaveQueue, { ConfirmTickets } from "@/components/LeaveQueue";
 import "./queue-v1.css";
+import { VisitPass } from "@/components/VisitPass";
 import {
   Ticket as TicketIcon,
   UsersRound,
   Clock3,
   BellRing,
   CircleCheck,
-  UserRound,
   Radio,
   Timer,
   Info,
@@ -229,23 +229,7 @@ function TicketCard({
         </span>
       </div>
 
-      <div className="dqIdentity">
-        <div>
-          <span className="dqTicketLabel">
-            <TicketIcon size={18} />
-            Your ticket
-          </span>
-
-          <strong className="dqNumber">
-            {code(t.ticket_no)}
-          </strong>
-        </div>
-
-        <div className="dqCustomer">
-          <UserRound size={18} />
-          <strong>{t.customer_name}</strong>
-        </div>
-      </div>
+      <VisitPass code={code(t.ticket_no)} name={t.customer_name} />
 
       {t.status === "called" && (
         <div className="dqCalled" role="alert">
@@ -297,7 +281,7 @@ function TicketCard({
           </div>
 
           <p className="dqHint">
-            Your wait may change as the queue moves.
+            Wait times update as the queue moves.
           </p>
         </>
       )}
@@ -541,10 +525,12 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
           status={ticket.status}
           summary={ticket.summary}
           customerName={ticket.customer_name}
+          minutes={ticket.minutes}
           date={
             ticket.ticket_day
               ? new Date(ticket.ticket_day + "T12:00:00Z")
                   .toLocaleDateString("en-GB", {
+                    weekday: "short",
                     day: "numeric",
                     month: "short",
                     year: "numeric",

@@ -1,5 +1,5 @@
 import { formatPhone } from "@/lib/formatPhone";
-import { Clock3, UserRound, Phone } from "lucide-react";
+import { VisitPass, VisitSchedule } from "./VisitPass";
 import CustomerRecordDetails from "./CustomerRecordDetails";
 import RemoveTicket from "./RemoveTicket";
 import "./customer-records.css";
@@ -14,6 +14,7 @@ type Props = {
   customerPhone?: string | null;
   date: string;
   time?: string;
+  minutes?: number;
   ticket: string;
   price: string;
   action: (form: FormData) => Promise<void>;
@@ -29,6 +30,7 @@ export default function CustomerRecordCard({
   customerPhone,
   date,
   time,
+  minutes,
   ticket,
   price,
   action,
@@ -36,7 +38,7 @@ export default function CustomerRecordCard({
   return (
     <article
       id={"visit-" + id}
-      className="dl-history-card dl-unified-record"
+      className="dl-history-card dl-unified-record vpHistory"
     >
       <div className="dl-unified-top">
         <span
@@ -46,66 +48,17 @@ export default function CustomerRecordCard({
           {statusLabel ?? status.replace(/_/g, " ")}
         </span>
 
-        <span className="dl-unified-date">
-          {date}
-        </span>
       </div>
-
+      <VisitPass code={ticket} name={customerName} appointment={kind === "appointment"} />
+      <VisitSchedule date={date} time={time} minutes={minutes} />
       <CustomerRecordDetails summary={summary} />
-
-      {time && (
-        <div className="dl-record-detail">
-          <Clock3 aria-hidden="true" />
-          <span>{time.toUpperCase()} GMT</span>
+      {customerPhone && (
+        <div className="vpLine">
+          <span>Contact</span>
+          <a href={"tel:" + customerPhone}>{formatPhone(customerPhone)}</a>
         </div>
       )}
-
-      {(customerName || customerPhone) && (
-        <div className="dl-unified-customer">
-          <span className="dl-unified-label">
-            Customer details
-          </span>
-
-          {customerName && (
-            <div className="dl-record-detail">
-              <UserRound aria-hidden="true" />
-              <span>{customerName}</span>
-            </div>
-          )}
-
-          {customerPhone && (
-            <div className="dl-record-detail">
-              <Phone aria-hidden="true" />
-              <a href={"tel:" + customerPhone}>
-                {formatPhone(customerPhone)}
-              </a>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="dl-unified-payment">
-        <div className="dl-unified-ticket">
-          <span className="dl-unified-label">
-            {kind === "appointment"
-              ? "Appointment ticket"
-              : "Queue ticket"}
-          </span>
-
-          <span className="dl-history-number">
-            {ticket}
-          </span>
-        </div>
-
-        <div className="dl-unified-amount">
-          <span className="dl-unified-label">
-            Service price
-          </span>
-
-          <strong>{price}</strong>
-        </div>
-      </div>
-
+      <div className="vpLine vpPrice"><span>Service price</span><strong>{price}</strong></div>
       <div className="dl-unified-remove">
         <RemoveTicket id={id} action={action} kind={kind} ticket={ticket} date={date} />
       </div>

@@ -1,3 +1,4 @@
+import { VisitPass } from "@/components/VisitPass";
 import { CardFinder } from "@/components/WorkspaceTools";
 import ManagerTeam from "@/components/ManagerTeam";
 import TransferTicket, { type Move } from "@/components/TransferTicket";
@@ -162,27 +163,8 @@ function Panel({ desk }: { desk: Desk }) {
                   bg-[var(--soft)]
                 "
               >
-                {/* TICKET NUMBER */}
-
-                <div
-                  className="
-                    flex flex-wrap
-                    items-center gap-3
-                  "
-                >
-                  <strong
-                    className="
-                      rounded-lg
-                      bg-[#B9165D]
-                      p-2 text-white
-                    "
-                  >
-                    {kind}
-                    {String(item.num).padStart(3, "0")}
-                  </strong>
-
-                  <b>{item.person || "Customer"}</b>
-                </div>
+                <VisitPass code={kind + String(item.num).padStart(3, "0")}
+                  name={item.person} appointment={kind === "B"} />
 
                 {/* SERVICE AND WORKER */}
 

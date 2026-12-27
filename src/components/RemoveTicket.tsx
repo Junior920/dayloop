@@ -43,7 +43,7 @@ export default function RemoveTicket({
         aria-label={["Remove", label, ticket, "from history"].filter(Boolean).join(" ")}
       >
         <Trash2 size={17} />
-        Remove {label}
+        Remove from history
       </button>
 
       <dialog
@@ -66,12 +66,11 @@ export default function RemoveTicket({
           </button>
         </div>
 
-        <h2 id={"remove-title-" + id}>Remove this {label}?</h2>
+        <h2 id={"remove-title-" + id}>Remove this {label} from history?</h2>
         {ticket && <strong>{ticket}{date && " · " + date}</strong>}
 
         <p>
-          This {label} will be removed from your personal history.
-          The business&apos;s service records will not be affected.
+          This hides the {label} from your history. The business keeps its service record.
         </p>
 
         <form action={action} className="dl-ticket-dialog-actions">

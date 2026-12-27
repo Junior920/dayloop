@@ -1,0 +1,123 @@
+/* Visit cards used across bookings, queue and staff views */
+#home .vpBand, .vpBand {
+  display:grid; grid-template-columns:minmax(0, .96fr) minmax(0, 1.04fr);
+  align-items:center; width:100%; box-sizing:border-box; min-width:0;
+  gap:10px; padding:clamp(14px,2vw,20px); border-radius:17px; margin:0;
+  color:#fff; background:radial-gradient(ellipse at top right,#284874,transparent 70%),#0f1b3d;
+  font-family:Manrope,system-ui,sans-serif; overflow-wrap:anywhere; text-align:left;
+  container:pass / inline-size;
+}
+#home .vpBand .vpCode { display:grid; min-width:0; gap:7px }
+#home .vpBand .vpCode > span,#home .vpBand .vpPerson {
+  display:flex; align-items:center; gap:7px; margin:0; color:#f2f6ff;
+  font:650 .86rem/1.35 Manrope,system-ui,sans-serif; letter-spacing:normal;
+}
+#home .vpBand svg { color:inherit; flex:none; stroke:currentColor }
+#home .vpBand .vpPerson {
+  min-height:56px; min-width:0; padding-inline-start:12px;
+  border-inline-start:1px dashed #ffffff63; justify-content:center;
+}
+#home .vpBand .vpCode > strong, #home .vpBand .vpPerson > strong {
+  position:static; display:block; padding:0; margin:0; min-width:0; max-width:100%;
+  background:transparent; color:#fff; white-space:normal; overflow-wrap:anywhere;
+  font:800 clamp(1.7rem,8cqi,2.25rem)/1.16 Manrope,system-ui,sans-serif;
+  letter-spacing:-.035em; font-variant-numeric:tabular-nums;
+}
+#home .vpBand .vpPerson > strong {
+  font-size:clamp(1.125rem,5cqi,1.3rem); letter-spacing:-.015em; line-height:1.3;
+}
+@container pass (max-width:245px) {
+  #home .vpBand .vpPerson { flex-direction:column; align-items:start; gap:4px; padding-left:9px }
+  #home .vpBand .vpCode > span { flex-wrap:wrap; font-size:.8rem }
+}
+#home :is(.vpHistory,.vpAppointment,.dqCard) {
+  scroll-margin-block:110px 130px; min-width:0; overflow-wrap:anywhere;
+}
+#home .dlVisitGrid .dl-booking-record > .vpAppointment,
+#home .dhBrowser article.vpHistory, #home article.vpHistory {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:start;
+  gap:16px; padding:clamp(15px,2vw,22px); margin:0; border-radius:21px;
+  background:var(--dl-surface); color:var(--dl-text); border:1px solid var(--dl-border);
+}
+#home :is(.vpHistory,.vpAppointment) .dl-record-details { display:grid; gap:8px; padding:0; margin:0 }
+#home :is(.vpHistory,.vpAppointment) .dl-record-business { font-size:1.14rem; line-height:1.35; font-weight:800 }
+#home :is(.vpHistory,.vpAppointment) .dl-record-detail { font-size:.94rem; line-height:1.5 }
+#home .vpSchedule {
+  display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr));
+  margin:0; padding:0; color:var(--dl-text); min-width:0; width:100%; text-align:left;
+}
+#home .vpSchedule > div {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; justify-content:space-between;
+  padding:12px; border-radius:13px; background:var(--dl-surface-soft); border:1px solid var(--dl-border);
+}
+#home .vpSchedule dt,#home .vpLine > span {
+  display:inline-flex; gap:7px; align-items:center; color:var(--dl-muted);
+  font:600 .9rem/1.4 Manrope,system-ui,sans-serif; letter-spacing:normal;
+}
+#home .vpSchedule dd,#home .vpLine a {
+  min-width:0; margin:0; font:750 .96rem/1.45 Manrope,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; letter-spacing:normal; color:var(--dl-text);
+  text-wrap:balance; overflow-wrap:anywhere;
+}
+#home .vpLine,#home .vpDeskTop {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between;
+  gap:8px; min-width:0; line-height:1.45;
+}
+#home .dlDeskGrid article > .vpDeskTop > span:first-child { background:none; padding:0; color:var(--dl-text); margin:0; font-size:1rem; font-weight:750 }
+#home .vpLine a { text-decoration:underline; text-underline-offset:4px; padding-block:6px }
+#home .vpPrice { padding-top:14px; border-top:1px solid var(--dl-border) }
+#home .vpLine.vpPrice strong { font:800 1.35rem/1.25 Manrope,system-ui,sans-serif; letter-spacing:-.025em; color:var(--dl-text) }
+#home .vpAppointment .dtCountdown { font-size:.89rem; font-weight:650; color:var(--dl-muted) }
+#home .vpAppointment > form > p { margin:0; color:var(--dl-muted); font-size:.94rem; line-height:1.55 }
+#home .vpAppointment .dl-booking-status[data-outcome=pending] { color:var(--dl-warning); background:var(--dl-surface-soft) }
+#home .vpAppointment > a.btn.outline { width:100%; min-height:49px; border-radius:13px; white-space:normal; text-align:center }
+#home .vpCancel button,#home .vpHistory .dl-ticket-remove-trigger {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border-radius:13px; padding:12px; min-height:48px; width:100%; cursor:pointer;
+  background:var(--dl-surface); color:var(--dl-text); border:1px solid var(--dl-border);
+  font:750 .95rem/1.45 Manrope,system-ui,sans-serif; white-space:normal;
+}
+#home .vpCancel button.vpTrigger {
+  color:var(--dl-error); border-color:color-mix(in srgb,var(--dl-error) 35%,transparent);
+}
+#home dialog.vpDialog {
+  position:fixed; inset:0; margin:auto; width:min(420px,calc(100vw - 28px));
+  max-height:86dvh; overflow-y:auto; overscroll-behavior:contain; padding:22px;
+  border:1px solid var(--dl-border); border-radius:22px; color:var(--dl-text); background:var(--dl-surface);
+  box-shadow:0 28px 85px #040a2240; text-align:left; overflow-wrap:anywhere;
+}
+#home dialog.vpDialog:not([open]) { display:none }
+#home dialog.vpDialog::backdrop { background:#050c20a8; backdrop-filter:blur(4px) }
+#home .vpDialog .vpDialogHead { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#home .vpDialog .vpDialogHead h2 { font:800 1.25rem/1.35 Manrope,system-ui,sans-serif; color:var(--dl-text); margin:0 }
+#home .vpDialog .vpDialogHead button { width:44px; min-height:44px; padding:0; flex:none }
+#home .vpDialog p { color:var(--dl-muted); font-size:.97rem; line-height:1.55; margin:14px 0 }
+#home .vpDialog p[id] { background:var(--dl-surface-soft); color:var(--dl-text); padding:14px; border-radius:14px }
+#home .vpDialog .vpActions { display:grid; gap:10px }
+#home .vpDialog button.vpConfirm { background:#b42336; border-color:#b42336; color:white }
+#home .vpDialog button:disabled { opacity:.65; cursor:wait }
+#home :is(.vpCancel,.vpHistory,.vpAppointment) :is(button,a):focus-visible,.dl-account .vpShortcuts a:focus-visible {
+  outline:3px solid var(--dl-text); outline-offset:3px; scroll-margin-block:100px 130px;
+}
+.dl-account .vpWorkspace .dla-business-item { display:grid; gap:14px; align-content:start; padding:18px; overflow-wrap:anywhere }
+.dl-account .vpWorkspace .dla-business-open { display:flex; width:100%; min-height:48px; align-items:center; justify-content:space-between; padding-inline:15px }
+.dl-account .vpShortcuts {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:10px;
+}
+.dl-account .vpShortcuts a {
+  display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px;
+  text-decoration:none; padding:12px; border:1px solid var(--dl-border); border-radius:13px;
+  background:var(--dl-surface); color:var(--dl-text); font-weight:750; text-align:center; flex-wrap:wrap;
+}
+.dl-account .vpTicketLinks { margin-block:16px; padding-bottom:calc(6rem + env(safe-area-inset-bottom)) }
+.dl-account .vpWorkspace details { margin-top:18px; border-top:1px solid var(--dl-border); padding-top:12px }
+.dl-account .vpWorkspace summary { min-height:46px; align-content:center; cursor:pointer; font-weight:750 }
+.dl-account :is(.vpWorkspace,.vpClaim) input:not([type=hidden]) { max-width:100%; min-width:0; min-height:48px; font-size:1rem }
+@media(hover:hover) {
+  #home .vpTrigger:hover { background:color-mix(in srgb,var(--dl-error) 7%,var(--dl-surface)) }
+  .dl-account .vpShortcuts a:hover { border-color:var(--dl-selection) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #home .vpDialog[open] { animation:vpEnter .16s ease-out }
+  @keyframes vpEnter { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+}
