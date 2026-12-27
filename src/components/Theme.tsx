@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
+import "./dayloop-shell.css";
 import { Moon, Sun } from "lucide-react";
 
 type ThemeValue = [boolean, (dark: boolean) => void];
@@ -28,7 +29,7 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={[dark, change]}>
-      <div className={dark ? "dayloop-dark" : ""}>{children}</div>
+      <div data-dayloop-mode={dark ? "dark" : "light"} className={dark ? "dayloop-dark" : ""}>{children}</div>
     </ThemeContext.Provider>
   );
 }
@@ -49,7 +50,9 @@ export function ThemeButton() {
   return (
     <button
       type="button"
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
       aria-label="Dark mode"
+      data-dl-theme={dark ? "dark" : "light"}
       aria-pressed={dark}
       onClick={() => change(!dark)}
       className="

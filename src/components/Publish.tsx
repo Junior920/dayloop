@@ -1,3 +1,4 @@
+import CopyListing from "./CopyListing";
 import { client } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -61,10 +62,13 @@ export default async function Publish({
         bg-[#F8FAFC] p-5
       "
     >
-      <strong>Customer discovery · {slug ? "Published" : "Private"}</strong>
+      <div className="d70Listing">
+        <strong>Public profile</strong>
+        <span data-live={Boolean(slug)}>{slug ? "Published" : "Private"}</span>
+      </div>
 
       <p className="my-3 text-sm">
-        Anyone can see your name, category, description, cover, branch names and
+        When published, anyone can see your business name, category, description, cover, branch names and
         active service names, prices and durations. Manage appointment access in
         Business appointments.
       </p>
@@ -82,6 +86,7 @@ export default async function Publish({
               View public page
             </a>
 
+            <CopyListing slug={slug} />
             <button className="btn outline" name="hide" value="yes">
               Unpublish
             </button>
@@ -89,14 +94,14 @@ export default async function Publish({
         ) : (
           <>
             <label>
-              Public link name
+              Link name (lowercase letters, numbers and hyphens)
               <input
                 name="slug"
                 required
                 minLength={3}
                 maxLength={60}
                 pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                placeholder="sunday-barbers"
+                placeholder="your-business"
                 className="
                   block w-full rounded-xl
                   border border-stone-400

@@ -1,5 +1,6 @@
 import { VisitPass } from "@/components/VisitPass";
 import { CardFinder } from "@/components/WorkspaceTools";
+import WorkspaceHeader from "@/components/WorkspaceHeader";
 import ManagerTeam from "@/components/ManagerTeam";
 import TransferTicket, { type Move } from "@/components/TransferTicket";
 import DeskTicket from "@/components/DeskTicket";
@@ -230,7 +231,8 @@ function Panel({ desk }: { desk: Desk }) {
 // MAIN BRANCH DESK PAGE
 
 export default async function BranchPage() {
-  if (!(await currentUser())) {
+  const deskUser = await currentUser();
+  if (!deskUser) {
     redirect("/sign-in");
   }
 
@@ -242,6 +244,7 @@ export default async function BranchPage() {
 
   return (
     <div id="home" className="workday">
+      <WorkspaceHeader user={deskUser} workspace="Branch desk" homeHref="/branch" />
       <main className="mx-auto w44Branch">
         {/* NAVIGATION */}
 

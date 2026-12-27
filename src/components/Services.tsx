@@ -169,11 +169,11 @@ export default function Services({
       id="services"
       className="mt-6 rounded-3xl border border-[#E2E7F0] bg-[#F8FAFC] p-6"
     >
-      <div className="w29Head">
+      <div className="w29Head d70ServicesHead">
         <h2>Services &amp; pricing</h2>
         <a href={"/dashboard?shop=" + shop + "&view=branches"}>Manage branches</a>
       </div>
-      <p className="w29Hint">{branches.length ? "Set prices, duration and availability for each location." :
+      <p className="w29Hint">{branches.length ? "Choose a branch to review prices, duration and availability." :
         "Add a branch before creating your first service."}</p>
 
       <div role="status" className="text-[#B9165D]">
@@ -186,9 +186,14 @@ export default function Services({
         {status === "failed" && "Couldn’t save this service."}
       </div>
 
+      {branches.length > 1 && (
+        <nav className="d70Locations" aria-label="Jump to a branch">
+          {branches.map(b => <a key={b.id} href={"#services-" + b.id}>{b.name}</a>)}
+        </nav>
+      )}
       {branches.map((b) => (
         <div key={b.id} className="w29Location" id={"services-" + b.id}>
-          <div className="mb-3 font-bold wrap-anywhere">{b.name}</div>
+          <h3 className="d70LocationTitle">{b.name}</h3>
 
           <p className="op11Counts">
             {b.services.length ? (

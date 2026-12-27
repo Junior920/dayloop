@@ -19,8 +19,6 @@ import {
   MapPin,
   Scissors,
   PanelLeft,
-  Moon,
-  Sun,
   UserRound,
   ArrowUpRight,
   CirclePause,
@@ -68,6 +66,7 @@ type Props = {
   view: string;
   cover?: string;
   logo?: string;
+  topBar: ReactNode;
   children: ReactNode;
 };
 
@@ -77,13 +76,14 @@ export default function OwnerPanel({
   view,
   cover,
   logo,
+  topBar,
   children,
   suspended,
   suspensionEnd,
   accessUnknown,
 }: Props) {
   const [mini, collapse] = useRail();
-  const [dark, theme] = useTheme();
+  const [dark] = useTheme();
 
   const router = useRouter();
 
@@ -138,10 +138,6 @@ export default function OwnerPanel({
               <PanelLeft size={19} />
             </button>
 
-            <button type="button" className="dvTheme lg:hidden" aria-label="Dark mode"
-              aria-pressed={dark} onClick={() => theme(!dark)}>
-              {dark ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
           </div>
 
           {!mini && (
@@ -204,9 +200,9 @@ export default function OwnerPanel({
           min-w-0 px-4 sm:px-8 pb-10
         "
       >
-        {/* TOP BAR */}
+        {topBar}
 
-        <div className="flex gap-3 items-center justify-between py-5">
+        <div className="d70ViewTitle">
           <b className="text-xl tracking-tight">
             {tabs.find((tab) => tab[0] === view)?.[1]}
           </b>
@@ -233,14 +229,6 @@ export default function OwnerPanel({
             </select>
           )}
 
-          <button
-            aria-label="Dark mode"
-            aria-pressed={dark}
-            className={card + " p-3 dvWideTheme"}
-            onClick={() => theme(!dark)}
-          >
-            {dark ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
         </div>
 
         {/* BUSINESS SUSPENSION WARNING */}

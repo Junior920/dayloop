@@ -4,14 +4,17 @@ import { Bell } from "lucide-react";
 import { ThemeButton } from "@/components/Theme";
 
 import "./customer-header.css";
+import "./dayloop-shell.css";
 
 type Props = {
+  homeHref?: string;
+  workspace?: string;
   badge?: React.ReactNode;
   name?: string | null;
   email?: string | null;
 };
 
-export default function CustomerHeader({ name, email, badge }: Props) {
+export default function CustomerHeader({ name, email, badge, homeHref = "/account", workspace }: Props) {
   const displayName =
     name?.trim() || email?.split("@")[0] || "Customer";
 
@@ -26,9 +29,9 @@ export default function CustomerHeader({ name, email, badge }: Props) {
     <header className="dl-customer-header">
       <div className="dl-customer-header-inner">
         <Link
-          href="/account"
+          href={homeHref}
           className="dl-customer-header-brand"
-          aria-label="Dayloop home"
+          aria-label={workspace ? "Dayloop workspace home" : "Dayloop home"}
         >
           <Image
             src="/icon.svg"
@@ -39,6 +42,7 @@ export default function CustomerHeader({ name, email, badge }: Props) {
           <span>Dayloop</span>
         </Link>
 
+        {workspace && <strong className="d70BusinessName">{workspace}</strong>}
         <div className="dl-customer-header-actions">
           <Link
             href="/account?view=notifications"

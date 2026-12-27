@@ -10,6 +10,7 @@ import QueueControl from "@/components/QueueControl";
 import { revalidatePath } from "next/cache";
 import Publish from "@/components/Publish";
 import Workers from "@/components/Workers";
+import WorkspaceHeader from "@/components/WorkspaceHeader";
 import OwnerPanel from "@/components/OwnerPanel";
 import Profile from "@/components/Profile";
 import Services from "@/components/Services";
@@ -267,6 +268,8 @@ export default async function Dashboard({
 
   return (
     <OwnerPanel
+      topBar={<WorkspaceHeader user={user} workspace={active.name}
+        homeHref={"/dashboard?shop=" + encodeURIComponent(active.id) + "&view=overview"} />}
       suspended={suspended}
       suspensionEnd={suspensionEnd}
       accessUnknown={accessUnknown}
@@ -387,7 +390,7 @@ status: typeof status === "string" ? status : "all",
             ? "Manage each location’s queue. Open queues close at midnight GMT."
             : "Add a location to start offering services."}</p>
 
-          <div className="dlBranchGrid">
+          <div className="dlBranchGrid d70Branches">
           {active.branches.map((branch) => (
             <div
               key={branch.id} data-branch-card=""
@@ -422,7 +425,7 @@ status: typeof status === "string" ? status : "all",
           <form
             key={"add-branch-" + active.id}
             action={addBranch}
-            className="dlBranchCreate"
+            className="dlBranchCreate d70NewBranch"
           >
             <input type="hidden" name="shop" value={active.id} />
 

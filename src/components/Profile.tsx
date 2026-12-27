@@ -98,12 +98,12 @@ export default async function Profile({
 
   return (
     <section className="dl-business-profile mb-6 overflow-hidden rounded-3xl">
-      <div className="relative h-48 sm:h-56 lg:h-64 bg-[#0F1B3D]">
+      <div className="d70Cover relative h-48 sm:h-56 lg:h-64 bg-[#0F1B3D]" data-photo={Boolean(cover)}>
         {cover && (
           <Image unoptimized fill src={cover} alt="" className="object-cover" />
         )}
 
-        <span className="absolute left-5 top-5 rounded-full bg-black/80 text-white px-4 py-2 text-xs">
+        <span className="d70CoverLabel absolute left-5 top-5 rounded-full bg-black/80 text-white px-4 py-2 text-xs">
           Business profile
         </span>
 
@@ -214,7 +214,7 @@ export default async function Profile({
         </details>
         <details className="w29Fold">
           <summary>Logo and cover photo</summary>
-          <p className="w29Hint">Use a square logo and a wide cover. Each photo saves when you upload it.</p>
+          <p className="w29Hint">Choose a square logo and a wide cover. Preview each photo before saving.</p>
 
           <div className="dlShopPictures grid gap-4 mt-3 lg:grid-cols-2">
             <ShopPhoto
