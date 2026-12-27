@@ -18,6 +18,7 @@ export default function HistoryGrid({ entries, children, kind }: {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [month, setMonth] = useState("");
+  const [day, setDay] = useState("");
   const [oldest, setOldest] = useState(false);
   const [page, setPage] = useState(0);
   const results = useRef<HTMLParagraphElement>(null);
@@ -34,6 +35,7 @@ export default function HistoryGrid({ entries, children, kind }: {
     if (status && status !== entry.status) return false;
     if (month && month !== entry.month) return false;
     const time = Date.parse(entry.when);
+    if (day && (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== day)) return false;
     const calendar = Number.isFinite(time) ? new Date(time).getUTCDate() + " " + date.format(time) : "";
     const text = normalize([entry.text, entry.status, calendar].join(" "));
     return terms.every(term => text.includes(term));
@@ -70,14 +72,24 @@ export default function HistoryGrid({ entries, children, kind }: {
           {statuses.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
         <select aria-label="Filter by month" value={month}
-          onChange={event => { setMonth(event.target.value); setPage(0); }}>
+          onChange={event => { setMonth(event.target.value); setDay(""); setPage(0); }}>
           <option value="">All months</option>
           {months.map(value => <option key={value} value={value}>
             {date.format(new Date(value + "-01T12:00:00Z"))}
           </option>)}
         </select>
-        {(search || month || status) && <button type="button"
-          onClick={() => { setSearch(""); setStatus(""); setMonth(""); setPage(0); }}>Clear filters</button>}
+        {(search || month || day || status) && <button type="button"
+          onClick={() => { setSearch(""); setStatus(""); setMonth(""); setDay(""); setPage(0); }}>Clear filters</button>}
+      </div>
+      <div className="v60Filter">
+        <label>Exact date
+          <input type="date" value={day} onChange={event => {
+            setDay(event.target.value);
+            setMonth("");
+            setPage(0);
+          }} />
+        </label>
+        {day && <button type="button" onClick={() => { setDay(""); setPage(0); }}>Clear date</button>}
       </div>
       <div className="v25ResultRow">
       <p className="dhResults" role="status" ref={results} tabIndex={-1}>

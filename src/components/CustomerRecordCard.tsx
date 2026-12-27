@@ -1,6 +1,6 @@
 import { formatPhone } from "@/lib/formatPhone";
 import { VisitPass, VisitSchedule } from "./VisitPass";
-import CustomerRecordDetails from "./CustomerRecordDetails";
+import CustomerRecordDetails, { BookingBusiness } from "./CustomerRecordDetails";
 import RemoveTicket from "./RemoveTicket";
 import "./customer-records.css";
 
@@ -12,6 +12,7 @@ type Props = {
   summary: string | null;
   customerName?: string | null;
   customerPhone?: string | null;
+  startsAt?: string;
   date: string;
   time?: string;
   minutes?: number;
@@ -28,6 +29,7 @@ export default function CustomerRecordCard({
   summary,
   customerName,
   customerPhone,
+  startsAt,
   date,
   time,
   minutes,
@@ -51,7 +53,9 @@ export default function CustomerRecordCard({
       </div>
       <VisitPass code={ticket} name={customerName} appointment={kind === "appointment"} />
       <VisitSchedule date={date} time={time} minutes={minutes} />
-      <CustomerRecordDetails summary={summary} />
+      {kind === "appointment" && startsAt
+        ? <BookingBusiness startsAt={startsAt} summary={summary} />
+        : <CustomerRecordDetails summary={summary} />}
       {customerPhone && (
         <div className="vpLine">
           <span>Contact</span>

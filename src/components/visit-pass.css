@@ -121,3 +121,54 @@
   #home .vpDialog[open] { animation:vpEnter .16s ease-out }
   @keyframes vpEnter { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
 }
+
+#home .v60Business, .v60Business {
+  display:grid; grid-template-columns:clamp(46px, 13vw, 54px) minmax(0,1fr);
+  align-items:start; gap:clamp(11px, 3vw, 16px); min-width:0; width:100%;
+  text-align:left; overflow-wrap:anywhere;
+}
+#home .v60Business > .dl-record-details { min-width:0; margin:0; padding:0; border:0 }
+.v60Business time.v60Calendar {
+  display:grid; align-self:start; overflow:hidden; text-align:center;
+  border-radius:12px; border:1px solid var(--dl-border); background:var(--dl-surface-soft);
+  font-family:Manrope,system-ui,sans-serif; font-variant-numeric:tabular-nums;
+}
+#home .v60Business time.v60Calendar > :is(span,b), .v60Business .v60Calendar > :is(span,b) {
+  display:block; margin:0; padding:6px 0; letter-spacing:normal; text-transform:none;
+  color:white; background:#0f1b3d; font:750 .82rem/1.2 Manrope,system-ui,sans-serif;
+}
+#home .v60Business time.v60Calendar > b, .v60Business time.v60Calendar > b {
+  background:var(--dl-surface-soft); color:var(--dl-text); font-size:1.38rem; font-weight:800;
+}
+#home button.v60Save, .v60Filter :is(input,button), .dl-account .v60Jump a, .dl-account .v60Quick a {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px;
+  color:var(--dl-text); background:var(--dl-surface); border:1px solid var(--dl-border);
+  border-radius:12px; padding:9px 13px; font:700 .94rem/1.4 Manrope,system-ui,sans-serif;
+  letter-spacing:normal; text-decoration:none; box-sizing:border-box; cursor:pointer;
+}
+#home button.v60Save { width:100%; background:var(--dl-surface-soft) }
+.v60Filter, .v60Filter label, .dl-account .v60Jump {
+  display:flex; align-items:center; flex-wrap:wrap; gap:9px;
+  color:var(--dl-muted); font:650 .93rem/1.4 Manrope,system-ui,sans-serif;
+}
+.v60Filter { margin:10px 0 }
+.v60Filter label { min-width:0 }
+.v60Filter input[type=date] { font-size:1rem; min-width:0; max-width:100% }
+.dl-account .v60Jump { margin-top:14px }
+.dl-account :is(#password-security,#account-alerts,#account-session) { scroll-margin-top:110px }
+.dl-account .v60Quick { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr)) }
+.dl-account .v60Quick a {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; padding:17px;
+  border-radius:18px; text-align:left; overflow-wrap:anywhere;
+}
+.dl-account .v60Quick a > svg:first-child {
+  background:#0f1b3d; color:white; border-radius:11px; padding:9px; box-sizing:content-box;
+}
+.dl-account .v60Quick strong { font-size:1.03rem; color:var(--dl-text) }
+.dl-account .v60Quick small { display:block; margin-top:3px; font:500 .89rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-muted); letter-spacing:normal }
+:is(.v60Jump,.v60Quick,.v60Filter) :is(a,input,button):focus-visible, #home button.v60Save:focus-visible {
+  outline:3px solid var(--dl-text); outline-offset:3px;
+}
+@media (hover:hover) {
+  .dl-account :is(.v60Jump,.v60Quick) a:hover, #home button.v60Save:hover, .v60Filter button:hover { border-color:var(--dl-muted) }
+}

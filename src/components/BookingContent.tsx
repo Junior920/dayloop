@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { formatPhone } from "@/lib/formatPhone";
 import CustomerRecordCard from "@/components/CustomerRecordCard";
-import CustomerRecordDetails from "@/components/CustomerRecordDetails";
+import { BookingBusiness } from "@/components/CustomerRecordDetails";
+import SaveAppointment from "./SaveAppointment";
 import "./customer-records.css";
 import {
   CalendarDays,
@@ -532,6 +533,7 @@ export default async function BookingContent({
         name={confirmedVisit.customer_name} appointment />
       <VisitSchedule date={visitDate(confirmedVisit.starts_at)}
         time={visitRange(confirmedVisit.starts_at, confirmedVisit.ends_at)} />
+      <BookingBusiness startsAt={confirmedVisit.starts_at} summary={confirmedVisit.summary} />
 
       <a
         href={"#visit-" + confirmedVisit.id}
@@ -819,6 +821,7 @@ export default async function BookingContent({
                 summary={v.summary}
                 customerName={v.customer_name}
                 customerPhone={v.customer_phone}
+                startsAt={v.starts_at}
                 date={dayLabel}
                 time={slotLabel}
                 ticket={code}
@@ -859,7 +862,7 @@ export default async function BookingContent({
       </div>
       <VisitPass code={code} name={v.customer_name} appointment />
       <VisitSchedule date={dayLabel} time={slotLabel} />
-      <CustomerRecordDetails summary={v.summary} />
+      <BookingBusiness startsAt={v.starts_at} summary={v.summary} />
       {v.customer_name && v.customer_phone && (
         <div className="vpLine">
           <span>Contact</span>
@@ -868,6 +871,11 @@ export default async function BookingContent({
       )}
       <div className="vpLine vpPrice"><span>Service price</span><strong>{money(v.price_pesewas)}</strong></div>
       {owner && !v.customer_name && <p>Contact details unavailable</p>}
+      {!owner && v.status === "confirmed" && !v.checked_in_at && !v.serving_at &&
+        Date.parse(v.starts_at) > now && p.move !== v.id && (
+          <SaveAppointment id={v.id} start={v.starts_at} end={v.ends_at}
+            code={code} business={v.summary?.split("·")[0]?.trim() || ""} />
+        )}
 
 {v.status === "confirmed" && (
                   <form action={submit}>

@@ -335,7 +335,7 @@ export default async function Account({
             <>
               <div className="dla-page-heading">
                 <h1>My account</h1>
-                <p>Manage your Dayloop experience.</p>
+                <p>Find your visits, switch workspaces or update your settings.</p>
               </div>
 
               <section className="dla-panel dla-hub-profile">
@@ -345,6 +345,19 @@ export default async function Account({
                   <p>{user.email}</p>
                 </div>
               </section>
+
+              <nav className="v60Quick" aria-label="Your visits">
+                <Link href="/bookings">
+                  <CalendarDays size={21} aria-hidden="true" />
+                  <span><strong>My bookings</strong><small>Appointments and history</small></span>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </Link>
+                <Link href="/queue">
+                  <Ticket size={21} aria-hidden="true" />
+                  <span><strong>My tickets</strong><small>Live queues and history</small></span>
+                  <ChevronRight size={17} aria-hidden="true" />
+                </Link>
+              </nav>
 
               <section className="dla-panel dla-account-menu">
                 {[
@@ -397,7 +410,12 @@ export default async function Account({
                   Back to account
                 </Link>
                 <h1>Account settings</h1>
-                <p>Manage your personal information and security.</p>
+                <p>Review your profile and manage how you sign in.</p>
+                <nav className="v60Jump" aria-label="Settings shortcuts">
+                  <a href="#password-security">Security</a>
+                  <a href="#account-alerts">Notifications</a>
+                  <a href="#account-session">Session</a>
+                </nav>
               </div>
 
               <section className="dla-panel">
@@ -418,7 +436,7 @@ export default async function Account({
               </section>
 
               <section className="dla-panel">
-                <h2>Notifications</h2>
+                <h2 id="account-alerts">Notifications</h2>
                 <Link className="dnBtn dnSettings" href="/account?view=notifications">
                   <Bell size={18} aria-hidden="true" /> Inbox and preferences
                   <ArrowRight size={18} aria-hidden="true" />
@@ -426,7 +444,7 @@ export default async function Account({
               </section>
 
               <section className="dla-panel">
-                <h2>Session</h2>
+                <h2 id="account-session">Session</h2>
                 <p>Sign out of Dayloop on this device.</p>
                 <SignOut />
               </section>

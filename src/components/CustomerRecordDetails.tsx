@@ -5,6 +5,26 @@ import {
   Store,
 } from "lucide-react";
 
+export function BookingBusiness({ startsAt, summary }: {
+  startsAt: string;
+  summary: string | null | undefined;
+}) {
+  const stamp = Date.parse(startsAt);
+  const details = <CustomerRecordDetails summary={summary} />;
+  if (!Number.isFinite(stamp)) return details;
+  const at = new Date(stamp);
+  const month = at.toLocaleDateString("en-GB", { month: "short", timeZone: "Africa/Accra" });
+  return (
+    <div className="v60Business">
+      <time className="v60Calendar" dateTime={startsAt} aria-hidden="true">
+        <span>{month}</span>
+        <b>{at.getUTCDate()}</b>
+      </time>
+      {details}
+    </div>
+  );
+}
+
 type Props = {
   summary: string | null | undefined;
 };
