@@ -1,12 +1,26 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef, useSyncExternalStore, useTransition } from "react";
+import "./visit-tools.css";
+
+function subscribeConnection(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
+
+const isOffline = () => navigator.onLine === false;
+const serverOffline = () => false;
 
 const REFRESH_INTERVAL = 15000;
 
 export default function TicketRefresh({ automatic = true }: { automatic?: boolean } = {}) {
   const router = useRouter();
+  const offline = useSyncExternalStore(subscribeConnection, isOffline, serverOffline);
   const [busy, start] = useTransition();
 
   const lastRefresh = useRef(0);
@@ -62,7 +76,7 @@ export default function TicketRefresh({ automatic = true }: { automatic?: boolea
   }, [router, busy, automatic]);
 
   function refresh() {
-    if (busy) return;
+    if (busy || offline) return;
 
     lastRefresh.current = Date.now();
 
@@ -72,12 +86,14 @@ export default function TicketRefresh({ automatic = true }: { automatic?: boolea
   return (
     <button
       type="button"
-      disabled={busy}
+      disabled={busy || offline}
+      data-offline={offline}
+      title={offline ? "Reconnect to refresh. Details may be out of date." : "Refresh this page"}
       aria-busy={busy}
-      className="min-h-11 px-2 underline"
+      className="v49Refresh min-h-11 px-2 underline"
       onClick={refresh}
     >
-      {busy ? "Updating…" : "Refresh"}
+      <span role="status">{offline ? "Offline · Updates paused" : busy ? "Updating…" : "Refresh"}</span>
     </button>
   );
 }

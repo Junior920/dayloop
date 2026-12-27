@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import { useFormStatus } from "react-dom";
+import "./visit-tools.css";
 import {
   LogOut,
   X,
@@ -11,8 +12,10 @@ import {
 
 function Actions({
   close,
+  ticket,
 }: {
   close: () => void;
+  ticket: string;
 }) {
   const { pending } = useFormStatus();
 
@@ -43,7 +46,7 @@ function Actions({
             Leaving...
           </>
         ) : (
-          "Leave queue"
+          "Cancel ticket " + ticket
         )}
       </button>
     </div>
@@ -74,12 +77,13 @@ export default function LeaveQueue({
     <div className="dqLeave">
       <button
         type="button"
+        aria-label={"Leave queue for " + name + ", ticket " + ticket}
         className="dqLeaveTrigger"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
         <LogOut size={18} aria-hidden />
-        Leave queue
+        Leave queue · {ticket}
       </button>
 
       <dialog
@@ -104,12 +108,11 @@ export default function LeaveQueue({
         </div>
 
         <h2 id={title}>
-          Leave the queue?
+          Leave the queue for {name}?
         </h2>
 
         <p id={description}>
-          You will lose your current place in line.
-          If you rejoin, you will receive a new position.
+          Ticket {ticket} will be cancelled. If you rejoin, you’ll get a new place in line.
         </p>
 
         <div className="dqLeaveTicket">
@@ -124,7 +127,7 @@ export default function LeaveQueue({
         <form action={action}>
           <input type="hidden" name="leave" value={id} />
 
-          <Actions close={close} />
+          <Actions close={close} ticket={ticket} />
         </form>
       </dialog>
     </div>

@@ -44,6 +44,8 @@ export default function TimePicker({
   );
 
   const [day, setDay] = useState("");
+  const [draft, setDraft] = useState("");
+  const preview = useRef<HTMLDivElement>(null);
 
   const [state, setState] = useState("idle");
 
@@ -53,6 +55,15 @@ export default function TimePicker({
 
   const [period, setPeriod] = useState("");
   const request = useRef(0);
+  const strip = useRef<HTMLDivElement>(null);
+  const nextDay = days[days.indexOf(day) + 1];
+
+  function jump(date: string) {
+    const index = days.indexOf(date);
+    if (index < 0) return;
+    strip.current?.children[index]?.scrollIntoView({ block: "nearest", inline: "center" });
+    void check(date);
+  }
   const groups = ["Morning", "Afternoon", "Evening"].map((label, index) => ({
     label,
     times: slots.filter((slot) => {
@@ -68,6 +79,7 @@ export default function TimePicker({
     if (state === "loading" && date === day) return;
     const id = ++request.current;
     setDay(date);
+    setDraft(date);
     setPeriod("");
 
     setChoice(null);
@@ -85,7 +97,7 @@ export default function TimePicker({
         return;
       }
 
-      setSlots(result);
+      setSlots([...result].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)));
 
       setState(result.length ? "ready" : "empty");
     } catch {
@@ -136,7 +148,21 @@ export default function TimePicker({
         </div>
       </div>
 
-      <div className="dvDays">
+      <div className="v49Date">
+        <label>
+          Jump to date
+          <input type="date" min={days[0]} max={days[days.length - 1]} value={draft}
+            onBlur={() => { if (!days.includes(draft)) setDraft(day); }}
+            onChange={event => {
+              const value = event.currentTarget.value;
+              setDraft(value);
+              if (value !== day) jump(value);
+            }} />
+        </label>
+        <button type="button" disabled={day === days[0]} onClick={() => jump(days[0])}>Today</button>
+        <button type="button" disabled={day === days[1]} onClick={() => jump(days[1])}>Tomorrow</button>
+      </div>
+      <div className="dvDays" ref={strip}>
         {days.map((date, index) => {
           const value = new Date(date);
 
@@ -184,7 +210,12 @@ export default function TimePicker({
         )}
 
         {state === "empty" && (
-          <p>No available times. Try another date or worker.</p>
+          <div className="dvRetry">
+            <span>No openings on {dateLabel.format(new Date(day))}. Try another day or worker.</span>
+            {nextDay && <button type="button" onClick={() => jump(nextDay)}>
+              Try {dateLabel.format(new Date(nextDay))}
+            </button>}
+          </div>
         )}
 
         {state === "error" && (
@@ -207,6 +238,18 @@ export default function TimePicker({
             <h2>Choose a time</h2>
             <span role="status">{dateLabel.format(new Date(day))} · {slots.length} {slots.length === 1 ? "time" : "times"}</span>
           </div>
+          {slots.length > 0 && (
+            <button className="v49First" type="button" aria-pressed={choice === slots[0]} onClick={() => {
+              setPeriod(groups[0].label);
+              setChoice(slots[0]);
+              requestAnimationFrame(() => {
+                preview.current?.focus({ preventScroll: true });
+                preview.current?.scrollIntoView({ block: "nearest" });
+              });
+            }}>
+              Select earliest time · {clock.format(new Date(slots[0].starts_at))} GMT
+            </button>
+          )}
           {groups.length > 1 && (
             <div className="dvFilters" role="group" aria-label="Time of day">
               {groups.map((group) => (
@@ -246,7 +289,7 @@ export default function TimePicker({
       )}
 
       {choice && (
-        <div className="dvPreview" role="status">
+        <div className="dvPreview" role="status" ref={preview} tabIndex={-1}>
           <div className="dvPreviewTitle">
             <CheckCircle2 size={21} />
             Selected time
@@ -263,11 +306,11 @@ export default function TimePicker({
             <Clock3 size={17} />
             {clock.format(new Date(choice.starts_at))}
             {" – "}
-            {clock.format(new Date(choice.ends_at))}
+            {clock.format(new Date(choice.ends_at))} GMT
           </div>
 
           <p className="dvHint">
-            Your time is reserved only after you confirm on the next screen.
+            Review your details and confirm on the next screen to reserve this time.
           </p>
 
           <a

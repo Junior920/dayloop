@@ -1,7 +1,9 @@
 "use client";
 
 import TimePicker from "./TimePicker";
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
+import { matchesText } from "./WorkspaceTools";
+import "./visit-tools.css";
 import {
   UsersRound,
   Check,
@@ -11,6 +13,49 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+
+type ServiceRow = {
+  id: string;
+  name: string;
+  price: number | null;
+  duration: number | null;
+  selected: boolean;
+  card: ReactNode;
+};
+
+export function ServicePicker({ rows }: { rows: ServiceRow[] }) {
+  const [term, setTerm] = useState("");
+  const [sort, setSort] = useState("name");
+  const visible = rows.filter(row => matchesText(row.name, term));
+  if (sort === "price" || sort === "duration") {
+    visible.sort((a, b) => (a[sort] ?? Infinity) - (b[sort] ?? Infinity));
+  }
+  const selected = rows.find(row => row.selected);
+  if (!rows.length) return null;
+  return (
+    <>
+      {rows.length > 1 && (
+        <div className="v49Tools" role="search" aria-label="Services at this branch">
+          <input type="search" value={term} onChange={e => setTerm(e.target.value)}
+            aria-label="Find a service" placeholder="Find a service" />
+          <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort services">
+            <option value="name">Name A–Z</option>
+            <option value="price">Lowest price</option>
+            <option value="duration">Shortest visit</option>
+          </select>
+          {(term || sort !== "name") && (
+            <button type="button" onClick={() => { setTerm(""); setSort("name"); }}>Reset</button>
+          )}
+        </div>
+      )}
+      {term && <p className="v49Info" role="status">
+        {visible.length ? visible.length + " of " + rows.length + " services" : "No matching services."}
+        {selected && !visible.includes(selected) && " Still selected · " + selected.name}
+      </p>}
+      <div className="dxServices">{visible.map(row => <Fragment key={row.id}>{row.card}</Fragment>)}</div>
+    </>
+  );
+}
 
 export type Candidate = {
   worker_id: string;
@@ -29,6 +74,7 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
   const service = params.get("service");
   const choice = params.get("worker");
 
+  const [term, setTerm] = useState("");
   const options = [
     {
       worker_id: "any",
@@ -39,6 +85,9 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
     ...team,
   ];
 
+  const matches = options.filter(person =>
+    person.worker_id !== "any" && matchesText([person.name, person.job_title].join(" "), term)
+  );
   const selected = options.find((worker) => worker.worker_id === choice);
 
   if (!team.length) {
@@ -50,12 +99,20 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
     <div className="dvWorkers">
       <h2>Choose your worker</h2>
 
-      <p className="dvHint">
-        Pick a team member or choose any available worker.
-      </p>
-
+      <p className="dvHint">Choose someone or let the business assign an available worker.</p>
+      {team.length > 2 && (
+        <div className="v49Tools" role="search" aria-label="Workers for this service">
+          <input type="search" value={term} aria-label="Search workers by name or role"
+            placeholder="Name or role" onChange={e => setTerm(e.target.value)} />
+          {term && <button type="button" onClick={() => setTerm("")}>Clear</button>}
+        </div>
+      )}
+      {term && <p role="status" className="v49Info">
+        {matches.length ? matches.length + (matches.length === 1 ? " worker" : " workers") : "No matching workers."}
+        {selected && selected.worker_id !== "any" && !matches.includes(selected) && " Still selected · " + selected.name}
+      </p>}
       <div className="dvTeam">
-        {options.map((worker) => {
+        {[options[0], ...matches].map((worker) => {
           const query = new URLSearchParams(params.toString());
 
           query.set("worker", worker.worker_id);
@@ -105,7 +162,7 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
       </div>
 
       <p className="dvHint">
-        Status reflects availability when you opened this page. Choose a date to check appointment times.
+        Status was checked when this page opened. Choose a date to see appointment times.
       </p>
 
       {choice && !selected && (
@@ -115,6 +172,7 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
       {selected && service && (
         <div className="dvBooking">
           <h2>How would you like to visit?</h2>
+          <p className="v49Choice">Worker · <strong>{selected.name}</strong></p>
 
           <div className="dvModes" role="group" aria-label="Visit type">
             <button
@@ -141,8 +199,7 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
               <strong>Join the live queue</strong>
 
               <p className="dvHint">
-                Check the current queue and join remotely
-                when available.
+                Join remotely when the queue is open. Your ticket holds a place in line without reserving a time.
               </p>
 
               <Link

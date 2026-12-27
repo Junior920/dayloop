@@ -1,0 +1,72 @@
+/* Visit planning and live ticket controls */
+#home .dxVisit .v49Tools,
+#home .dvTime .v49Date {
+  display:flex; flex-wrap:wrap; gap:9px; align-items:end; min-width:0;
+}
+#home .dxVisit .v49Tools > input { flex:2 1 14rem }
+#home .dxVisit .v49Tools > select { flex:1 1 10rem }
+#home .dxVisit .v49Tools :is(input,select,button),
+#home .dvTime .v49Date :is(input,button),
+#home .dvTime button.v49First {
+  box-sizing:border-box; min-width:0; max-width:100%; min-height:46px;
+  border:1px solid var(--dl-border); border-radius:13px; padding:10px 13px;
+  color:var(--dl-text); background:var(--dl-surface);
+  font:600 1rem/1.4 Manrope,system-ui,sans-serif; letter-spacing:normal;
+}
+#home .dxVisit .v49Tools input::placeholder { color:var(--dl-muted); opacity:1 }
+#home .dxVisit :is(.v49Tools,.v49Date) button,
+#home .dvTime button.v49First {
+  font-size:.91rem; font-weight:750; cursor:pointer; white-space:normal; overflow-wrap:anywhere;
+}
+#home .dxVisit :is(.v49Info,.v49Choice) {
+  color:var(--dl-muted); font:550 .92rem/1.5 Manrope,system-ui,sans-serif;
+  overflow-wrap:anywhere; margin:0;
+}
+#home .dxVisit .v49Choice strong { color:var(--dl-text); font-weight:750 }
+#home .dvTime .v49Date label {
+  display:grid; gap:6px; flex:1 1 12rem; min-width:0; font-size:.88rem;
+  color:var(--dl-muted); font-weight:650;
+}
+#home .dvTime .v49Date input { width:100%; display:block; font-variant-numeric:tabular-nums }
+#home .dvTime .v49Date button:disabled {
+  opacity:1; cursor:default; background:var(--dl-selection); color:var(--dl-selection-text);
+}
+#home .dvTime .v49First {
+  justify-self:start; text-align:left; background:var(--dl-surface-soft); font-variant-numeric:tabular-nums;
+}
+#home .dvTime .v49First[aria-pressed=true] { background:var(--dl-selection); color:var(--dl-selection-text) }
+#home .dvTime .dvPreview { scroll-margin-block:90px 120px; overflow-wrap:anywhere }
+#home .dvTime .dvPreview > div { flex-wrap:wrap }
+#home .dvTeam .dvIdentity { min-width:0; overflow-wrap:anywhere }
+#home .dvTeam .dvIdentity .dvAvailability { white-space:normal; max-width:100% }
+#home .dvWorkers .dvHint { opacity:1; color:var(--dl-muted) }
+#home .dvSchedule[hidden] { display:none }
+#home .dqLeave .dqLeaveTrigger, #home .dqLeaveDialog :is(h2,button,.dqLeaveTicket) {
+  white-space:normal; overflow-wrap:anywhere; line-height:1.4;
+}
+#home .dqLeave .dqLeaveTrigger { min-height:46px; font-weight:700 }
+#home .dqLeaveDialog { max-height:85dvh; overflow-y:auto; overscroll-behavior:contain }
+#home .dqLeaveDialog .dqLeaveActions button { min-height:48px }
+button.v49Refresh[data-offline=true] {
+  color:var(--dl-muted); max-width:100%; font:650 .86rem/1.45 Manrope,system-ui,sans-serif;
+  opacity:1; white-space:normal; text-decoration:none; cursor:default;
+}
+#home :is(.v49Tools,.v49Date) :focus-visible,#home .dvTime .v49First:focus-visible,
+#home .dqLeave button:focus-visible {
+  outline:2px solid var(--dl-text); outline-offset:3px; scroll-margin-block:100px 125px;
+}
+:is(.dayloop-dark,.dark,[data-theme="dark"]) :is(.v49Tools,.v49Date) { color-scheme:dark }
+@container picker (max-width:27rem) {
+  #home .dvTime .v49Date label { flex-basis:100% }
+  #home .dvTime .v49Date button { flex:1 1 6rem }
+  #home .dvTime button.v49First { width:100%; text-align:center }
+}
+@media (max-width:540px) {
+  #home .dxVisit .v49Tools select { flex-basis:9rem }
+  #home .dxVisit .v49Tools input { flex-basis:100% }
+  #home .dxVisit .v49Tools button { flex:auto }
+}
+@media (hover:hover) {
+  #home .dxVisit :is(.v49Tools,.v49Date) button:enabled:hover,
+  #home .dvTime button.v49First:hover { border-color:var(--dl-text) }
+}

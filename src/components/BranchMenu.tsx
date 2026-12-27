@@ -5,7 +5,7 @@ import {
   Clock3,
 } from "lucide-react";
 
-import WorkerChoice from "./WorkerChoice";
+import WorkerChoice, { ServicePicker } from "./WorkerChoice";
 import Link from "next/link";
 import { client } from "@/lib/auth";
 
@@ -125,8 +125,13 @@ export default async function BranchMenu({ slug, branch, service, filters = "" }
             <p>No active services at this branch yet.</p>
           )}
 
-          <div className="dxServices">
-            {items.map((item) => (
+          <ServicePicker key={id} rows={items.map(item => ({
+            id: item.service_id ?? "",
+            name: item.service_name ?? "",
+            price: item.price_pesewas,
+            duration: item.minutes,
+            selected: selected === item,
+            card: (
               <Link
                 key={item.service_id}
                 prefetch={false}
@@ -162,8 +167,8 @@ export default async function BranchMenu({ slug, branch, service, filters = "" }
                   <ChevronRight size={19} aria-hidden />
                 )}
               </Link>
-            ))}
-          </div>
+            ),
+          }))} />
 
           {service && !selected && (
             <p>That service is unavailable here.</p>
