@@ -892,7 +892,7 @@ export default async function BookingContent({
       {!owner && v.status === "confirmed" && !v.checked_in_at && !v.serving_at &&
         Date.parse(v.starts_at) > now && p.move !== v.id && (
           <SaveAppointment id={v.id} start={v.starts_at} end={v.ends_at}
-            code={code} business={v.summary?.split("·")[0]?.trim() || ""} />
+            code={code} summary={v.summary} />
         )}
 
 {v.status === "confirmed" && (

@@ -1,5 +1,7 @@
 "use client";
 
+import Decision95 from "./Decision95";
+
 import "./owner-operations.css";
 import "./operations-panel.css";
 import { VisitPass } from "./VisitPass";
@@ -59,6 +61,15 @@ export default function OwnerQueue({
   const [message, setMessage] = useState("");
 
   const pending = useRef(false);
+  const [decision, setDecision] = useState<{
+    ticket: Ticket;
+    next: "cancelled" | "completed" | "missed";
+  } | null>(null);
+  const latest = decision && rows.find(row => row.id === decision.ticket.id);
+  const changed = decision && (!latest || latest.status !== decision.ticket.status ||
+    latest.worker_name !== decision.ticket.worker_name || latest.branch_id !== decision.ticket.branch_id ||
+    latest.customer_name !== decision.ticket.customer_name || latest.service_name !== decision.ticket.service_name ||
+    latest.price_pesewas !== decision.ticket.price_pesewas);
 
   // LOAD CURRENT QUEUE
 
@@ -130,31 +141,6 @@ export default function OwnerQueue({
 
     const label = code + " · " + ticket.customer_name;
 
-    // CONFIRM TICKET CANCELLATION
-
-    if (next === "cancelled") {
-      const warning =
-        ticket.status === "serving" ? "Service is already in progress. " : "";
-
-      const prompt = warning + "Cancel " + label + "? This cannot be undone.";
-
-      if (!window.confirm(prompt)) {
-        return;
-      }
-    }
-
-    // CONFIRM MISSED CUSTOMER
-
-    if (next === "missed" && !window.confirm("Mark missed? " + label)) {
-      return;
-    }
-
-    // CONFIRM COMPLETED SERVICE
-
-    if (next === "completed" && !window.confirm("Complete service? " + label)) {
-      return;
-    }
-
     pending.current = true;
 
     setBusy(true);
@@ -162,7 +148,10 @@ export default function OwnerQueue({
     setMessage("");
 
     const feedback: Record<string, string> = {
-      ok: label + " · " + next,
+      ok: label + " · " + ({
+        called: "Customer called", serving: "Service started", missed: "Marked as missed",
+        completed: "Service completed", cancelled: "Ticket cancelled",
+      } as Record<string, string>)[next],
 
       order:
         "Finish the current ticket or call the earlier ticket for this worker first.",
@@ -221,6 +210,28 @@ export default function OwnerQueue({
       "
     >
       <h2 className="w39Title">Current tickets</h2>
+      {decision && (
+        <Decision95
+          title={decision.next === "completed" ? "Complete this service?" :
+            decision.next === "missed" ? "Mark this visit as missed?" : "Cancel this ticket?"}
+          action={decision.next === "completed" ? "Complete service" :
+            decision.next === "missed" ? "Mark missed" : "Cancel ticket"}
+          destructive={decision.next !== "completed"}
+          disabled={busy || !!note || !!changed}
+          onDismiss={() => setDecision(null)}
+          onConfirm={() => {
+            if (pending.current || !navigator.onLine || !latest || changed || note) return;
+            setDecision(null);
+            void change(latest, decision.next);
+          }}>
+          <strong>A{String(decision.ticket.ticket_no).padStart(3, "0")} · {decision.ticket.customer_name}</strong>
+          <p>{decision.ticket.service_name} · {decision.ticket.worker_name}<br />{locations.get(decision.ticket.branch_id)}</p>
+          <p>{decision.next === "completed" ? "This closes the visit and records it as completed." :
+            decision.next === "missed" ? "The customer will leave the active queue." :
+            (decision.ticket.status === "serving" ? "Service is already in progress. " : "") + "This cancellation cannot be undone."}</p>
+          {(note || changed) && <p role="alert">{note || "This ticket has changed. Go back and review the queue."}</p>}
+        </Decision95>
+      )}
 
       <div
         className="
@@ -264,6 +275,7 @@ export default function OwnerQueue({
         {queueChecked && !note ? "Updated " + queueChecked + " GMT · " : ""}
         Refreshes every 30 seconds while open
       </p>
+      {rows.length > 0 || query || workerName || stage || branch ? (
       <div className="doSearch op75QueueSearch">
         {(names.length > 1 || workerName) && (
           <select value={workerName} aria-label="Filter by worker name"
@@ -280,7 +292,8 @@ export default function OwnerQueue({
         <button type="button" disabled={!query && !stage && !branch && !workerName}
           onClick={() => { setQuery(""); setStage(""); setBranch(""); setWorkerName(""); }}>Reset</button>
       </div>
-      {!note && <p className="doResult" role="status">
+      ) : null}
+      {!note && rows.length > 0 && <p className="doResult" role="status">
         {list.length} of {branchRows.length} {branchRows.length === 1 ? "ticket" : "tickets"} · {branch ? locations.get(branch) : "All branches"}
       </p>}
 
@@ -305,7 +318,7 @@ export default function OwnerQueue({
         <>
           {/* QUEUE SUMMARY */}
 
-          <div className="w34Stages w39Stages" role="group" aria-label="Filter matching tickets by status">
+          {rows.length > 0 && <div className="w34Stages w39Stages" role="group" aria-label="Filter matching tickets by status">
             <button type="button" aria-pressed={!stage} onClick={() => setStage("")}>
               <span>All</span><strong>{matches.length}</strong>
             </button>
@@ -316,11 +329,14 @@ export default function OwnerQueue({
                 <strong>{count(state)}</strong>
               </button>
             ))}
-          </div>
+          </div>}
 
           {/* EMPTY QUEUE */}
 
-          {!list.length && <p>{branchRows.length ? "No tickets match these filters. Select Reset to show all tickets." : "No active tickets here today."}</p>}
+          {!list.length && !note && <div className="d95Empty" role="status">
+            <strong>{rows.length ? "No matching tickets" : "No active tickets"}</strong>
+            <p>{rows.length ? "Reset the filters to see all active tickets." : "New tickets will appear here automatically."}</p>
+          </div>}
 
           {/* CUSTOMER TICKETS */}
 
@@ -395,7 +411,7 @@ export default function OwnerQueue({
                     <button
                       disabled={busy || !!note}
                       className="btn outline"
-                      onClick={() => change(ticket, "missed")}
+                      aria-haspopup="dialog" onClick={() => setDecision({ ticket, next: "missed" })}
                     >
                       Mark missed
                     </button>
@@ -408,7 +424,7 @@ export default function OwnerQueue({
                   <button
                     disabled={busy || !!note}
                     className="btn accent"
-                    onClick={() => change(ticket, "completed")}
+                    aria-haspopup="dialog" onClick={() => setDecision({ ticket, next: "completed" })}
                   >
                     Complete service
                   </button>
@@ -425,7 +441,7 @@ export default function OwnerQueue({
                   text-[var(--accent)]
                   underline underline-offset-4
                 "
-                onClick={() => change(ticket, "cancelled")}
+                aria-haspopup="dialog" onClick={() => setDecision({ ticket, next: "cancelled" })}
               >
                 Cancel A{String(ticket.ticket_no).padStart(3, "0")}
               </button>

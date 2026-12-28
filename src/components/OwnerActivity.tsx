@@ -1,5 +1,6 @@
 "use client";
 
+import "./visits-v95.css";
 import { useState } from "react";
 
 import { loadActivity, type Activity } from "./loadActivity";
@@ -61,6 +62,18 @@ export default function OwnerActivity({ shop, branches }: Props) {
 
   const [failed, setFailed] = useState(false);
 
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("");
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const visible = (rows ?? []).filter(row => {
+    const text = [describe(row), row.staff, row.place, row.local_time].join(" ").toLowerCase();
+    return (!kind || kind === row.kind) && words.every(word => text.includes(word));
+  });
+  const labels: Record<string, string> = {
+    call: "Calls", missed: "Missed visits", cancel: "Cancellations",
+    transfer: "Transfers", mode: "Availability",
+  };
+
   // LOAD ACTIVITY RECORDS
 
   async function read(filter: string, append = false) {
@@ -95,7 +108,7 @@ export default function OwnerActivity({ shop, branches }: Props) {
   return (
     <details
       className="
-        my-5 rounded-2xl
+        d95Activity my-5 rounded-2xl
         border border-current/20
         p-4
       "
@@ -136,6 +149,8 @@ export default function OwnerActivity({ shop, branches }: Props) {
             const value = event.target.value;
 
             setBranch(value);
+            setQuery("");
+            setKind("");
 
             setRows(null);
 
@@ -175,10 +190,25 @@ export default function OwnerActivity({ shop, branches }: Props) {
         <p>No recorded staff activity yet.</p>
       )}
 
+      {rows && rows.length > 0 && (
+        <>
+          <div className="d95Tools">
+            <input type="search" aria-label="Search loaded activity" placeholder="Staff, branch or ticket"
+              value={query} onChange={event => setQuery(event.target.value)} />
+            <select aria-label="Activity type" value={kind} onChange={event => setKind(event.target.value)}>
+              <option value="">All actions</option>
+              {[...new Set([...rows.map(row => String(row.kind)), kind].filter(Boolean))].map(value =>
+                <option key={value} value={value}>{labels[value] ?? value.replace(/_/g, " ")}</option>)}
+            </select>
+            {(query || kind) && <button type="button" onClick={() => { setQuery(""); setKind(""); }}>Reset</button>}
+          </div>
+          <p role="status">{visible.length} of {rows.length} loaded events{more ? " · Older events available" : ""}</p>
+        </>
+      )}
       {/* ACTIVITY HISTORY */}
 
-      <ol className="w34Activity">
-        {rows?.map((row) => (
+      <ol className="w34Activity d95Log">
+        {visible.map((row) => (
           <li
             key={row.id}
             className="

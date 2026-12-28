@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import "./visits-v95.css";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -53,6 +54,21 @@ export default function TimePicker({
 
   const [choice, setChoice] = useState<Slot | null>(null);
 
+  const [checkedAt, setCheckedAt] = useState(0);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!checkedAt) return;
+    const sync = () => setNow(Date.now());
+    const timer = window.setInterval(sync, 15000);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [checkedAt]);
+  const minutesAgo = Math.floor((now - checkedAt) / 60000);
+  const expired = choice && Date.parse(choice.starts_at) <= now;
+
   const [period, setPeriod] = useState("");
   const request = useRef(0);
   const strip = useRef<HTMLDivElement>(null);
@@ -85,6 +101,7 @@ export default function TimePicker({
     setChoice(null);
 
     setSlots([]);
+    setCheckedAt(0);
 
     setState("loading");
 
@@ -97,7 +114,20 @@ export default function TimePicker({
         return;
       }
 
-      setSlots([...result].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at)));
+      const checked = Date.now();
+      setNow(checked);
+      setCheckedAt(checked);
+      const sorted = [...result].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+      setSlots(sorted);
+      if (choice && day === date) {
+        const same = sorted.find(slot => slot.starts_at === choice.starts_at && slot.ends_at === choice.ends_at &&
+          Date.parse(slot.starts_at) > checked);
+        if (same) {
+          setChoice(same);
+          const hour = new Date(same.starts_at).getUTCHours();
+          setPeriod(hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening");
+        }
+      }
 
       setState(result.length ? "ready" : "empty");
     } catch {
@@ -201,6 +231,12 @@ export default function TimePicker({
         })}
       </div>
 
+      {checkedAt > 0 && (
+        <div className="d95Check">
+          <span>{minutesAgo < 1 ? "Checked just now" : minutesAgo + " min since last check"}</span>
+          <button type="button" onClick={() => check(day)}>Refresh times</button>
+        </div>
+      )}
       <div role="status" className="dvMessage">
         {state === "loading" && (
           <div className="dvLoading">
@@ -238,7 +274,7 @@ export default function TimePicker({
             <h2>Choose a time</h2>
             <span role="status">{dateLabel.format(new Date(day))} · {slots.length} {slots.length === 1 ? "time" : "times"}</span>
           </div>
-          {slots.length > 0 && (
+          {slots.length > 1 && Date.parse(slots[0].starts_at) > now && !choice && (
             <button className="v49First" type="button" aria-pressed={choice === slots[0]} onClick={() => {
               setPeriod(groups[0].label);
               setChoice(slots[0]);
@@ -276,6 +312,7 @@ export default function TimePicker({
                 <button
                   key={slot.starts_at}
                   type="button"
+                  disabled={Date.parse(slot.starts_at) <= now}
                   aria-pressed={choice === slot}
                   onClick={() => setChoice(slot)}
                 >
@@ -288,7 +325,8 @@ export default function TimePicker({
         </>
       )}
 
-      {choice && (
+      {expired && <p role="alert" className="d95Empty">That time has passed. Refresh times or choose a later slot.</p>}
+      {choice && !expired && (
         <div className="dvPreview" role="status" ref={preview} tabIndex={-1}>
           <div className="dvPreviewTitle">
             <CheckCircle2 size={21} />
@@ -315,6 +353,12 @@ export default function TimePicker({
 
           <a
             className="dvPrimary"
+            onClick={event => {
+              if (Date.parse(choice.starts_at) <= Date.now()) {
+                event.preventDefault();
+                setNow(Date.now());
+              }
+            }}
             href={
               "/bookings?" +
               new URLSearchParams({
