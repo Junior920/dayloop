@@ -1,3 +1,4 @@
+import { VisitSteps, editVisit } from "@/components/VisitSteps";
 import HistoryGrid from "@/components/HistoryGrid";
 import LeaveQueue, { ConfirmTickets } from "@/components/LeaveQueue";
 import "./queue-v1.css";
@@ -56,6 +57,8 @@ type Ticket = {
 };
 
 type Params = {
+  trail?: string;
+  joined?: string;
   service?: string;
   worker?: string;
   failed?: string;
@@ -155,7 +158,7 @@ async function submit(form: FormData) {
     redirect("/queue?failed=1");
   }
 
-  redirect("/queue");
+  redirect("/queue?joined=1");
 }
 
 // REMOVE A TERMINAL TICKET FROM CUSTOMER HISTORY
@@ -374,8 +377,7 @@ function JoinForm({
   <div className="dqNotice">
     <Info size={19} />
     <span>
-      You are joining a live queue.
-      No appointment time will be reserved.
+      Confirm to join today’s queue. This does not reserve an appointment time.
     </span>
   </div>
 
@@ -394,7 +396,7 @@ function JoinForm({
       {/* SHARED PHONE NUMBER */}
 
       <label>
-        Contact phone number for everyone (Ghana)
+        Contact number (Ghana)
         <input
           className={field}
           required
@@ -408,9 +410,7 @@ function JoinForm({
       </label>
 
       <p className="text-sm">
-        Everyone gets a separate ticket for the same worker and service. Use a
-        different name for each person. The business can contact you on this
-        number.
+        Use a different name for each ticket. Everyone shares this contact number, service and professional.
       </p>
 
       <ConfirmTickets />
@@ -565,7 +565,7 @@ const errors = new Map(
 
 // RETRIEVE QUEUE INFORMATION
 
-async function queueContent({ service, worker, view }: Readonly<Params>) {
+async function queueContent({ service, worker, view, joined }: Readonly<Params>) {
   const db = await client();
 
   // RETRIEVE ALL FAMILY TICKETS
@@ -595,7 +595,11 @@ async function queueContent({ service, worker, view }: Readonly<Params>) {
 
     const tickets: Ticket[] = data ?? [];
 
-    return <Today tickets={tickets.filter(active)} />;
+    const live = tickets.filter(active);
+    return <>
+      {joined === "1" && live.length > 0 && <VisitSteps step={3} />}
+      <Today tickets={live} />
+    </>;
   }
 
   if (!worker) {
@@ -657,18 +661,21 @@ export default async function Queue({
       />
       <main className="dl-customer-records dl-queue-content">
         {params.service && (
-          <Link href="/discover" className="dl-return-link">
-            Back to Explore
-          </Link>
+          <>
+            <Link href={editVisit("queue", params.trail, params.service, params.worker)} className="v100Back">
+              ← Change visit details
+            </Link>
+            <VisitSteps step={2} review />
+          </>
         )}
 
         <section className={params.service ? "dl-queue-join-panel" : "dl-queue-records-panel"}>
           {params.service ? (
-            <h1 style={{ fontSize: 26, letterSpacing: "-0.03em" }}>Join queue</h1>
+            <h1 style={{ fontSize: 26, letterSpacing: "-0.03em" }}>Review your queue visit</h1>
           ) : (
             <div className="v25Title">
               <h1>My tickets</h1>
-              <Link href="/discover">Join a queue</Link>
+              <Link href="/discover?visit=queue">Join a queue</Link>
             </div>
           )}
 

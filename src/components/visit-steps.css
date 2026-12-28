@@ -1,0 +1,68 @@
+#home .v100Track {
+  box-sizing:border-box; width:100%; min-width:0; margin:0 0 18px;
+  background:var(--dl-surface); border:1px solid var(--dl-border); border-radius:18px;
+  padding:clamp(14px,2.4vw,22px); color:var(--dl-text);
+}
+#home .v100Count {
+  display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap;
+  font:650 .87rem/1.4 Manrope,system-ui,sans-serif; margin-bottom:15px;
+}
+#home .v100Count strong {font:800 .95rem/1.4 Manrope,system-ui,sans-serif;color:var(--dl-text)}
+#home .v100Count span {color:var(--dl-muted);font:inherit}
+#home .v100Track ol {display:flex;list-style:none;padding:0;margin:0;align-items:center}
+#home .v100Track li {
+  display:flex;align-items:center;gap:7px;margin:0;padding:0;color:var(--dl-muted);
+  font:750 .9rem/1.35 Manrope,system-ui,sans-serif;letter-spacing:0;
+}
+#home .v100Track li:not(:last-child) {flex:1}
+#home .v100Track li:not(:last-child):after {content:"";height:2px;border-radius:2px;flex:1;background:var(--dl-border);margin:0 clamp(5px,1vw,14px) 0 0}
+#home .v100Track li[data-done=true]:after {background:#ff3d8b}
+#home .v100Track li span {
+  display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:50%;
+  background:var(--dl-surface-soft);color:inherit;border:1px solid var(--dl-border);font:inherit;
+}
+#home .v100Track li:is([aria-current],[data-done=true]) {color:var(--dl-text)}
+#home .v100Track li:is([aria-current],[data-done=true]) span {
+  color:var(--dl-selection-text);background:var(--dl-selection);border-color:transparent;
+}
+#home .v100Track li[aria-current] span {box-shadow:0 0 0 3px #ff3d8b44}
+#home .v100Track svg {color:inherit}
+#home .v100Modes {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 22px;
+}
+#home .v100Modes a {
+  position:relative;display:grid;justify-items:start;align-content:start;gap:4px;padding:clamp(13px,2vw,20px);
+  text-decoration:none;color:var(--dl-text);background:var(--dl-surface);border-radius:17px;
+  border:1px solid var(--dl-border);min-width:0;overflow-wrap:anywhere;
+}
+#home .v100Modes a[aria-current] {color:var(--dl-selection-text);background:var(--dl-selection);border-color:transparent}
+#home .v100Modes a > svg:first-child {width:23px;height:23px;margin-bottom:7px;color:inherit}
+#home .v100Modes a > svg:last-child {position:absolute;right:12px;top:12px;color:#0f1b3d;background:#ff65a5;border-radius:50%;box-sizing:border-box;padding:3px;width:21px;height:21px;stroke-width:3px}
+#home .v100Modes a strong {font:800 1.04rem/1.35 Manrope,system-ui,sans-serif;letter-spacing:-.025em;color:inherit}
+#home .v100Modes a span {font:550 .86rem/1.45 Manrope,system-ui,sans-serif;letter-spacing:0;color:inherit;opacity:.9}
+#home .v100Business {font:800 1.25rem/1.3 Manrope,system-ui,sans-serif;margin:0 0 14px;letter-spacing:-.03em;color:var(--dl-text)}
+#home .v100Detail {scroll-margin-top:calc(84px + env(safe-area-inset-top));min-width:0}
+#home .v100Detail .v100Track,#home .v100Detail .v100Modes {margin:0}
+#home .v100Summary,#home .v100Edits {
+  display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;min-width:0;
+}
+#home .v100Summary {background:var(--dl-surface-soft);color:var(--dl-text);border:1px solid var(--dl-border);border-radius:14px;padding:8px 14px}
+#home .v100Summary strong {font:750 1rem/1.4 Manrope,system-ui,sans-serif;color:inherit;overflow-wrap:anywhere}
+#home .v100Edits {width:100%;border-top:1px solid var(--dl-border)}
+#home :is(.v100Edits,.v100Summary) a,#home a.v100Back {
+  min-height:44px;display:inline-flex;align-items:center;color:var(--dl-text);
+  font:750 .9rem/1.3 Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;
+}
+#home a.v100Back {margin-bottom:8px}
+#home :is(.v100Modes,.v100Detail) a:focus-visible,#home a.v100Back:focus-visible {outline:3px solid var(--dl-text);outline-offset:3px}
+@media(max-width:520px) {
+  #home .v100Track li {display:grid;grid-template-columns:1fr;justify-items:center;position:relative;flex:1;font-size:.82rem}
+  #home .v100Track li:not(:last-child):after {position:absolute;top:14px;left:calc(50% + 21px);width:calc(100% - 42px)}
+  #home .v100Modes {gap:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #home .v100Modes a {transition:background-color .18s,color .18s,transform .18s}
+  #home .v100Modes a:active {transform:scale(.98)}
+  #home .v100Detail :is(.dxServices,.dvTeam,.dvBooking),#home .v100Track li[aria-current] span {animation:visit100In .2s ease-out}
+  @keyframes visit100In {from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+}

@@ -1,3 +1,4 @@
+import { VisitSteps, editVisit } from "@/components/VisitSteps";
 import HistoryGrid from "./HistoryGrid";
 import { VisitPass, VisitSchedule, visitClock, visitDate, visitRange } from "./VisitPass";
 import CancelVisit from "./CancelVisit";
@@ -369,6 +370,14 @@ export default async function BookingContent({
       )}
 
       <div className={owner ? "min-w-0" : "dl-booking-customer-content dl-customer-records"}>
+        {!owner && p.service && (
+          <>
+            <Link className="v100Back" href={editVisit("appointment", p.trail, p.service, p.worker)}>
+              ← Change visit details
+            </Link>
+            <VisitSteps step={2} review />
+          </>
+        )}
         {!owner && p.service &&
           (valid ? (
             
@@ -376,7 +385,7 @@ export default async function BookingContent({
   <div className="drHeading">
     <h2>Review your appointment</h2>
     <p>
-      Check your visit details before confirming.
+      Confirm the time, price and contact details below.
     </p>
   </div>
 
@@ -454,9 +463,7 @@ export default async function BookingContent({
         <strong>{money(offer.price_pesewas)}</strong>
       </div>
 
-      <p className="drMuted">
-        Check the date and time before you confirm.
-      </p>
+
     </div>
 
     <form action={submit} className="drForm">
@@ -527,6 +534,7 @@ export default async function BookingContent({
           ) : (
             <p>Bookings are closed or this selection is unavailable.</p>
           ))}
+        {confirmedVisit && <VisitSteps step={3} />}
         {confirmedVisit && (
     <section className="drSuccess" role="status">
       <div className="drSuccessIcon">
@@ -554,13 +562,14 @@ export default async function BookingContent({
     </section>
   )}
 
+        {(owner || !p.service) && <>
         {owner ? (
           <h1 style={{ fontSize: 26 }}>Business appointments</h1>
         ) : (
           <div className="v25Title">
             <h1>My bookings</h1>
             {!p.service && !p.move && (
-              <Link href="/discover">New booking</Link>
+              <Link href="/discover?visit=appointment">New booking</Link>
             )}
           </div>
         )}
@@ -785,6 +794,7 @@ export default async function BookingContent({
         )}
 
         {renderRecords()}
+        </>}
       </div>
       {!owner && <AppNavigation />}
     </div>

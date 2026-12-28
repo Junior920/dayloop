@@ -1,3 +1,4 @@
+import { VisitSteps, VisitOptions } from "@/components/VisitSteps";
 import { Suspense } from "react";
 
 import {
@@ -33,6 +34,8 @@ export default async function Discover({
   searchParams,
 }: {
   searchParams: Promise<{
+    visit?: string;
+    worker?: string;
     q?: string;
     category?: string;
     area?: string;
@@ -111,7 +114,8 @@ export default async function Discover({
     );
   });
 
-  const filter = new URLSearchParams();
+  const mode = params.visit === "queue" ? "queue" : "appointment";
+  const filter = new URLSearchParams({ visit: mode });
 
   if (q) filter.set("q", q);
 
@@ -187,19 +191,24 @@ export default async function Discover({
 
         <div className="dx">
           {slug ? (
+            <>
             <Link className="dxBack" href={back}>
-              &larr; {filter.size ? "Back to results" : "All businesses"}
+              &larr; {filter.size > 1 ? "Back to results" : "All businesses"}
             </Link>
+            </>
           ) : (
             <>
-              <h1>Find a service</h1>
-              <p className="v25Intro">Choose a business to book a visit or join a queue.</p>
+              <VisitSteps step={1} />
+              <h1>How would you like to visit?</h1>
+              <VisitOptions mode={mode} query={filter.toString()} />
+              <h2 className="v100Business">Choose a business</h2>
 
               <form
                 action="/discover"
                 className="dxSearch"
                 key={back}
               >
+                <input type="hidden" name="visit" value={mode} />
                 <label>
                   <Search size={19} aria-hidden />
 
@@ -254,7 +263,7 @@ export default async function Discover({
                   </strong>
 
                   {(q || category || area) && (
-                    <Link href="/discover">
+                    <Link href={"/discover?visit=" + mode}>
                       Clear filters
                     </Link>
                   )}
@@ -352,6 +361,8 @@ export default async function Discover({
                         )}
 
                         <BranchMenu
+                          mode={mode}
+                          worker={params.worker}
                           filters={filter.toString()}
                           slug={shop.public_slug}
                           branch={params.branch}
@@ -381,10 +392,10 @@ export default async function Discover({
                           href={href}
                           prefetch={false}
                           aria-label={
-                            "View services at " + shop.name
+                            "Continue with " + shop.name
                           }
                         >
-                          View services
+                          Continue
 
                           <ArrowRight size={18} aria-hidden />
                         </Link>

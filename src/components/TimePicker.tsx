@@ -31,7 +31,9 @@ export default function TimePicker({
   service,
   worker,
   name,
+  trail = "",
 }: {
+  trail?: string;
   service: string;
   worker: string;
   name: string;
@@ -364,6 +366,7 @@ export default function TimePicker({
               new URLSearchParams({
                 service,
                 worker,
+                trail,
                 start: choice.starts_at,
                 end: choice.ends_at,
               })

@@ -6,13 +6,9 @@ import { matchesText } from "./WorkspaceTools";
 import "./visit-tools.css";
 import {
   UsersRound,
-  Check,
-  CalendarDays,
-  Ticket,
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 type ServiceRow = {
   id: string;
@@ -64,16 +60,13 @@ export type Candidate = {
   status: string;
 };
 
-export default function WorkerChoice({ team }: { team: Candidate[] }) {
-  const params = useSearchParams();
-
-  const [mode, setMode] = useState<"appointment" | "queue">(
-    "appointment"
-  );
-
-  const service = params.get("service");
-  const choice = params.get("worker");
-
+export default function WorkerChoice({ team, mode, trail, choice, service }: {
+  choice?: string;
+  service: string;
+  team: Candidate[];
+  mode: "appointment" | "queue";
+  trail: string;
+}) {
   const [term, setTerm] = useState("");
   const options = [
     {
@@ -97,7 +90,8 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
 
   return (
     <div className="dvWorkers">
-      <h2>Choose your worker</h2>
+      {!selected && (<>
+      <h2>Choose a professional</h2>
 
       <p className="dvHint">Choose someone or let the business assign an available worker.</p>
       {team.length > 2 && (
@@ -109,15 +103,13 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
       )}
       {term && <p role="status" className="v49Info">
         {matches.length ? matches.length + (matches.length === 1 ? " worker" : " workers") : "No matching workers."}
-        {selected && selected.worker_id !== "any" && !matches.includes(selected) && " Still selected · " + selected.name}
       </p>}
       <div className="dvTeam">
         {[options[0], ...matches].map((worker) => {
-          const query = new URLSearchParams(params.toString());
+          const query = new URLSearchParams(trail);
 
           query.set("worker", worker.worker_id);
 
-          const active = selected === worker;
           const any = worker.worker_id === "any";
 
           const initials = worker.name
@@ -131,10 +123,8 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
           return (
             <Link
               key={worker.worker_id}
-              href={"/discover?" + query.toString()}
-              scroll={false}
+              href={"/discover?" + query.toString() + "#visit-details"}
               prefetch={false}
-              aria-current={active ? "true" : undefined}
               className="dvWorker"
             >
               <span className="dvAvatar" aria-hidden="true">
@@ -154,7 +144,7 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
               </span>
 
               <span className="dvCheck" aria-hidden="true">
-                {active && <Check size={15} strokeWidth={3} />}
+                <ArrowRight size={16} />
               </span>
             </Link>
           );
@@ -162,36 +152,19 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
       </div>
 
       <p className="dvHint">
-        Status was checked when this page opened. Choose a date to see appointment times.
+        {mode === "queue" ? "Queue availability is checked before you join." : "Choose a professional to see available times."}
       </p>
 
-      {choice && !selected && (
+      {choice && (
         <p role="alert">Please choose a worker again.</p>
       )}
 
+      </>)}
       {selected && service && (
         <div className="dvBooking">
-          <h2>How would you like to visit?</h2>
-          <p className="v49Choice">Worker · <strong>{selected.name}</strong></p>
-
-          <div className="dvModes" role="group" aria-label="Visit type">
-            <button
-              type="button"
-              aria-pressed={mode === "appointment"}
-              onClick={() => setMode("appointment")}
-            >
-              <CalendarDays size={20} />
-              Appointment
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={mode === "queue"}
-              onClick={() => setMode("queue")}
-            >
-              <Ticket size={20} />
-              Live queue
-            </button>
+          <div className="v100Summary">
+            <strong>{selected.name}</strong>
+            <Link href={"/discover?" + trail + "#visit-details"}>Change professional</Link>
           </div>
 
           {mode === "queue" && (
@@ -209,22 +182,24 @@ export default function WorkerChoice({ team }: { team: Candidate[] }) {
                   new URLSearchParams({
                     service,
                     worker: selected.worker_id,
+                    trail,
                   })
                 }
               >
-                Continue to queue
+                Review queue details
                 <ArrowRight size={19} />
               </Link>
             </div>
           )}
-          <div className="dvSchedule" hidden={mode !== "appointment"}>
+          {mode === "appointment" && <div className="dvSchedule">
             <TimePicker
               key={service + "/" + selected.worker_id}
               service={service}
               worker={selected.worker_id}
               name={selected.name}
+              trail={trail}
             />
-          </div>
+          </div>}
         </div>
       )}
     </div>
