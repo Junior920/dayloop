@@ -105,6 +105,7 @@ export default async function Businesses({ status }: { status?: string }) {
 
       <details open={!data.length || status === "failed" || status === "duplicate"}>
         <summary>Register a business</summary>
+        <p className="v80RegistrationHelp">Start with your business name and first location. You can add services and invite staff from the dashboard.</p>
 
         <form action={register}>
           <label>

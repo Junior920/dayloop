@@ -19,6 +19,7 @@ export default function HistoryGrid({ entries, children, kind }: {
   const [status, setStatus] = useState("");
   const [month, setMonth] = useState("");
   const [day, setDay] = useState("");
+  const [expanded, setExpanded] = useState(false);
   const [oldest, setOldest] = useState(false);
   const [page, setPage] = useState(0);
   const results = useRef<HTMLParagraphElement>(null);
@@ -59,18 +60,28 @@ export default function HistoryGrid({ entries, children, kind }: {
 
   return (
     <div className="dhBrowser">
-      <div className="dhFilters" role="search" aria-label={"Past " + kind}>
+      <div className="d90History" role="search" aria-label={"Past " + kind}>
+        <div className="d90Search">
         <label>
           <Search size={18} aria-hidden="true" />
           <input type="search" value={search} aria-label={"Search past " + kind}
             placeholder="Name, number, service or date"
             onChange={event => { setSearch(event.target.value); setPage(0); }} />
         </label>
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            Filters{(status || month || day) ? " (" + [status, month, day].filter(Boolean).length + ")" : ""}
+            <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+          </button>
+        </div>
+        {expanded && <div className="d90Options">
+        <label>Status
         <select aria-label="Filter by status" value={status}
           onChange={event => { setStatus(event.target.value); setPage(0); }}>
           <option value="">All statuses</option>
           {statuses.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
+        </label>
+        <label>Month
         <select aria-label="Filter by month" value={month}
           onChange={event => { setMonth(event.target.value); setDay(""); setPage(0); }}>
           <option value="">All months</option>
@@ -78,10 +89,7 @@ export default function HistoryGrid({ entries, children, kind }: {
             {date.format(new Date(value + "-01T12:00:00Z"))}
           </option>)}
         </select>
-        {(search || month || day || status) && <button type="button"
-          onClick={() => { setSearch(""); setStatus(""); setMonth(""); setDay(""); setPage(0); }}>Clear filters</button>}
-      </div>
-      <div className="v60Filter">
+        </label>
         <label>Exact date
           <input type="date" value={day} onChange={event => {
             setDay(event.target.value);
@@ -89,7 +97,13 @@ export default function HistoryGrid({ entries, children, kind }: {
             setPage(0);
           }} />
         </label>
-        {day && <button type="button" onClick={() => { setDay(""); setPage(0); }}>Clear date</button>}
+        </div>}
+        {(search || status || month || day) && (
+          <div className="d90Applied">
+            <span>{[status, month ? date.format(new Date(month + "-01T12:00:00Z")) : "", day].filter(Boolean).join(" · ")}</span>
+            <button type="button" onClick={() => { setSearch(""); setStatus(""); setMonth(""); setDay(""); setPage(0); }}>Clear filters</button>
+          </div>
+        )}
       </div>
       <div className="v25ResultRow">
       <p className="dhResults" role="status" ref={results} tabIndex={-1}>

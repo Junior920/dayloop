@@ -3,10 +3,14 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { ThemeButton } from "@/components/Theme";
 
+import { Suspense } from "react";
+import { InboxBadge } from "./Notifications";
 import "./customer-header.css";
+import "./workspace-v80.css";
 import "./dayloop-shell.css";
 
 type Props = {
+  inboxHref?: string;
   homeHref?: string;
   workspace?: string;
   badge?: React.ReactNode;
@@ -14,7 +18,7 @@ type Props = {
   email?: string | null;
 };
 
-export default function CustomerHeader({ name, email, badge, homeHref = "/account", workspace }: Props) {
+export default function CustomerHeader({ name, email, badge, homeHref = "/account", workspace, inboxHref = "/account?view=notifications" }: Props) {
   const displayName =
     name?.trim() || email?.split("@")[0] || "Customer";
 
@@ -45,13 +49,13 @@ export default function CustomerHeader({ name, email, badge, homeHref = "/accoun
         {workspace && <strong className="d70BusinessName">{workspace}</strong>}
         <div className="dl-customer-header-actions">
           <Link
-            href="/account?view=notifications"
+            href={inboxHref} prefetch={false}
             className="dl-customer-header-icon"
             title="Notifications"
           >
             <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
             <span className="sr-only">Notifications </span>
-            {badge}
+            {badge ?? <Suspense fallback={null}><InboxBadge /></Suspense>}
           </Link>
 
           <ThemeButton />

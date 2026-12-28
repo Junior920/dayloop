@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode } from "react";
 
 import {
+  Bell,
   LayoutDashboard,
   Store,
   MapPin,
@@ -35,6 +36,7 @@ const tabs = [
   ["workers", "Workers", UsersRound],
   ["queue", "Live queue", Ticket],
   ["subscription", "Subscription", CreditCard],
+  ["notifications", "Notifications", Bell],
 ] as const;
 
 type Props = {
@@ -95,8 +97,8 @@ export default function OwnerPanel({
 
   const stats = [
     ["Branches", shop.branches.length, MapPin, "branches"],
-    ["Active services", count, Scissors, "services"],
-    ["Paused services", rows.length - count, CirclePause, "services"],
+    ["Active services", count, Scissors, "services&availability=active"],
+    ["Paused services", rows.length - count, CirclePause, "services&availability=paused"],
   ] as const;
 
   const card =
@@ -176,8 +178,8 @@ export default function OwnerPanel({
 
           <Link
             href="/account"
-            aria-label="My account"
-            title="My account"
+            aria-label="Customer mode"
+            title="Customer mode"
             className="
               mt-auto hidden lg:flex
               gap-3 items-center p-4
@@ -187,7 +189,7 @@ export default function OwnerPanel({
           >
             <UserRound size={19} />
 
-            <span hidden={mini}>My account</span>
+            <span hidden={mini}>Customer mode</span>
           </Link>
         </div>
       </aside>
@@ -330,7 +332,7 @@ export default function OwnerPanel({
 
               <div
                 className="
-                  relative overflow-hidden
+                  v80Hero relative overflow-hidden
                   rounded-2xl bg-stone-900
                   text-white
                 "
@@ -394,7 +396,7 @@ export default function OwnerPanel({
                       text-sm
                     "
                   >
-                    <a
+                    <Link
                       href={url("bookings")}
                       className="
                         flex items-center gap-2
@@ -404,7 +406,7 @@ export default function OwnerPanel({
   "
                     >
                       Manage bookings
-                    </a>
+                    </Link>
 
                     <Link
                       href={url("profile")}
@@ -424,55 +426,19 @@ export default function OwnerPanel({
 
               {/* STATISTICS */}
 
-              <div className="grid sm:grid-cols-3 gap-3 my-5">
+              <nav className="v80Numbers" aria-label="Business summary">
                 {stats.map(([label, value, Icon, target]) => (
-                  <Link
-                    key={label}
-                    href={url(target)}
-                    className={
-                      card +
-                      " flex items-center gap-3 p-4 sm:p-5 transition-transform hover:-translate-y-1"
-                    }
-                  >
-                    <span
-                      className="
-                          rounded-xl
-                          bg-[var(--soft)]
-                          p-3
-                          text-[var(--accent)]
-                        "
-                    >
-                      <Icon size={20} />
-                    </span>
-
-                    <div
-                      className="
-                          flex flex-1
-                          items-center
-                          justify-between
-                          sm:items-start
-                          sm:flex-col
-                          gap-1
-                        "
-                    >
-                      <span
-                        className="
-                            text-sm
-                            text-[var(--muted)]
-                          "
-                      >
-                        {label}
-                      </span>
-
-                      <strong className="text-3xl">{value}</strong>
-                    </div>
+                  <Link key={label} href={url(target)}>
+                    <span><Icon size={18} aria-hidden="true" /></span>
+                    <strong>{value}</strong>
+                    <span>{label}</span>
                   </Link>
                 ))}
-              </div>
+              </nav>
 
               {/* BRANCH SUMMARY */}
 
-              <div className={card + " p-5 sm:p-6"}>
+              <div className={card + " v80Branches p-5 sm:p-6"}>
                 <div
                   className="
                     flex flex-wrap
@@ -481,24 +447,13 @@ export default function OwnerPanel({
                   "
                 >
                   <strong className="text-xl tracking-tight">
-                    Branch summary
+                    Services by branch
                   </strong>
 
-                  <Link
-                    href={url("branches")}
-                    className="
-                      flex items-center gap-1
-                      text-sm
-                      text-[var(--accent)]
-                    "
-                  >
-                    Manage branches
-                    <ArrowUpRight size={16} />
-                  </Link>
                 </div>
 
                 {shop.branches.length === 0 ? (
-                  <p className="w29Hint">Add your first branch to start setting up services.</p>
+                  <p className="w29Hint">Use Branches to add your first location.</p>
                 ) : (
                   <ul className="w29Branches">
                     {shop.branches.map(branch => {
@@ -508,7 +463,7 @@ export default function OwnerPanel({
                         <li key={branch.id}>
                           <Link href={url("services") + "#services-" + branch.id}>
                             <strong>{branch.name}</strong>
-                            <span>{prices.length === 0 ? "Add or activate a service" :
+                            <span>{prices.length === 0 ? "No active services" :
                               prices.length + (prices.length === 1 ? " active service" : " active services")}</span>
                             <b>{prices.length ? "From GH₵" + (Math.min(...prices) / 100).toFixed(2) : "Set up services"}
                               <ArrowUpRight size={17} aria-hidden="true" />

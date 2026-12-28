@@ -28,6 +28,7 @@ import AppNavigation from "@/components/AppNavigation";
 import TicketRefresh from "@/components/TicketRefresh";
 import { redirect } from "next/navigation";
 import { client, currentUser } from "@/lib/auth";
+import "./operations-panel.css";
 import CustomerHeader from "@/components/CustomerHeader";
 
 async function removeAppointment(form: FormData) {
@@ -215,6 +216,11 @@ export default async function BookingContent({
   const search = (p.q ?? "").trim().toLowerCase().slice(0, 100);
 
   const today = new Date(now).toISOString().slice(0, 10);
+  const tomorrow = new Date(now + 86400000).toISOString().slice(0, 10);
+  const requested = p.visitDay ?? "";
+  const dayTime = Date.parse(requested + "T00:00:00Z");
+  const visitDay = owner && /^\d{4}-\d{2}-\d{2}$/.test(requested) && Number.isFinite(dayTime)
+    && new Date(dayTime).toISOString().slice(0, 10) === requested ? requested : "";
 
   const stats = [
     {
@@ -253,7 +259,10 @@ export default async function BookingContent({
               String(value ?? "").toLowerCase().includes(search)
             );
 
-        return matchesBranch && matchesSearch;
+        const starts = Date.parse(v.starts_at);
+        const matchesDay = !visitDay || (Number.isFinite(starts) &&
+          new Date(starts).toISOString().slice(0, 10) === visitDay);
+        return matchesBranch && matchesSearch && matchesDay;
       })
     : allRows;
 
@@ -298,7 +307,7 @@ export default async function BookingContent({
     (option) => option.value === p.status
   ) ? p.status : "all";
 
-  const ownerUrl = (status: string) => {
+  const ownerUrl = (status: string, day = visitDay) => {
     const params = new URLSearchParams({
       shop: ownerShop ?? "",
       view: "bookings",
@@ -307,6 +316,7 @@ export default async function BookingContent({
 
     if (p.q) params.set("q", p.q);
     if (selectedBranch) params.set("branch", selectedBranch);
+    if (day) params.set("visitDay", day);
 
     return "/dashboard?" + params.toString();
   };
@@ -549,7 +559,7 @@ export default async function BookingContent({
         ) : (
           <div className="v25Title">
             <h1>My bookings</h1>
-            {!p.service && !p.move && visibleRows.length > 0 && (
+            {!p.service && !p.move && (
               <Link href="/discover">New booking</Link>
             )}
           </div>
@@ -557,7 +567,7 @@ export default async function BookingContent({
         {owner && (
           <>
             <p className="dl-booking-description">
-              Manage appointments, customer arrivals and service progress.
+              Totals cover all branches. Filters below apply to the appointment list.
             </p>
 
             {!visits.error && (
@@ -577,7 +587,8 @@ export default async function BookingContent({
             <form
               action="/dashboard"
               method="get"
-              className="dl-booking-filters"
+              key={JSON.stringify([visitDay, selectedBranch, p.q, selectedStatus])}
+              className="dl-booking-filters op75BookingFilters"
             >
               <input type="hidden" name="shop" value={ownerShop ?? ""} />
               <input type="hidden" name="view" value="bookings" />
@@ -606,11 +617,15 @@ export default async function BookingContent({
                 </select>
               </label>
 
+              <label>
+                Appointment date (GMT)
+                <input type="date" name="visitDay" defaultValue={visitDay} />
+              </label>
               <button type="submit" className="btn accent">
                 Apply filters
               </button>
 
-              {(search || selectedBranch || selectedStatus !== "all") && (
+              {(search || selectedBranch || visitDay || selectedStatus !== "all") && (
                 <a
                   href={"/dashboard?shop=" + ownerShop + "&view=bookings"}
                   className="dl-booking-clear"
@@ -720,6 +735,13 @@ export default async function BookingContent({
         {p.msg === "visit" && <p role="status">Appointment updated.</p>}
 
         {owner && (
+          <>
+          <div className="op75Days" role="group" aria-label="Appointment dates">
+            {[["", "All dates"], [today, "Today"], [tomorrow, "Tomorrow"]].map(([key, label]) => (
+              <Link key={label} href={ownerUrl(selectedStatus ?? "all", key)} scroll={false}
+                aria-current={visitDay === key ? "date" : undefined}>{label}</Link>
+            ))}
+          </div>
           <nav className="dl-booking-tabs dl-booking-owner-tabs"
                aria-label="Appointment status">
             {statusOptions.map((option) => (
@@ -734,6 +756,7 @@ export default async function BookingContent({
               </Link>
             ))}
           </nav>
+          </>
         )}
 
         <div className="dl-booking-toolbar">
@@ -758,11 +781,6 @@ export default async function BookingContent({
                   ? "Your previous appointments will appear here."
                   : "Discover a business and book your next appointment."}
             </p>
-            {!owner && history === "upcoming" && (
-              <Link href="/discover" className="btn accent">
-                Explore businesses
-              </Link>
-            )}
           </div>
         )}
 
@@ -1019,7 +1037,7 @@ export default async function BookingContent({
                   !v.serving_at &&
                   v.status === "confirmed" &&
                   Date.parse(v.ends_at) <= now && (
-                    <details>
+                    <details className="v80Outcome">
                       <summary>Record visit outcome</summary>
                       <form action={submit} className="mt-3 grid gap-3">
                         <input type="hidden" name="owner" value="1" />
@@ -1047,7 +1065,7 @@ export default async function BookingContent({
                           </select>
                         </label>
                         <p className="text-sm">
-                          Saving this outcome closes the visit.
+                          Check the outcome before saving. This closes the visit.
                         </p>
                         <button className="btn accent">Save outcome</button>
                       </form>

@@ -1,0 +1,335 @@
+/* Shared identity and inbox. Keep the count inside the header touch target. */
+[data-dayloop-mode] .dl-account .dla-content .dla-hub-profile .dla-avatar.v80Initials {
+  display:inline-grid!important; place-items:center; flex:none; background:#fff!important;
+  color:#0f1b3d!important; -webkit-text-fill-color:#0f1b3d!important; opacity:1;
+  font:800 1.1rem/1 Manrope,system-ui,sans-serif; letter-spacing:0; text-indent:0;
+}
+[data-dayloop-mode] .dl-customer-header .dl-customer-header-icon .dnBadge {
+  position:absolute!important; display:grid!important; place-items:center; top:-4px!important; right:-4px!important;
+  min-width:20px; height:20px; padding:0 4px; box-sizing:border-box; border:2px solid var(--dl-surface);
+  border-radius:30px; background:#ff5598!important; color:#0f1b3d!important; pointer-events:none;
+  font:800 11px/1 Manrope,system-ui,sans-serif; letter-spacing:0; transform:none!important;
+}
+[data-dayloop-mode] .dl-customer-header .dnBadge > span[aria-hidden=true] { color:#0f1b3d!important; font:inherit; padding:0; background:none }
+[data-dayloop-mode] .dl-customer-header-icon .sr-only {
+  position:absolute!important; width:1px!important; height:1px!important; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+}
+#home .dl-account.v80Inbox,#home .dl-account.v80Inbox > .dla-content {
+  display:block; width:100%; max-width:960px; box-sizing:border-box; margin:0 auto; padding:0;
+  min-height:0; background:transparent; color:var(--dl-text); overflow:visible;
+}
+#home .v80Inbox .v80Back { display:inline-flex; align-items:center; min-height:44px; gap:8px; font-weight:750; color:var(--dl-text) }
+#home .v80Inbox .v80Scope { font:500 .94rem/1.55 Manrope,system-ui,sans-serif; color:var(--dl-muted); margin:0 0 16px }
+[data-dayloop-mode] .dl-account .dla-content .dlInboxPanel {
+  width:100%; max-width:960px; min-width:0; padding:clamp(12px,2vw,24px);
+  box-sizing:border-box; background:var(--dl-surface); border:1px solid var(--dl-border); border-radius:20px;
+}
+[data-dayloop-mode] .dl-account .dlInboxPanel .dnInbox .dpMessages {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:12px;
+}
+[data-dayloop-mode] .dl-account .dlInboxPanel .dnInbox .dpMessages article {
+  display:grid; grid-template-rows:auto 1fr auto; gap:12px; margin:0; padding:16px;
+  background:var(--dl-surface-soft); border-radius:16px; border:1px solid var(--dl-border);
+}
+[data-dayloop-mode] .dl-account .dlInboxPanel .dnInbox .dpMessages article[data-unread=true] {
+  border-inline-start:4px solid var(--dl-pink); background:color-mix(in srgb,var(--dl-pink) 4%,var(--dl-surface));
+}
+[data-dayloop-mode] .dl-account .dlInboxPanel .dnInbox .dpMessages .d20read {
+  display:flex; flex-direction:column; align-items:start; gap:7px; color:var(--dl-text);
+  font:inherit; padding:0; border:0; background:none; width:100%; text-align:left; cursor:pointer; overflow-wrap:anywhere;
+}
+[data-dayloop-mode] .dlInboxPanel .d20read strong { font:800 1.05rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-text) }
+[data-dayloop-mode] .dlInboxPanel .d20read span { font:500 .93rem/1.52 Manrope,system-ui,sans-serif; color:var(--dl-muted); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden }
+[data-dayloop-mode] .dlInboxPanel .d20read b { font:750 .9rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-text) }
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dnRow { gap:6px; flex-wrap:wrap; align-items:center }
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dnBtn { min-height:44px; font:700 .88rem/1.4 Manrope,system-ui,sans-serif }
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dnDanger { color:var(--dl-error)!important }
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dnNew { background:var(--dl-selection); color:var(--dl-selection-text); letter-spacing:0; text-transform:none }
+[data-dayloop-mode] .dlInboxPanel .dnInbox small { color:var(--dl-muted); font:600 .82rem/1.45 Manrope,system-ui,sans-serif; letter-spacing:0; text-transform:none }
+[data-dayloop-mode] .dlInboxPanel .dnInbox dialog[open] { background:var(--dl-surface); color:var(--dl-text); padding:20px; border-radius:20px; max-height:80dvh; overflow:auto }
+[data-dayloop-mode] .dl-account .dla-content .v80WorkerLink { display:grid; width:100%; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; padding:17px; text-align:left; background:var(--dl-surface-soft); color:var(--dl-text); border:1px solid var(--dl-border); border-radius:16px; height:auto; white-space:normal }
+[data-dayloop-mode] .dl-account .dla-content .v80WorkerLink small { display:block; color:var(--dl-muted); margin-top:4px; font:500 .91rem/1.45 Manrope,system-ui,sans-serif; letter-spacing:0 }
+[data-dayloop-mode] .dl-account .dla-content .dla-business-open { background:#ff3d8b!important; color:#0f1b3d!important; font-weight:800 }
+[data-dayloop-mode] .dl-account .dla-content .dla-business-open > * { color:inherit!important }
+[data-dayloop-mode] .dl-account .dla-content .v21Hint { color:var(--dl-muted); display:block; line-height:1.5; font-size:.92rem }
+
+/* Owner overview */
+#home.dl-owner .owner-view .v80Hero { border-radius:22px; background:#0f1b3d }
+#home.dl-owner .owner-view .v80Hero > div { background:linear-gradient(100deg,#08142aef,#0f1b3d90 75%,#0f1b3d52); padding:clamp(20px,3vw,32px) }
+#home.dl-owner .owner-view .v80Hero :is(h1,span,a,svg) { color:white!important }
+#home.dl-owner .owner-view .v80Hero a { min-height:44px; border-radius:12px; background:#0f1b3d96; border:1px solid #ffffff55; padding:10px 13px }
+#home.dl-owner .owner-view nav.v80Numbers {
+  position:static!important; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(8px,1.4vw,16px); width:100%; max-width:none; margin:18px 0; height:auto;
+  background:transparent; padding:0; border:0; box-shadow:none; transform:none;
+}
+#home.dl-owner .owner-view .v80Numbers a {
+  display:grid; gap:7px; grid-template-rows:auto auto 1fr; align-content:start; justify-items:start;
+  padding:clamp(11px,1.7vw,21px); background:var(--dl-surface); border:1px solid var(--dl-border);
+  box-shadow:0 5px 16px #0f1b3d06; color:var(--dl-text); border-radius:17px; min-width:0;
+  text-align:left; text-decoration:none; height:auto; white-space:normal;
+}
+#home.dl-owner .v80Numbers a span:first-child { display:grid; place-items:center; background:var(--dl-surface-soft); color:var(--dl-text); border-radius:11px; width:36px; height:36px }
+#home.dl-owner .v80Numbers a:nth-child(2) span:first-child { color:var(--dl-success); background:color-mix(in srgb,var(--dl-success) 10%,var(--dl-surface)) }
+#home.dl-owner .v80Numbers a:nth-child(3) span:first-child { color:var(--dl-warning); background:color-mix(in srgb,var(--dl-warning) 10%,var(--dl-surface)) }
+#home.dl-owner .v80Numbers a svg { color:inherit!important; stroke:currentColor }
+#home.dl-owner .v80Numbers a strong { color:var(--dl-text); font:800 clamp(1.5rem,3vw,2rem)/1.1 Manrope,system-ui,sans-serif; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+#home.dl-owner .v80Numbers a span:last-child { font:650 clamp(.82rem,1.5vw,.96rem)/1.38 Manrope,system-ui,sans-serif; color:var(--dl-muted); overflow-wrap:anywhere }
+#home.dl-owner .owner-view :is(.v80Branches,.dlVisitReport,.v80Billing .dpUsage,.v80Billing .dpLedger) {
+  background:var(--dl-surface); border:1px solid var(--dl-border); color:var(--dl-text); padding:clamp(15px,2vw,24px); border-radius:20px; min-width:0;
+}
+#home.dl-owner .v80Branches .w29Branches { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; padding:0; list-style:none }
+#home.dl-owner .v80Branches .w29Branches li a { display:grid; padding:15px; gap:5px; background:var(--dl-surface-soft); border:1px solid var(--dl-border); border-radius:14px; color:var(--dl-text) }
+#home.dl-owner .v80Branches .w29Branches li a strong { color:var(--dl-text); font-size:1.04rem }
+#home.dl-owner .v80Branches .w29Branches li a span { color:var(--dl-muted); font-size:.92rem }
+#home.dl-owner .v80Branches .w29Branches li a b { display:flex; justify-content:space-between; align-items:center; color:var(--dl-text); margin-top:8px }
+#home.dl-owner .dlVisitReport [data-dl-metrics=visits],#home.dl-owner .dl-owner-bookings .dl-booking-stats {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); gap:12px;
+}
+#home.dl-owner .dlVisitReport [data-dl-metrics=visits] > div,#home.dl-owner .dl-owner-bookings .dl-booking-stat {
+  background:var(--dl-surface-soft); padding:16px; border:1px solid var(--dl-border); color:var(--dl-text);
+  display:flex; flex-direction:column; align-items:start; gap:10px; border-radius:16px; margin:0; min-width:0;
+}
+#home.dl-owner .dlVisitReport [data-dl-metrics=visits] dt,#home.dl-owner .dl-booking-stat-top { font:650 .93rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-muted) }
+#home.dl-owner .dlVisitReport [data-dl-metrics=visits] dd,#home.dl-owner .dl-booking-stat > strong { font:800 1.4rem/1.25 Manrope,system-ui,sans-serif; color:var(--dl-text); overflow-wrap:anywhere; max-width:100% }
+#home.dl-owner .dlVisitReport .w29Mix { background:linear-gradient(115deg,#0f1b3d,#243e69); color:white; border-radius:17px; padding:18px }
+#home.dl-owner .dlVisitReport .w29Mix :is(span,strong,p) { color:white!important }
+@media(max-width:620px) {
+  #home.dl-owner .dlVisitReport [data-dl-metrics=visits],#home.dl-owner .dl-owner-bookings .dl-booking-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+  #home.dl-owner .dlVisitReport [data-dl-metrics=visits] > div:last-child { grid-column:1/-1 }
+  #home.dl-owner .dlVisitReport [data-dl-metrics=visits] > div,#home.dl-owner .dl-owner-bookings .dl-booking-stat { padding:12px }
+}
+
+/* Worker and branch desks */
+#home.workday.v80Worker,#home.workday:has(.w44Branch) {
+  min-height:100dvh; background:var(--dl-surface-soft); color:var(--dl-text);
+  font-family:Manrope,system-ui,sans-serif;
+}
+#home.workday.v80Worker main {
+  width:100%; max-width:900px; padding:clamp(15px,3vw,30px); padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));
+  margin:0 auto; box-sizing:border-box; min-width:0; color:var(--dl-text);
+}
+#home.workday :is(main,.w44Branch) nav:not(.dnInbox nav) {
+  position:static; inset:auto; height:auto; max-width:none; width:100%; padding:0; display:flex;
+  flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; border:0; box-shadow:none; background:none;
+}
+#home.workday main nav :is(a,button) {
+  display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:8px 12px; border-radius:12px;
+  text-decoration:none; color:var(--dl-text)!important; background:var(--dl-surface); border:1px solid var(--dl-border);
+  font:700 .92rem/1.4 Manrope,system-ui,sans-serif;
+}
+#home.workday main h1 { font:800 clamp(1.75rem,4vw,2.3rem)/1.18 Manrope,system-ui,sans-serif; color:var(--dl-text); margin:20px 0 7px; letter-spacing:-.04em }
+#home.workday main > p,#home.workday.v80Worker main section > p { color:var(--dl-muted); font:500 .96rem/1.55 Manrope,system-ui,sans-serif }
+#home.workday :is(main,.w44Branch) header:not(.dl-customer-header) {
+  position:static!important; display:block; height:auto; width:100%; min-width:0; box-sizing:border-box;
+  background:radial-gradient(ellipse at top right,#2d4c79,transparent 72%),#0f1b3d!important;
+  border:1px solid #ffffff21; color:white; border-radius:21px; padding:clamp(18px,3vw,28px); margin:20px 0 15px;
+}
+#home.workday main header:not(.dl-customer-header) :is(h2,p,strong,small,span) { color:white!important; font-family:Manrope,system-ui,sans-serif; text-transform:none; letter-spacing:0; overflow-wrap:anywhere }
+#home.workday main header:not(.dl-customer-header) p { font-size:.94rem; line-height:1.6; max-width:none; margin:4px 0 }
+#home.workday main header:not(.dl-customer-header) h2 { font:800 1.75rem/1.24 Manrope,system-ui,sans-serif; margin:12px 0; letter-spacing:-.03em }
+#home.workday.v80Worker main :is(h3,h4),#home.workday .w44Group h3 {
+  display:flex; align-items:center; gap:10px; font:800 1.15rem/1.4 Manrope,system-ui,sans-serif;
+  color:var(--dl-text); margin:22px 0 12px; padding-top:16px; border-top:1px solid var(--dl-border);
+}
+#home.workday.v80Worker main h3:before { content:""; flex:none; width:5px; height:20px; border-radius:8px; background:#ff3d8b }
+#home.workday.v80Worker main h3 + p { padding:18px; border:1px dashed var(--dl-border); background:var(--dl-surface); color:var(--dl-muted); border-radius:16px }
+#home.workday main :is(article:not(.dpMessages article),.w44Desk),#home.workday.v80Worker main > section:not(.dlInboxPanel) {
+  padding:clamp(15px,2vw,23px); background:var(--dl-surface); color:var(--dl-text);
+  border-radius:19px; border:1px solid var(--dl-border); min-width:0; overflow-wrap:anywhere; margin-block:14px;
+}
+#home.workday.v80Worker main form:not(.dnInbox form) { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:14px 0 }
+#home.workday main form button:not(.dnInbox button),#home.workday.v80Worker main .btn {
+  display:inline-flex; justify-content:center; align-items:center; min-height:46px; border:1px solid var(--dl-border);
+  padding:11px 17px; font:750 .94rem/1.4 Manrope,system-ui,sans-serif; border-radius:14px;
+  background:var(--dl-selection); color:var(--dl-selection-text); white-space:normal; overflow-wrap:anywhere;
+}
+#home.workday main form button.btn.accent:not(.dnInbox button) { background:#ff3d8b; color:#0f1b3d }
+#home.workday main form button:disabled { opacity:.58; cursor:not-allowed }
+
+/* Subscription comparison and payment records */
+#home.dl-owner section.v80Billing { color:var(--dl-text); min-width:0; container:bill80 / inline-size }
+#home.dl-owner section.v80Billing .dpOverview {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; margin:0 0 20px;
+}
+#home.dl-owner section.v80Billing .dpPass {
+  background:radial-gradient(ellipse at top right,#31527e,transparent 68%),#0f1b3d!important;
+  display:flex; flex-direction:column; justify-content:flex-start; gap:13px; color:white; padding:clamp(18px,2.2vw,26px);
+  border-radius:21px; min-width:0; overflow-wrap:anywhere; border:1px solid #ffffff25;
+}
+#home.dl-owner section.v80Billing .dpPass :is(h2,p,span,dt,dd,strong,svg) { color:#f7f9ff!important; letter-spacing:normal }
+#home.dl-owner section.v80Billing .dpPass h2 { font:800 clamp(1.6rem,3vw,2.15rem)/1.18 Manrope,system-ui,sans-serif; margin:0; letter-spacing:-.035em }
+#home.dl-owner section.v80Billing .dpPass .dpBadge { color:#0f1b3d!important; background:#fff!important; padding:6px 11px; border-radius:22px; font:750 .84rem/1.3 Manrope,system-ui,sans-serif }
+#home.dl-owner section.v80Billing .dpPass .dpRow { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:7px 12px; font-size:.94rem }
+#home.dl-owner section.v80Billing .dpPass dl { margin:0; padding-top:10px; border-top:1px solid #ffffff35; display:grid; gap:9px }
+#home.dl-owner section.v80Billing .dpPass dl :is(dt,dd) { margin:0; font-size:.9rem; line-height:1.5; font-variant-numeric:tabular-nums }
+#home.dl-owner section.v80Billing .dpPass .dpTrack { height:8px; border-radius:9px; background:#ffffff35; overflow:hidden; margin-top:10px }
+#home.dl-owner section.v80Billing .dpPass .dpTrack > div { background:#ff609e; height:100%; border-radius:inherit }
+#home.dl-owner section.v80Billing .dpUsage :is(h2,h3,strong,dd),#home.dl-owner section.v80Billing .dpLedger :is(h2,h3,strong,dd) { color:var(--dl-text); font-family:Manrope,system-ui,sans-serif }
+#home.dl-owner section.v80Billing .dpUsage :is(p,dt),#home.dl-owner section.v80Billing .v80PlanHelp { color:var(--dl-muted); font:500 .94rem/1.5 Manrope,system-ui,sans-serif }
+#home.dl-owner .v80Billing .w44Links { position:static; display:flex; gap:9px; width:100%; background:none; box-shadow:none; padding:0; height:auto; flex-wrap:wrap }
+#home.dl-owner .v80Billing .w44Links a { flex:1 1 124px; background:var(--dl-surface); color:var(--dl-text); display:flex; justify-content:center; align-items:center; border:1px solid var(--dl-border); padding:10px; min-height:46px; border-radius:13px; font:700 .92rem/1.35 Manrope,system-ui,sans-serif; text-decoration:none }
+#home.dl-owner .v80Billing :is(#plan-options,#billing-records > h2) { font:800 1.42rem/1.3 Manrope,system-ui,sans-serif; color:var(--dl-text); margin:20px 0 8px; letter-spacing:-.026em }
+#home.dl-owner .v80Billing .w44Switch { display:grid; grid-template-columns:1fr 1fr; padding:5px; gap:5px; border:1px solid var(--dl-border); border-radius:16px; background:var(--dl-surface); margin-top:16px }
+#home.dl-owner .v80Billing .w44Switch button { display:grid; place-items:center; border-radius:12px; min-height:46px; background:none; color:var(--dl-text); font-weight:750; border:none }
+#home.dl-owner .v80Billing .w44Switch button[aria-pressed=true] { background:var(--dl-selection); color:var(--dl-selection-text) }
+#home.dl-owner .v80Billing .dpPlans { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:0; margin:18px 0; list-style:none }
+#home.dl-owner section.v80Billing .dpPlans > li {
+  display:flex; flex-direction:column; min-width:0; gap:14px; padding:20px; margin:0; border-radius:20px;
+  border:1px solid var(--dl-border); background:var(--dl-surface); color:var(--dl-text); overflow-wrap:anywhere;
+}
+#home.dl-owner section.v80Billing .dpPlans > li[data-selected=true] {
+  border-color:var(--dl-text); box-shadow:inset 0 0 0 1px var(--dl-text);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--dl-selection) 7%,var(--dl-surface)),var(--dl-surface) 60%);
+}
+#home.dl-owner .v80Billing .dpPlans li > .dpRow { order:-1; display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:space-between }
+#home.dl-owner .v80Billing .dpPlans li h3 { margin:0; font:800 1.24rem/1.3 Manrope,system-ui,sans-serif; color:var(--dl-text) }
+#home.dl-owner .v80Billing .dpPlans li .dpBadge,#home.dl-owner .v80Billing .dpPlans li .dpBadge svg { background:var(--dl-selection)!important; color:var(--dl-selection-text)!important; font-weight:700 }
+#home.dl-owner .v80Billing .dpPlans .dpPrices { min-height:0; padding-block:4px; margin:0; color:var(--dl-muted) }
+#home.dl-owner .v80Billing .dpPlans li .dpPrices strong { color:var(--dl-text)!important; font:800 clamp(1.42rem,2.3vw,1.8rem)/1.25 Manrope,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+#home.dl-owner .v80Billing .dpPlans li .dpPrices > span { display:block; color:var(--dl-success); margin-top:7px; font-size:.9rem; line-height:1.5 }
+#home.dl-owner .v80Billing .dpPlans li dl { display:grid; gap:12px; padding-top:15px; margin:0; border-top:1px solid var(--dl-border) }
+#home.dl-owner .v80Billing .dpPlans li dl .dpRow { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px }
+#home.dl-owner .v80Billing .dpPlans li dt,#home.dl-owner .v80Billing .v80Custom { color:var(--dl-muted); font:600 .94rem/1.45 Manrope,system-ui,sans-serif }
+#home.dl-owner .v80Billing .dpPlans li dd { margin:0; color:var(--dl-text); font-weight:800 }
+#home.dl-owner .v80Billing .dpPlans li .dpFeatures { display:flex; gap:10px; flex-wrap:wrap; color:var(--dl-success) }
+#home.dl-owner .v80Billing .dpCheckout { margin-top:auto }
+#home.dl-owner .v80Billing .dpLedger { margin:24px 0 0; overflow-wrap:anywhere; overflow-x:auto }
+#home.dl-owner .v80Billing .dpLedger article { padding:16px; border-radius:16px; background:var(--dl-surface-soft); border:1px solid var(--dl-border); margin-block:12px }
+@container bill80 (min-width:620px) {
+  #home.dl-owner section.v80Billing .dpPlans { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #home.dl-owner section.v80Billing .dpOverview { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container bill80 (min-width:1120px) {
+  #home.dl-owner section.v80Billing .dpPlans { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+
+/* Appointment, administration and billing controls */
+#home.dl-owner .v80Outcome,[data-v80-directory] .v80BusinessControl details,.v80Billing .dpLedger details {
+  background:var(--dl-surface-soft); color:var(--dl-text); border:1px solid var(--dl-border);
+  border-radius:14px; padding:4px 14px; margin:10px 0; min-width:0;
+}
+#home.dl-owner .v80Outcome > summary,#home.dl-owner .v80Billing details > summary,
+[data-v80-directory] details > summary,#home.v80Worker details > summary {
+  list-style:none; display:flex; justify-content:space-between; align-items:center; min-height:48px;
+  gap:12px; padding:9px 0; cursor:pointer; font:750 .96rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-text)!important;
+}
+:is(.v80Outcome,.v80Billing details,[data-v80-directory] details,.v80Worker details) > summary::-webkit-details-marker { display:none }
+:is(.v80Outcome,.v80Billing details,[data-v80-directory] details,.v80Worker details) > summary::after {
+  content:""; display:block; width:8px; height:8px; flex:none; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); margin:0 5px 4px 0;
+}
+:is(.v80Outcome,.v80Billing details,[data-v80-directory] details,.v80Worker details)[open] > summary::after { transform:rotate(225deg); margin-top:6px }
+#home.dl-owner .v80Outcome form { display:grid; gap:12px; margin:0 0 12px; border-top:1px solid var(--dl-border); padding-top:12px }
+#home.dl-owner .v80Outcome label { font-weight:700; display:grid; gap:6px }
+#home.dl-owner .v80Outcome p { margin:0; color:var(--dl-muted); line-height:1.5 }
+#home.dl-owner .v80Outcome button.btn { border-radius:13px; min-height:46px; background:var(--dl-selection); color:var(--dl-selection-text) }
+#home :is(.v80Outcome,.v80Billing,.v80Inbox,.w44Branch) :is(input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea),
+#home.v80Worker main :is(input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea),
+:is([data-v80-directory],.v80CustomerActivity) :is(input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea) {
+  box-sizing:border-box; min-width:0; max-width:100%; min-height:46px; padding:11px 13px; margin:0;
+  font:550 1rem/1.4 Manrope,system-ui,sans-serif; border-radius:12px; border:1px solid var(--dl-border);
+  color:var(--dl-text); background:var(--dl-surface);
+}
+#home .v80Outcome select { width:100% }
+#home.dl-owner .v80Billing form button:not(.btn),:is([data-v80-directory],.v80CustomerActivity) form button {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 14px; gap:8px;
+  border-radius:13px; font-weight:700; border:1px solid var(--dl-border); cursor:pointer
+}
+[data-v80-directory],.v80CustomerActivity { padding:clamp(16px,2vw,26px); background:var(--dl-surface); color:var(--dl-text); border:1px solid var(--dl-border); border-radius:20px; min-width:0 }
+[data-v80-directory] .v80AdminCard { margin-block:14px; background:var(--dl-surface-soft); color:var(--dl-text); border:1px solid var(--dl-border); padding:clamp(14px,2vw,21px); border-radius:17px; overflow-wrap:anywhere }
+[data-v80-directory] .v80AdminCard :is(strong,p,summary),.v80CustomerActivity :is(p,dt,dd,strong) { font-family:Manrope,system-ui,sans-serif; overflow-wrap:anywhere; line-height:1.5 }
+[data-v80-directory] .v80BusinessControl { padding-block:17px; border-color:var(--dl-border) }
+[data-v80-directory] .v80BusinessControl details { background:var(--dl-surface); padding:12px }
+.v80CustomerActivity dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:10px }
+.v80CustomerActivity dl > div { background:var(--dl-surface-soft); padding:13px; border-radius:12px; border:1px solid var(--dl-border) }
+.v80CustomerActivity dt { color:var(--dl-muted); font-size:.91rem }
+.v80CustomerActivity dd { color:var(--dl-text); margin:0; font-size:1.18rem; font-weight:750 }
+:is(.v80Worker,.v80Billing,.v80Outcome,[data-v80-directory],.v80CustomerActivity,.v80Numbers,.dlInboxPanel) :is(a,button,summary,select,input,textarea):focus-visible { outline:3px solid var(--dl-text); outline-offset:3px }
+@media(hover:hover) {
+  #home.dl-owner .v80Numbers a:hover,#home.dl-owner .v80Branches .w29Branches li a:hover { border-color:var(--dl-muted) }
+}
+@media(max-width:500px) {
+  [data-dayloop-mode] .dlInboxPanel .w44Tools { display:flex; flex-wrap:wrap; gap:9px }
+  [data-dayloop-mode] .dlInboxPanel .w44Tools input[type=search] { width:100%; min-width:0; flex:1 1 100% }
+  #home.v80Worker main form button:not(.dnInbox button) { flex:1 1 130px }
+  #home .v80Billing .dpPass dl .dpRow { align-items:start; flex-direction:column; gap:3px }
+  #home.dl-owner .v80Billing .dpPass dl dt { color:#d0ddf7!important }
+  [data-v80-directory] > form input[type=search],[data-v80-directory] > form input[name=search] { flex:1 1 100% }
+}
+@media(max-width:345px) {
+  #home.dl-owner .owner-view nav.v80Numbers { grid-template-columns:minmax(0,1fr) }
+  #home.dl-owner .owner-view .v80Numbers a { grid-template-columns:auto minmax(0,1fr) auto; align-items:center; grid-template-rows:auto }
+  #home.dl-owner .v80Numbers a strong { grid-column:3; grid-row:1 }
+  #home.dl-owner .v80Numbers a span:last-child { grid-column:2; grid-row:1 }
+}
+[data-v80-directory] .v80DirectoryStats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; max-width:32rem }
+[data-v80-directory] .v80DirectoryStats > div { display:grid; gap:5px; padding:13px; background:var(--dl-surface); border:1px solid var(--dl-border); border-radius:14px }
+[data-v80-directory] .v80DirectoryStats dt { color:var(--dl-muted); font-size:.9rem }
+[data-v80-directory] .v80DirectoryStats dd { margin:0; color:var(--dl-text); font:800 1.25rem/1.3 Manrope,system-ui,sans-serif }
+.dl-account .dla-content .vpWorkspace > details { background:var(--dl-surface-soft); border:1px solid var(--dl-border); margin-top:18px; padding:8px 16px; border-radius:16px }
+.dl-account .dla-content .vpWorkspace > details > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; cursor:pointer; min-height:48px; font:750 1rem/1.35 Manrope,system-ui,sans-serif; color:var(--dl-text) }
+.dl-account .dla-content .vpWorkspace > details > summary::after { content:"+"; font-size:1.3rem; color:var(--dl-text) }
+.dl-account .dla-content .vpWorkspace > details[open] > summary::after { content:"−" }
+.dl-account .dla-content .vpWorkspace > details > summary::-webkit-details-marker { display:none }
+.dl-account .dla-content .vpWorkspace .v80RegistrationHelp { color:var(--dl-muted); margin:7px 0 14px; font:500 .93rem/1.5 Manrope,system-ui,sans-serif }
+.dl-account .dla-content .vpWorkspace form { display:grid; gap:14px; align-items:end; margin-bottom:10px }
+.dl-account .dla-content .vpWorkspace form label { display:grid; gap:7px; font-weight:650; color:var(--dl-text); min-width:0 }
+.dl-account .dla-content .vpWorkspace form input { background:var(--dl-surface); color:var(--dl-text); padding:12px; min-height:48px; min-width:0; font-size:1rem; border:1px solid var(--dl-border); border-radius:12px }
+.dl-account .dla-content .vpWorkspace form button { min-height:48px; border-radius:14px; padding:10px 15px; font-weight:750; background:var(--dl-pink); color:#0f1b3d }
+.dl-account .dla-content .vpWorkspace .vpShortcuts a { border:1px solid var(--dl-border); background:var(--dl-surface); color:var(--dl-text); border-radius:12px; min-height:44px }
+@media(min-width:1100px) {
+  .dl-account .dla-content .vpWorkspace form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .dl-account .dla-content .vpWorkspace form button { grid-column:1/-1; justify-self:start }
+}
+
+/* Keep navigation actions and workspace content aligned at narrow widths. */
+[data-dayloop-mode] .dl-account .dla-content .v85Shortcuts {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  gap:12px; margin-top:16px;
+}
+[data-dayloop-mode] .dl-account .dla-content .v85Shortcuts a {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px; align-items:center; height:auto; padding:16px;
+}
+[data-dayloop-mode] .dl-account .dla-content .dla-welcome:has(h1:only-child) {
+  min-height:0; padding-block:18px; align-items:center;
+}
+[data-dayloop-mode] .dl-account .dla-content .dla-welcome:has(h1:only-child) .dla-welcome-art {display:none}
+[data-dayloop-mode] .dl-account .dla-content :is(.dla-hub-profile,.dla-profile-details) > div {min-width:0;overflow-wrap:anywhere}
+[data-dayloop-mode] .dl-account .dla-content :is(.dla-hub-profile,.dla-profile-details) .dla-avatar {
+  flex:none; display:grid; place-items:center; line-height:1; font-weight:800;
+}
+[data-dayloop-mode] .dl-account .dla-content .dla-profile-details .dla-avatar {
+  background:#0f1b3d!important; color:white!important; -webkit-text-fill-color:white;
+}
+#home .v85Return {display:flex; align-items:center; min-height:44px; width: min(100% - 32px, 1100px); margin:8px auto; color:var(--dl-text); font-weight:700}
+#home.dl-owner section.v80Billing .v85PlanTitle {
+  display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; justify-content:space-between; margin:24px 0 12px;
+}
+#home.dl-owner section.v80Billing .v85PlanTitle h2 {margin:0; font-size:clamp(1.2rem,3vw,1.5rem); letter-spacing:-.03em}
+#home.dl-owner .v85PlanTitle a {display:inline-flex; align-items:center; min-height:44px; color:var(--dl-text); font-weight:700; text-underline-offset:4px; text-decoration:underline}
+#home.dl-owner :is(#plan-options,#billing-records,#branch,#live-desk,[id^="services-"]),#home.workday :is([id^="visits-"],[id^="queue-"],[id^="desk-"]) {scroll-margin-top:calc(7rem + env(safe-area-inset-top))}
+#home.dl-owner .v85RoleAction {margin-top:8px; border-top:1px solid var(--dl-border); padding-top:6px}
+#home.dl-owner .v85RoleAction > summary {
+  display:flex; gap:8px; align-items:center; justify-content:space-between;
+  color:var(--dl-error); min-height:44px; list-style:none; font:700 .94rem/1.45 Manrope,system-ui,sans-serif;
+}
+#home.dl-owner .v85RoleAction > summary::-webkit-details-marker {display:none}
+#home.dl-owner .v85RoleAction > summary:after {content:"+";font-size:1.25rem}
+#home.dl-owner .v85RoleAction[open] > summary:after {content:"−"}
+#home.dl-owner .v85RoleAction p {color:var(--dl-text); line-height:1.55; overflow-wrap:anywhere; margin:6px 0 14px}
+#home.dl-owner .v85RoleAction button[name] {border:1px solid var(--dl-error);background:var(--dl-surface);color:var(--dl-error);border-radius:12px;min-height:44px;width:100%}
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dnRow button,
+[data-dayloop-mode] .dlInboxPanel .dnInbox .w44ReaderTop button {min-height:44px; min-width:44px; white-space:normal}
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dvReader {max-height:85dvh; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere}
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dvReader .w44ReaderTop {position:sticky; top:0; z-index:1; color:var(--dl-text); background:var(--dl-surface)}
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dpMessages small {font:550 .875rem/1.4 Manrope,system-ui,sans-serif; letter-spacing:normal; text-transform:none; color:var(--dl-muted)}
+[data-dayloop-mode] .dlInboxPanel .dnInbox .dpMessages .d20read:focus-visible {outline:2px solid var(--dl-text); outline-offset:3px}
+@media(max-width:640px) {
+  [data-dayloop-mode] .dl-account .dla-layout > main.dla-content {padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+  #home.dl-owner .owner-view .w29Location .w29Tools {display:grid; grid-template-columns:minmax(0,1fr);gap:8px}
+  #home.dl-owner .w29Location .w29Tools :is(input,select) {font-size:16px; min-width:0; min-height:44px; width:100%}
+  #home.dl-owner .owner-view .v80Branches .w29Branches li a {display:grid; grid-template-columns:minmax(0,1fr);gap:6px}
+  #home.dl-owner .owner-view .v80Branches .w29Branches li a > * {grid-column:1; grid-row:auto; white-space:normal; overflow-wrap:anywhere}
+}
+[data-dayloop-mode] .dl-account .dla-content .v85Team:not(:has(> :not(h2,script,template))) {display:none}

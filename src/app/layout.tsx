@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./dayloop-v90.css";
 import "./design-system.css";
 
 import { cookies } from "next/headers";

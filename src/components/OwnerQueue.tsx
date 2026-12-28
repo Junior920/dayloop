@@ -1,6 +1,7 @@
 "use client";
 
 import "./owner-operations.css";
+import "./operations-panel.css";
 import { VisitPass } from "./VisitPass";
 import { advanceTicket } from "@/app/queue/actions";
 
@@ -45,6 +46,7 @@ export default function OwnerQueue({
 }) {
   const [branch, setBranch] = useState("");
   const [query, setQuery] = useState("");
+  const [workerName, setWorkerName] = useState("");
   const [stage, setStage] = useState("");
   const [queueChecked, setQueueChecked] = useState("");
 
@@ -193,7 +195,9 @@ export default function OwnerQueue({
   const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const words = normalize(query.trim()).split(/\s+/);
   const locations = new Map(branches.map(b => [b.id, b.name] as const));
+  const names = Array.from(new Set(branchRows.map(ticket => ticket.worker_name).filter(Boolean))).sort();
   const matches = branchRows.filter(ticket => {
+    if (workerName && ticket.worker_name !== workerName) return false;
     const text = normalize([
       "A" + String(ticket.ticket_no).padStart(3, "0"),
       ticket.customer_name, ticket.service_name, ticket.worker_name, locations.get(ticket.branch_id),
@@ -228,7 +232,7 @@ export default function OwnerQueue({
         <select
           aria-label="Filter by branch"
           value={branch}
-          onChange={(event) => setBranch(event.target.value)}
+          onChange={(event) => { setBranch(event.target.value); setWorkerName(""); }}
           className="
             max-w-full rounded-xl
             border border-stone-400/50
@@ -260,12 +264,21 @@ export default function OwnerQueue({
         {queueChecked && !note ? "Updated " + queueChecked + " GMT · " : ""}
         Refreshes every 30 seconds while open
       </p>
-      <div className="doSearch">
+      <div className="doSearch op75QueueSearch">
+        {(names.length > 1 || workerName) && (
+          <select value={workerName} aria-label="Filter by worker name"
+            onChange={event => setWorkerName(event.target.value)}>
+            <option value="">All worker names</option>
+            {workerName && !names.includes(workerName) &&
+              <option value={workerName}>{workerName} (no active tickets)</option>}
+            {names.map(name => <option key={name} value={name}>{name}</option>)}
+          </select>
+        )}
         <input type="search" aria-label="Find a ticket by number, customer, branch, service or worker"
           placeholder="Ticket, name or service"
           value={query} onChange={event => setQuery(event.target.value)} />
-        <button type="button" disabled={!query && !stage && !branch}
-          onClick={() => { setQuery(""); setStage(""); setBranch(""); }}>Reset</button>
+        <button type="button" disabled={!query && !stage && !branch && !workerName}
+          onClick={() => { setQuery(""); setStage(""); setBranch(""); setWorkerName(""); }}>Reset</button>
       </div>
       {!note && <p className="doResult" role="status">
         {list.length} of {branchRows.length} {branchRows.length === 1 ? "ticket" : "tickets"} · {branch ? locations.get(branch) : "All branches"}

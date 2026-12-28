@@ -10,6 +10,7 @@ import QueueControl from "@/components/QueueControl";
 import { revalidatePath } from "next/cache";
 import Publish from "@/components/Publish";
 import Workers from "@/components/Workers";
+import WorkspaceInbox from "@/components/WorkspaceInbox";
 import WorkspaceHeader from "@/components/WorkspaceHeader";
 import OwnerPanel from "@/components/OwnerPanel";
 import Profile from "@/components/Profile";
@@ -106,6 +107,8 @@ export default async function Dashboard({
     msg?: string;
     q?: string;
     branch?: string;
+    availability?: string;
+    visitDay?: string;
     status?: string;
     trial?: string;
     checkout?: string;
@@ -140,6 +143,8 @@ export default async function Dashboard({
     msg,
     q,
     branch,
+    visitDay,
+    availability,
     status,
     view: tab,
   } = await searchParams;
@@ -247,6 +252,7 @@ export default async function Dashboard({
             tab === "branches" ||
             tab === "services" ||
             tab === "workers" ||
+            tab === "notifications" ||
             tab === "subscription" ||
             tab === "bookings" ||
             tab === "queue"
@@ -269,6 +275,7 @@ export default async function Dashboard({
   return (
     <OwnerPanel
       topBar={<WorkspaceHeader user={user} workspace={active.name}
+        inboxHref={"/dashboard?shop=" + encodeURIComponent(active.id) + "&view=notifications"}
         homeHref={"/dashboard?shop=" + encodeURIComponent(active.id) + "&view=overview"} />}
       suspended={suspended}
       suspensionEnd={suspensionEnd}
@@ -282,6 +289,11 @@ export default async function Dashboard({
       }))}
       view={view}
     >
+      {view === "notifications" && (
+        <WorkspaceInbox back={"/dashboard?shop=" + encodeURIComponent(active.id) + "&view=overview"}
+          label="Back to overview" />
+      )}
+
       {/* BUSINESS SUBSCRIPTION */}
 
       {view === "subscription" && (
@@ -317,6 +329,7 @@ export default async function Dashboard({
             msg: msg ?? "",
             q: typeof q === "string" ? q : "",
             branch: typeof branch === "string" ? branch : "",
+            visitDay: typeof visitDay === "string" ? visitDay : "",
 status: typeof status === "string" ? status : "all",
           })}
         />
@@ -383,7 +396,7 @@ status: typeof status === "string" ? status : "all",
           "
         >
           <div className="w29Head">
-            <h2>Branches ({active.branches.length})</h2>
+            <h2>Locations ({active.branches.length})</h2>
             <a href="#branch">Add a branch</a>
           </div>
           <p className="w29Hint">{active.branches.length
@@ -486,6 +499,7 @@ status: typeof status === "string" ? status : "all",
         <Services
           shop={active.id}
           branches={active.branches}
+          initialFilter={availability === "active" || availability === "paused" ? availability : "all"}
           status={service}
         />
       )}

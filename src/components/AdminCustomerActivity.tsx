@@ -1,5 +1,6 @@
 "use client";
 
+import "./workspace-v80.css";
 import { useActionState } from "react";
 
 import { loadCustomerActivity } from "@/app/admin/customerActivity";
@@ -41,7 +42,7 @@ export default function AdminCustomerActivity({
   return (
     <div
       className="
-        mt-6 border-t
+        v80CustomerActivity mt-6 border-t
         border-stone-400/30 pt-5
       "
     >
@@ -60,7 +61,7 @@ export default function AdminCustomerActivity({
           className="btn accent disabled:opacity-50"
         >
           {pending
-            ? "Loading..."
+            ? "Loading activity…"
             : result
               ? "Refresh activity"
               : "View customer activity"}
@@ -109,7 +110,7 @@ export default function AdminCustomerActivity({
 
             return (
               <div
-                key={item.channel}
+                key={item.channel} data-d90-channel=""
                 className="
                   rounded-2xl border
                   border-stone-400/30
@@ -165,12 +166,12 @@ export default function AdminCustomerActivity({
           })}
 
           {!result.records.length && (
-            <p className="text-sm">Account unavailable.</p>
+            <p className="d90Empty" role="status">Account unavailable.</p>
           )}
         </div>
       )}
 
-      {result && !result.error && (
+      {result && !result.error && result.records.length > 0 && (
         <p className="mt-4 text-xs opacity-75">
           GMT · Replacement tickets are included in total queue records.
         </p>

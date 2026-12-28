@@ -13,6 +13,7 @@ import {
   Settings,
   MapPin,
   Scissors,
+  Bell,
   CreditCard,
 
   Compass,
@@ -47,6 +48,7 @@ export default function OwnerMobileNavigation({
     { label: "Branches", href: url("branches"), icon: MapPin },
     { label: "Services and pricing", href: url("services"), icon: Scissors },
     { label: "Subscription", href: url("subscription"), icon: CreditCard },
+    { label: "Notifications", href: url("notifications"), icon: Bell },
     { label: "Customer mode", href: "/account", icon: Compass },
   ];
 

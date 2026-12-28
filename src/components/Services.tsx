@@ -156,11 +156,13 @@ function Editor({
 }
 
 export default function Services({
+  initialFilter = "all",
   shop,
   branches,
   status,
 }: {
   shop: string;
+  initialFilter?: "all" | "active" | "paused";
   branches: Branch[];
   status?: string;
 }) {
@@ -207,7 +209,7 @@ export default function Services({
             <Editor shop={shop} branch={b.id} />
           </div>
           {b.services.length > 0 && (
-            <ServiceBrowser branch={b.name} items={b.services.map(service => ({
+            <ServiceBrowser key={initialFilter} initialFilter={initialFilter} branch={b.name} items={b.services.map(service => ({
               id: service.id, name: service.name, active: service.active,
               editor: <Editor key={service.id} shop={shop} branch={b.id} item={service} />,
             }))} />

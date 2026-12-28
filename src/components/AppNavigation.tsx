@@ -10,7 +10,6 @@ import {
   CalendarDays,
   Ticket,
   UserRound,
-  Bell,
   Store,
 } from "lucide-react";
 
@@ -89,12 +88,8 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
             <PanelLeft size={19} aria-hidden />
           </button>
         </div>
-        <span className="dl-customer-sidebar-label">
-          PERSONAL
-        </span>
-
         <nav aria-label="Desktop customer navigation">
-          {tabs.map(({ label, href, icon: Icon }, index) => {
+          {tabs.slice(0, 4).map(({ label, href, icon: Icon }, index) => {
             const selected =
               active === index && !business && !notifications;
 
@@ -114,21 +109,21 @@ export default function AppNavigation({ loading = false }: { loading?: boolean }
           })}
 
           <Link
-            href="/account?view=notifications" title="Notifications" aria-label="Notifications"
-            aria-current={notifications ? "page" : undefined}
+            href="/account?view=business" title="Business workspace" aria-label="Business workspace"
+            aria-current={business ? "page" : undefined}
           >
-            <Bell size={21} strokeWidth={1.8} />
-            <span>Notifications</span>
+            <Store size={21} strokeWidth={business ? 2.2 : 1.8} aria-hidden="true" />
+            <span>Business workspace</span>
           </Link>
         </nav>
 
         <div className="dl-customer-sidebar-bottom">
           <Link
-            href="/account?view=business" title="Business workspace" aria-label="Business workspace"
-            aria-current={business ? "page" : undefined}
+            href="/account?view=menu" title="My account" aria-label="My account"
+            aria-current={active === 4 && !business ? "page" : undefined}
           >
-            <Store size={21} strokeWidth={1.8} />
-            <span>Business workspace</span>
+            <UserRound size={21} strokeWidth={active === 4 && !business ? 2.2 : 1.8} aria-hidden="true" />
+            <span>My account</span>
           </Link>
         </div>
       </aside>

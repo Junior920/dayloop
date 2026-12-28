@@ -39,7 +39,7 @@ export default function AdminBusinessControl({
   return (
     <section
       className="
-        mt-5 grid gap-4
+        v80BusinessControl mt-5 grid gap-4
         border-t border-stone-400/30
         pt-5
       "

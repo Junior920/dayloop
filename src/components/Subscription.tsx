@@ -1,5 +1,5 @@
 import "./owner-operations.css";
-import { PlanComparison } from "./WorkspaceTools";
+import { CapacityCheck, PlanComparison } from "./WorkspaceTools";
 import { Check, CreditCard, Store, UsersRound } from "lucide-react";
 import TestAccess from "@/components/TestAccess";
 import TestRecovery from "@/components/TestRecovery";
@@ -182,7 +182,7 @@ export default async function Subscription({
     : null;
 
   return (
-    <section className="dpBilling" data-op11-billing="">
+    <section className="dpBilling v80Billing" data-op11-billing="">
       <div className="dpOverview">
         <div className="dpPass">
           <div className="dpRow">
@@ -234,11 +234,10 @@ export default async function Subscription({
         </p>
       )}
 
-      <nav aria-label="Subscription sections" className="w44Links">
-        <a href="#plan-options">Compare plans ↓</a>
+      <div className="v85PlanTitle">
+        <h2 id="plan-options">Compare plans</h2>
         <a href="#billing-records">Billing history ↓</a>
-      </nav>
-      <h2 id="plan-options">Compare plans</h2>
+      </div>
       {plans.error ? (
         <p role="alert">Couldn’t load plans. Refresh to retry.</p>
       ) : !plans.data.length ? (
@@ -252,6 +251,7 @@ export default async function Subscription({
                 <h3>{p.name}</h3>
                 {p.code === s.plan_code && <span className="dpBadge"><Check size={15} aria-hidden />Assigned plan</span>}
               </div>
+              <CapacityCheck workers={p.max_workers} branches={p.max_branches} />
               <div className="dpPrices">
                 {p.custom_quote ? <strong>Custom quote</strong> : (
                   <>
@@ -328,6 +328,7 @@ export default async function Subscription({
         </PlanComparison>
       )}
       <div className="dpLedger" id="billing-records">
+        <h2>Billing and payments</h2>
       {process.env.NODE_ENV === "development" &&
         process.env.PAYSTACK_MODE === "test" && (
           <TestAccess key={shop} previewAction={preview.bind(null, shop)} />

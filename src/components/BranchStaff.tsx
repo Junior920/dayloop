@@ -78,7 +78,13 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
         border-current/20 p-4
       "
     >
-      <h3>{shop ? "Branch staff" : "My branch roles"}</h3>
+      <div className="op75StaffHead">
+        <h3>{shop ? "Branch staff" : "My branch roles"}</h3>
+        {entries.length > 0 && <div>
+          <span>{entries.filter(entry => !entry.pending).length} active roles</span>
+          <span>{entries.filter(entry => entry.pending).length} pending invites</span>
+        </div>}
+      </div>
 
       {/* BRANCH DESK ACCESS */}
 
@@ -157,6 +163,7 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
       <CardFinder staff label={shop ? "Branch staff" : "My branch roles"}
         rows={entries.map(entry => ({
           id: [entry.branch_id, entry.job, entry.id].join("-"),
+          role: entry.job === "manager" ? "Branch manager" : entry.job === "receptionist" ? "Receptionist" : entry.job,
           status: entry.pending ? "invited" : "active",
           text: [entry.shop, entry.branch, entry.email, entry.job === "manager" ? "Branch manager" : entry.job].join(" "),
           card: (
@@ -185,7 +192,7 @@ export default async function BranchStaff({ shop, branches = [] }: Props) {
               <input type="hidden" name="job" value={entry.job} />
 
               {shop ? (
-                <details>
+                <details className="v85RoleAction">
                   <summary className="cursor-pointer">
                     {entry.pending ? "Cancel invitation" : "Remove role"}
                   </summary>

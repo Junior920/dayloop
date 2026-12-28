@@ -28,12 +28,13 @@ function searchKey(value: string) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
-export function ServiceBrowser({ branch, items }: {
+export function ServiceBrowser({ branch, items, initialFilter = "all" }: {
+  initialFilter?: "all" | "active" | "paused";
   branch: string;
   items: { id: string; name: string; active: boolean; editor: ReactNode }[];
 }) {
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("all");
+  const [status, setStatus] = useState<string>(initialFilter);
   const terms = searchKey(query).split(/\s+/).filter(Boolean);
   const matches = items.map(item =>
     (status === "all" || item.active === (status === "active")) &&

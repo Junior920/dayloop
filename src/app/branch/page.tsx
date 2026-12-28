@@ -1,5 +1,6 @@
 import { VisitPass } from "@/components/VisitPass";
 import { CardFinder } from "@/components/WorkspaceTools";
+import WorkspaceInbox from "@/components/WorkspaceInbox";
 import WorkspaceHeader from "@/components/WorkspaceHeader";
 import ManagerTeam from "@/components/ManagerTeam";
 import TransferTicket, { type Move } from "@/components/TransferTicket";
@@ -230,7 +231,9 @@ function Panel({ desk }: { desk: Desk }) {
 
 // MAIN BRANCH DESK PAGE
 
-export default async function BranchPage() {
+export default async function BranchPage({ searchParams }: {
+  searchParams: Promise<{ view?: string }>;
+}) {
   const deskUser = await currentUser();
   if (!deskUser) {
     redirect("/sign-in");
@@ -238,18 +241,31 @@ export default async function BranchPage() {
 
   const db = await client();
 
+  if ((await searchParams).view === "notifications") {
+    return (
+      <div id="home" className="workday">
+        <WorkspaceHeader user={deskUser} workspace="Branch desk" homeHref="/branch"
+          inboxHref="/branch?view=notifications" />
+        <main className="mx-auto w44Branch">
+          <h1>Notifications</h1>
+          <WorkspaceInbox back="/branch" label="Back to branch desk" />
+        </main>
+      </div>
+    );
+  }
+
   const { data, error } = await db.rpc("transfer_board");
 
   const desks: Desk[] = data ?? [];
 
   return (
     <div id="home" className="workday">
-      <WorkspaceHeader user={deskUser} workspace="Branch desk" homeHref="/branch" />
+      <WorkspaceHeader user={deskUser} workspace="Branch desk" homeHref="/branch" inboxHref="/branch?view=notifications" />
       <main className="mx-auto w44Branch">
         {/* NAVIGATION */}
 
         <nav>
-          <a href="/account">← Back to account</a>
+          <a href="/account?view=business">← Business workspace</a>
 
           <TicketRefresh />
         </nav>

@@ -1,3 +1,4 @@
+import "./workspace-v80.css";
 import AdminBusinessControl from "./AdminBusinessControl";
 import AdminComplimentary from "./AdminComplimentary";
 import AdminAdjustmentHistory from "./AdminAdjustmentHistory";
@@ -213,6 +214,7 @@ export default async function AdminBusinesses({
   const pageLink = (number: number) =>
     "/admin?" +
     new URLSearchParams({
+      section: "businesses",
       search,
       page: String(number),
     }).toString() +
@@ -220,7 +222,7 @@ export default async function AdminBusinesses({
 
   return (
     <section
-      id="businesses"
+      id="businesses" data-v80-directory=""
       className="
         mt-8 rounded-2xl
         border border-stone-400/30
@@ -241,11 +243,13 @@ export default async function AdminBusinesses({
       {/* BUSINESS SEARCH */}
 
       <form
-        action="/admin?section=businesses#businesses"
+        action="/admin#businesses"
         method="get"
         className="my-5 flex flex-wrap gap-3"
       >
+        <input type="hidden" name="section" value="businesses" />
         <input
+          type="search"
           key={search}
           name="search"
           defaultValue={search}
@@ -272,7 +276,11 @@ export default async function AdminBusinesses({
       {/* RESULTS */}
 
       {!businesses.length ? (
-        <p>No businesses found on this page.</p>
+        <div className="d90Empty" role="status">
+          <strong>{page > 1 ? "No more businesses on this page" : search ? "No businesses match your search" : "No businesses yet"}</strong>
+          {page > 1 ? <Link href={pageLink(1)}>Return to the first page</Link> :
+            search ? <p>Try a shorter name or clear your search.</p> : null}
+        </div>
       ) : (
         <>
           <p className="text-sm opacity-70">
@@ -281,7 +289,7 @@ export default async function AdminBusinesses({
 
           <div className="divide-y divide-stone-400/30">
             {businesses.map((b) => (
-              <article key={b.business_id} className="py-5">
+              <article key={b.business_id} className="v80AdminCard py-5">
                 <div
                   className="
                     flex flex-wrap
@@ -301,11 +309,10 @@ export default async function AdminBusinesses({
                   {b.plan_code ?? "No plan selected"}
                 </p>
 
-                <p className="mt-1 text-sm">
-                  Branches {b.branch_count}
-                  {" · "}
-                  Active workers {b.worker_count}
-                </p>
+                <dl className="v80DirectoryStats">
+                  <div><dt>Branches</dt><dd>{b.branch_count}</dd></div>
+                  <div><dt>Active workers</dt><dd>{b.worker_count}</dd></div>
+                </dl>
 
                 <details className="mt-3 text-sm">
                   <summary className="cursor-pointer font-semibold">
@@ -400,19 +407,20 @@ export default async function AdminBusinesses({
 
       {/* PAGINATION */}
 
-      <div className="mt-4 flex justify-between gap-4">
+      <nav className="d90Pager" aria-label="Business directory pages">
         {page > 1 && (
           <Link href={pageLink(page - 1)} className="underline">
             ← Previous
           </Link>
         )}
 
+        {(page > 1 || total > 20) && <span>Page {page}</span>}
         {page * 20 < total && (
           <Link href={pageLink(page + 1)} className="ml-auto underline">
             Next →
           </Link>
         )}
-      </div>
+      </nav>
     </section>
   );
 }

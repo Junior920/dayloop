@@ -1,6 +1,7 @@
 "use client";
 
 import "./owner-operations.css";
+import "./operations-panel.css";
 import { useState } from "react";
 
 type Report = {
@@ -63,6 +64,38 @@ type Props = {
 
   loadAction: (branch: string, days: number) => Promise<Report | null>;
 };
+
+function downloadSummary(report: Report, branch: string) {
+  const lines = [
+    ["Branch", branch],
+    ["Period (GMT)", report.period],
+    ["Completed visits", report.queue + report.bookings],
+    ["Completed queue visits", report.queue],
+    ["Completed appointments", report.bookings],
+    ["Cancelled", report.cancelled],
+    ["Missed", report.missed],
+    ["Completed service value (GHS)", (report.value / 100).toFixed(2)],
+    [],
+    ["Service", "Branch", "Queue", "Appointments", "Completed", "Service value (GHS)"],
+    ...(report.services ?? []).map(row => [
+      row.name, row.branch, row.queue, row.bookings, row.visits, (row.value / 100).toFixed(2),
+    ]),
+  ];
+  function cell(value: string | number) {
+    const raw = String(value ?? "").replace(/[\r\n\t]/g, " ");
+    const safe = typeof value === "string" && /^\s*[=+@-]/.test(raw) ? "'" + raw : raw;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  }
+  const csv = lines.map(row => row.map(cell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Dayloop-visits-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
 
 export default function OwnerSummary({ branches, initial, loadAction }: Props) {
   const [report, setReport] = useState(initial);
@@ -172,9 +205,19 @@ export default function OwnerSummary({ branches, initial, loadAction }: Props) {
       {busy && <p role="status">Updating report…</p>}
       {report && (
         <div aria-live="polite">
-          <p className="text-sm">
-            {branchName} · {report.period} · GMT
-          </p>
+          <div className="op75Report">
+            <div><strong>{branchName}</strong><span>{report.period} · GMT</span></div>
+            <button type="button" className="op75Button" disabled={busy}
+              onClick={() => downloadSummary(report, branchName)}>
+              {failed ? "Download previous report" : "Download CSV"}
+            </button>
+          </div>
+          {total > 0 && (
+            <div className="op75Average">
+              <span>Average service value per completed visit</span>
+              <strong>GH₵{(report.value / (100 * total)).toFixed(2)}</strong>
+            </div>
+          )}
 
           <section className="w29Mix" aria-label="Completed visits">
             <div>

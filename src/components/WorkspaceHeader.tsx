@@ -8,17 +8,18 @@ type HeaderUser = {
   user_metadata?: Record<string, unknown> | null;
 };
 
-export default function WorkspaceHeader({ user, workspace, homeHref }: {
+export default function WorkspaceHeader({ user, workspace, homeHref, inboxHref }: {
   user: HeaderUser;
   workspace: string;
   homeHref: string;
+  inboxHref: string;
 }) {
   const info = user.user_metadata;
   const name = [info?.display_name, info?.full_name, info?.name].find(
     (value): value is string => typeof value === "string" && Boolean(value.trim())
   );
   return (
-    <CustomerHeader name={name} email={user.email} workspace={workspace} homeHref={homeHref}
+    <CustomerHeader name={name} email={user.email} workspace={workspace} homeHref={homeHref} inboxHref={inboxHref}
       badge={<Suspense key={user.id} fallback={null}><InboxBadge /></Suspense>} />
   );
 }

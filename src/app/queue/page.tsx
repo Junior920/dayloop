@@ -462,7 +462,7 @@ function Today({
             position from here.
           </p>
 
-          <Link className="dhShortcut" href="/queue?view=history" prefetch={false}>View past tickets</Link>
+
         </div>
       ) : (
         <>
@@ -495,7 +495,7 @@ function TicketHistory({ tickets }: { tickets: Ticket[] }) {
         <strong>No past tickets on this account</strong>
         <p>Your completed, cancelled and missed queue tickets will appear here.</p>
         <TicketRefresh automatic={false} />
-        <Link className="dhShortcut" href="/bookings?history=past">View past bookings</Link>
+
       </div>
     );
   }

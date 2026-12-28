@@ -4,6 +4,8 @@ import AppNavigation from "@/components/AppNavigation";
 import ClaimWalkIn from "@/components/ClaimWalkIn";
 import Notifications, { InboxBadge } from "@/components/Notifications";
 import BranchStaff from "@/components/BranchStaff";
+import WorkspaceHeader from "@/components/WorkspaceHeader";
+import WorkspaceInbox from "@/components/WorkspaceInbox";
 import Workday from "@/components/Workday";
 import { InviteResult } from "@/components/WorkerInvite";
 import Businesses from "@/components/Businesses";
@@ -131,8 +133,20 @@ export default async function Account({
 
   if (params.work === "1") {
     return (
-      <div id="home" className="workday">
-        <Workday />
+      <div id="home" className="workday v80Worker">
+        <WorkspaceHeader user={user} workspace="My workday" homeHref="/account?work=1"
+          inboxHref="/account?work=1&view=notifications" />
+        {params.view === "notifications" ? (
+          <main>
+            <h1>Notifications</h1>
+            <WorkspaceInbox back="/account?work=1" label="Back to my workday" />
+          </main>
+        ) : (
+          <>
+            <Link className="v85Return" href="/account?view=business">← Business workspace</Link>
+            <Workday />
+          </>
+        )}
       </div>
     );
   }
@@ -184,7 +198,7 @@ export default async function Account({
       <CustomerHeader
         name={name}
         email={user.email}
-        badge={view !== "business" && (
+        badge={(
           <Suspense key={user.id + "/" + view} fallback={null}>
             <InboxBadge />
           </Suspense>
@@ -233,16 +247,10 @@ export default async function Account({
                 <ArrowRight size={18} aria-hidden />
               </Link>
 
-              <div className="dla-section-heading">
-                <h2>Quick access</h2>
-              </div>
-
-              <div className="dla-quick-grid">
+              <div className="dla-quick-grid v85Shortcuts">
                 {[
                   { label: "Business workspace", detail: "Manage your business or team", icon: Store, href: "/account?view=business" },
-                  { label: "Claim a ticket", detail: "Add a walk-in ticket", icon: Ticket, href: "/account?view=tickets" },
-                  { label: "Notifications", detail: "Booking and queue updates", icon: Bell, href: "/account?view=notifications" },
-                  { label: "Account settings", detail: "Profile and security", icon: Settings, href: "/account?view=settings" },
+                  { label: "Claim a ticket", detail: "Link a walk-in ticket", icon: Ticket, href: "/account?view=tickets" },
                 ].map(({ label, detail, icon: Icon, href }) => (
                   <Link key={label} href={href} className="dla-quick-card">
                     <span className="dla-feature-icon"><Icon size={21} /></span>
@@ -271,7 +279,7 @@ export default async function Account({
                 <Businesses status={params.shop} />
               </section>
 
-              <section className="dla-panel">
+              <section className="dla-panel v85Team">
                 <h2>Team and workplace</h2>
                 <InviteResult staff={params.staff} invite={params.invite} />
 
@@ -280,9 +288,10 @@ export default async function Account({
                 )}
 
                 {!!roles.data?.length && (
-                  <Link href="/account?work=1" className="dla-secondary">
-                    <BriefcaseBusiness size={20} />
-                    Open worker dashboard
+                  <Link href="/account?work=1" className="dla-secondary v80WorkerLink">
+                    <BriefcaseBusiness size={20} aria-hidden="true" />
+                    <span><strong>My workday</strong><small>Today’s queue and appointments</small></span>
+                    <ChevronRight size={18} aria-hidden="true" />
                   </Link>
                 )}
 
@@ -302,14 +311,6 @@ export default async function Account({
               <section className="dla-panel vpClaim">
                 <ClaimWalkIn error={params.error} />
               </section>
-              <nav className="vpShortcuts vpTicketLinks" aria-label="Your queue tickets">
-                <Link href="/queue">
-                  <Ticket size={19} aria-hidden /> Active tickets <ArrowRight size={17} aria-hidden />
-                </Link>
-                <Link href="/queue?view=history" prefetch={false}>
-                  Past tickets <ArrowRight size={17} aria-hidden />
-                </Link>
-              </nav>
             </>
           )}
 
@@ -320,7 +321,7 @@ export default async function Account({
                   Back to account
                 </Link>
                 <h1>Notifications</h1>
-                <p>Your updates, reminders and activity.</p>
+                <p>All workspaces share this inbox. Reading or deleting a message updates it everywhere.</p>
               </div>
 
               <section className="dla-panel dlInboxPanel">
@@ -335,29 +336,16 @@ export default async function Account({
             <>
               <div className="dla-page-heading">
                 <h1>My account</h1>
-                <p>Find your visits, switch workspaces or update your settings.</p>
+                <p>Switch workspaces or manage your settings.</p>
               </div>
 
               <section className="dla-panel dla-hub-profile">
-                <span className="dla-avatar">{initials}</span>
+                <span className="dla-avatar v80Initials">{initials || "D"}</span>
                 <div>
                   <h2>{name || "Dayloop member"}</h2>
                   <p>{user.email}</p>
                 </div>
               </section>
-
-              <nav className="v60Quick" aria-label="Your visits">
-                <Link href="/bookings">
-                  <CalendarDays size={21} aria-hidden="true" />
-                  <span><strong>My bookings</strong><small>Appointments and history</small></span>
-                  <ChevronRight size={17} aria-hidden="true" />
-                </Link>
-                <Link href="/queue">
-                  <Ticket size={21} aria-hidden="true" />
-                  <span><strong>My tickets</strong><small>Live queues and history</small></span>
-                  <ChevronRight size={17} aria-hidden="true" />
-                </Link>
-              </nav>
 
               <section className="dla-panel dla-account-menu">
                 {[
@@ -411,17 +399,12 @@ export default async function Account({
                 </Link>
                 <h1>Account settings</h1>
                 <p>Review your profile and manage how you sign in.</p>
-                <nav className="v60Jump" aria-label="Settings shortcuts">
-                  <a href="#password-security">Security</a>
-                  <a href="#account-alerts">Notifications</a>
-                  <a href="#account-session">Session</a>
-                </nav>
               </div>
 
               <section className="dla-panel">
                 <h2>Personal information</h2>
                 <div className="dla-profile-details">
-                  <span className="dla-avatar">{initials}</span>
+                  <span className="dla-avatar">{initials || "D"}</span>
                   <div>
                     <strong>{name || "Dayloop member"}</strong>
                     <p>{user.email}</p>
@@ -435,27 +418,11 @@ export default async function Account({
                 <Credentials change />
               </section>
 
-              <section className="dla-panel">
-                <h2 id="account-alerts">Notifications</h2>
-                <Link className="dnBtn dnSettings" href="/account?view=notifications">
-                  <Bell size={18} aria-hidden="true" /> Inbox and preferences
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-              </section>
-
-              <section className="dla-panel">
-                <h2 id="account-session">Session</h2>
-                <p>Sign out of Dayloop on this device.</p>
-                <SignOut />
-              </section>
-
               <AccountDeletion />
             </>
           )}
 
-          <footer className="dla-footer">
-            Dayloop &middot; Less waiting. More living.
-          </footer>
+
         </main>
       </div>
 

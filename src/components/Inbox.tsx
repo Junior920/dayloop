@@ -58,6 +58,8 @@ export default function Inbox({ initial, load }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pending = useRef(false);
+  const [query, setQuery] = useState("");
+  const [unreadOnly, setUnreadOnly] = useState(false);
 
   const refresh = useCallback(async (
     path: string[], mark: string | null = null, scope?: string, move = false,
@@ -70,6 +72,10 @@ export default function Inbox({ initial, load }: Props) {
       if (!result || !Array.isArray(result.items)) throw new Error();
       setPage(result);
       setTrail(path);
+      if (move && scope) {
+        setQuery("");
+        setUnreadOnly(false);
+      }
       setFailed(false);
       window.dispatchEvent(new CustomEvent("dayloop:unread", { detail: result.unread }));
       if (move) heading.current?.focus();
@@ -104,9 +110,7 @@ export default function Inbox({ initial, load }: Props) {
     setRemoval({ scope, id: item.id, title: item.title });
   }
 
-  const [query, setQuery] = useState("");
-  const [unreadOnly, setUnreadOnly] = useState(false);
-  const filtered = unreadOnly || !!query;
+  const filtered = unreadOnly || !!query.trim();
   const first = page?.items[0];
   const visible = (page?.items.slice(0, 10) ?? []).filter(item =>
     (!unreadOnly || item.unread) && matchesText([item.title, item.detail, item.stamp].join(" "), query)
@@ -115,7 +119,7 @@ export default function Inbox({ initial, load }: Props) {
     <div className="dnInbox">
       <div className="dnRow">
         <h2 ref={heading} tabIndex={-1}>
-          Inbox <span aria-live="polite">{page && (page.unread ? page.unread + " unread" : "All caught up")}</span>
+          <span aria-live="polite">{page && (page.unread ? page.unread + " unread" : "All caught up")}</span>
         </h2>
         <button className="dnBtn" type="button" disabled={busy} onClick={() => refresh(trail)}>
           <RefreshCw size={16} aria-hidden="true" /> Refresh
@@ -129,7 +133,7 @@ export default function Inbox({ initial, load }: Props) {
       </details>
       {(first || filtered) && (
         <div className="w44Tools" role="search" aria-label="Notifications on this page">
-          <input type="search" value={query} placeholder="Search this page" aria-label="Search this page"
+          <input type="search" value={query} placeholder="Search messages on this page" aria-label="Search this page"
             onChange={event => setQuery(event.target.value)} />
           <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>Unread only</button>
           {filtered && <button type="button" onClick={() => { setQuery(""); setUnreadOnly(false); }}>Reset</button>}
@@ -139,10 +143,14 @@ export default function Inbox({ initial, load }: Props) {
         ? visible.length + (visible.length === 1 ? " match on this page" : " matches on this page")
         : "No matches on this page. Reset filters or try another page."}</p>}
       {!!first && !trail.length && !filtered && (
-        <div className="dnRow">
-          <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => ask("read", first)}>Clear read</button>
-          <button type="button" className="dnBtn dnDanger" disabled={busy || failed} onClick={() => ask("all", first)}>Clear all</button>
-        </div>
+        <details className="d90Manage">
+          <summary>Manage messages</summary>
+          <p>These actions affect your entire inbox, including other pages.</p>
+          <div className="dnRow">
+          <button type="button" className="dnBtn" disabled={busy || failed} onClick={() => ask("read", first)}>Delete read messages</button>
+          <button type="button" className="dnBtn dnDanger" disabled={busy || failed} onClick={() => ask("all", first)}>Delete all</button>
+          </div>
+        </details>
       )}
       {failed && <p role="alert">Couldn’t update the inbox. {page && "These messages may be out of date. "}Refresh to try again.</p>}
       {page && !first && !failed && (
@@ -166,7 +174,7 @@ export default function Inbox({ initial, load }: Props) {
               }}>
               <strong>{item.title}</strong>
               <span>{item.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</span>
-              <b>Read message →</b>
+              <b aria-hidden="true">Open message →</b>
             </button>
             <div className="dnRow">
               {item.unread && (
@@ -198,11 +206,11 @@ export default function Inbox({ initial, load }: Props) {
         <h2 id="dvSubject">{message?.title}</h2>
         <p>{message?.detail?.replace(/\b(?:Ghana (?:local )?time|time in Ghana)\b/gi, "GMT")}</p>
         {failed && <p role="alert">Read status could not be synced. Refresh your inbox to retry.</p>}
-        <form method="dialog"><button className="dnBtn">Close</button></form>
+
       </dialog>
       <dialog ref={dialog} aria-labelledby="dnQuestion" aria-describedby="dnImpact" onClose={() => setRemoval(null)}>
-        <h2 id="dnQuestion">{removal?.scope === "one" ? "Delete notification?" : removal?.scope === "read" ? "Clear read notifications?" : "Clear all notifications?"}</h2>
-        <p id="dnImpact">{removal?.scope === "one" ? "“" + removal.title + "” will be deleted." : removal?.scope === "read" ? "Read notifications on every page will be deleted." : "Every notification will be deleted, including unread messages."} This cannot be undone.</p>
+        <h2 id="dnQuestion">{removal?.scope === "one" ? "Delete notification?" : removal?.scope === "read" ? "Delete all read messages?" : "Delete all messages?"}</h2>
+        <p id="dnImpact">{removal?.scope === "one" ? "“" + removal.title + "” will be deleted." : removal?.scope === "read" ? "This deletes every read notification in your account, across all workspaces." : "This deletes all notifications across your account, including unread messages in other workspaces."} This cannot be undone.</p>
         <div className="dnRow">
           <button type="button" className="dnBtn" onClick={() => dialog.current?.close()}>Cancel</button>
           <button type="button" className="dnBtn dnConfirm" disabled={!removal || busy} onClick={() => {

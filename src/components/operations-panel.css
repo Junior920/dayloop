@@ -1,0 +1,91 @@
+/* Dayloop owner workspace */
+#home :is(.op75Report,.op75Average,.op75StaffHead) {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  flex-wrap:wrap; min-width:0; color:var(--dl-text); margin:14px 0;
+}
+#home .op75Report > div { display:grid; gap:4px; overflow-wrap:anywhere }
+#home .op75Report strong { font:800 1.08rem/1.4 Manrope,system-ui,sans-serif }
+#home .op75Report span { font:550 .93rem/1.4 Manrope,system-ui,sans-serif; color:var(--dl-muted) }
+#home .op75Average {
+  background:linear-gradient(112deg,#0f1b3d,#213b64); border-radius:17px;
+  color:#fff; padding:18px; font-size:.96rem;
+}
+#home .op75Average strong { font:800 1.42rem/1.2 Manrope,system-ui,sans-serif; color:white; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+#home .op75Average span { color:#eef3ff }
+#home .op75Button,#home .op75Days a {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:9px 15px;
+  font:700 .93rem/1.35 Manrope,system-ui,sans-serif; color:var(--dl-text); background:var(--dl-surface);
+  border:1px solid var(--dl-border); border-radius:13px; box-sizing:border-box; text-decoration:none; cursor:pointer;
+}
+#home .op75Button:disabled { opacity:.55; cursor:default }
+#home .dpBilling .op75Needs {
+  padding:12px 17px; border:1px solid var(--dl-border); border-radius:17px; background:var(--dl-surface); color:var(--dl-text); margin:14px 0 20px;
+}
+#home .dpBilling .op75Needs summary { min-height:44px; padding:10px 0; cursor:pointer; font:750 1rem/1.45 Manrope,system-ui,sans-serif; color:var(--dl-text) }
+#home .dpBilling .op75Fields, #home .op75BookingFilters.dl-booking-filters,
+.op75StaffTools.w44Tools,#home .doSearch.op75QueueSearch {
+  display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); align-items:end;
+}
+#home .op75Fields label,#home .op75BookingFilters label {
+  display:grid; min-width:0; gap:7px; color:var(--dl-muted); font:650 .9rem/1.4 Manrope,system-ui,sans-serif; margin:0;
+}
+#home :is(.op75Fields,.op75BookingFilters,.op75QueueSearch) :is(input:not([type=hidden]),select),
+.w44Tools.op75StaffTools :is(input,select) {
+  min-width:0; width:100%; max-width:100%; box-sizing:border-box; padding:10px 12px; margin:0;
+  min-height:46px; font:550 1rem/1.4 Manrope,system-ui,sans-serif; border:1px solid var(--dl-border);
+  border-radius:12px; background:var(--dl-surface); color:var(--dl-text);
+}
+#home .dpBilling .dpPlans {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:15px; align-items:stretch;
+}
+#home .dpBilling .dpPlans > li {
+  display:flex; flex-direction:column; gap:14px; min-width:0; padding:clamp(16px,1.65vw,23px);
+  color:var(--dl-text); background:var(--dl-surface); border:1px solid var(--dl-border); border-radius:20px; overflow-wrap:anywhere;
+}
+#home .dpBilling .dpPlans > li[data-selected=true] {
+  border-color:var(--dl-selection); box-shadow:inset 0 0 0 1px var(--dl-selection);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--dl-selection) 6%,var(--dl-surface)),var(--dl-surface) 64%);
+}
+#home .dpBilling .dpPlans li > .dpRow { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:space-between }
+#home .dpBilling .dpPlans li h3 { color:var(--dl-text); font:800 1.25rem/1.25 Manrope,system-ui,sans-serif; margin:0 }
+#home .dpBilling .dpPlans .dpBadge { background:var(--dl-selection); color:var(--dl-selection-text); border-radius:20px; padding:6px 10px; font:700 .82rem/1.3 Manrope,system-ui,sans-serif }
+#home .dpBilling .dpPlans .dpPrices strong { color:var(--dl-text); font:800 clamp(1.35rem,1.8vw,1.75rem)/1.3 Manrope,system-ui,sans-serif; font-variant-numeric:tabular-nums }
+#home .dpBilling .dpPlans .op75Fit {
+  padding:9px 12px; border-radius:11px; color:var(--dl-muted); background:var(--dl-surface-soft); margin:0;
+  font:700 .88rem/1.4 Manrope,system-ui,sans-serif;
+}
+#home .dpBilling .dpPlans .op75Fit[data-fit=yes] { color:var(--dl-success); background:color-mix(in srgb,var(--dl-success) 8%,var(--dl-surface)) }
+#home .dpBilling .dpPlans .op75Fit[data-fit=no] { color:var(--dl-warning); background:color-mix(in srgb,var(--dl-warning) 8%,var(--dl-surface)) }
+.op75StaffHead > div,.op75Days { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+.op75StaffHead > div span { padding:6px 11px; border:1px solid var(--dl-border); border-radius:22px; color:var(--dl-text); background:var(--dl-surface-soft); font:650 .87rem/1.4 Manrope,system-ui,sans-serif }
+.w44Finder .w44Grid .w44Staff[hidden] { display:none!important }
+.w44Finder .w44Grid .w44Staff:not([hidden]) { padding:16px; border:1px solid var(--dl-border); border-radius:17px; background:var(--dl-surface); color:var(--dl-text); overflow-wrap:anywhere }
+.w44Finder .w44Grid .w44Staff > div { border:0; padding:0 }
+#home .op75Days { margin:14px 0 }
+#home .op75Days a[aria-current=date] { color:var(--dl-selection-text); background:var(--dl-selection); border-color:var(--dl-selection) }
+#home .dl-owner-bookings .dl-booking-owner-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:9px; padding:0; margin:14px 0; background:transparent; border:0; overflow:visible }
+#home .dl-owner-bookings .dl-booking-owner-tabs a {
+  display:flex; justify-content:space-between; align-items:center; min-width:0; min-height:50px;
+  gap:7px; padding:10px 12px; color:var(--dl-text); background:var(--dl-surface); border-radius:14px;
+  border:1px solid var(--dl-border); white-space:normal; font:650 .9rem/1.35 Manrope,system-ui,sans-serif;
+}
+#home .dl-owner-bookings .dl-booking-owner-tabs a[aria-current=page] { background:var(--dl-selection); color:var(--dl-selection-text) }
+#home .dl-owner-bookings .dl-booking-owner-tabs a :is(span,b) { color:inherit; background:transparent; white-space:normal; overflow-wrap:anywhere }
+#home .doSearch.op75QueueSearch button,.w44Tools.op75StaffTools button { min-height:44px; align-self:end; border-radius:12px }
+#home .dlDesk .w39Stages button { border-radius:15px; min-height:54px; padding:12px }
+#home .dlDesk .w39Stages button[aria-pressed=true] { background:var(--dl-selection); color:var(--dl-selection-text) }
+#home .dlDesk .w39Stages button[aria-pressed=true] :is(span,strong) { color:inherit }
+#home :is(.op75Button,.op75Days a,.op75Needs summary):focus-visible { outline:3px solid var(--dl-text); outline-offset:3px }
+@media(min-width:900px) {
+  #home .doSearch.op75QueueSearch:has(select) { grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto }
+  #home .doSearch.op75QueueSearch:not(:has(select)) { grid-template-columns:minmax(0,1fr) auto }
+}
+@media(max-width:600px) {
+  #home .op75Days a { padding:9px 7px; flex:1 1 auto; font-size:.88rem }
+  #home .dl-owner-bookings .dl-booking-owner-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #home .dl-owner-bookings .dl-booking-owner-tabs a { font-size:.85rem; padding:9px }
+  #home .op75BookingFilters.dl-booking-filters,.w44Tools.op75StaffTools,#home .dpBilling .op75Fields { grid-template-columns:minmax(0,1fr) }
+  #home .doSearch.op75QueueSearch { grid-template-columns:minmax(0,1fr) auto; gap:8px }
+  #home .doSearch.op75QueueSearch select { grid-column:1/-1 }
+  #home .op75Report button { width:100% }
+}
